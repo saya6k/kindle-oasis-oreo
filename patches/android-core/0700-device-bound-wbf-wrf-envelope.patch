@@ -203,7 +203,7 @@
 -/* Compare all bytes with this physical panel, before any EPDC waveform DMA. */
 +static int android_wf_container(u8 *data, size_t length, struct android_wf_view *view)
 +{
-+	static const u8 magic[8] = {'P', 'W', '3', 'W', 'F', 'P', '1', 0};
++	static const u8 magic[8] = {'D', 'U', 'E', 'T', 'W', 'F', 'P', '1'};
 +	u8 header[ANDROID_WF_ENVELOPE_SIZE];
 +	size_t raw_length, wrf_length, wrf_offset, i;
 +	memset(view, 0, sizeof(*view));

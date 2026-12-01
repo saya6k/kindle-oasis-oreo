@@ -32,7 +32,7 @@ struct DuetPanelOps {
     // would leave the old window showing under the new one (Panel::replaced).
     void (*replaced)(framebuffer_device_t* device, const duet::Rect* areas, size_t count);
 };
-constexpr uint32_t DuetPanelOpsMagic = 0x50573350;  // "DUETP"
+constexpr uint32_t DuetPanelOpsMagic = 0x50573350;  // an arbitrary tag shared by gralloc and the composer
 inline const DuetPanelOps* duetPanelOps(const framebuffer_device_t* device) {
     const auto* ops = static_cast<const DuetPanelOps*>(device->reserved_proc[0]);
     return ops && ops->magic == DuetPanelOpsMagic && ops->version == 3 ? ops : nullptr;
