@@ -10,7 +10,7 @@ to authorise a computer for adb (UsbDebuggingManager).
 
 UsbService itself already creates its device manager exactly when
 /sys/class/android_usb exists (the gadget is loaded before the framework
-starts, docs/design/usb-mtp.md); SystemServer now starts it on the same
+starts, readom:docs/design/usb-mtp.md); SystemServer now starts it on the same
 condition too.
 
 --- a/services/java/com/android/server/SystemServer.java

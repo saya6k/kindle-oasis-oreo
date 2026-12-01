@@ -10,7 +10,7 @@ What draws it is `cabinet.xml`, an 81-line VectorDrawable whose fifteen fills
 are all #EFEFEE, #EAEAEA, #CFCFCE, #BDBDBD and one pink #E6A3A3/#E57474. On a
 16-level grey panel every one of those lands on level 13, 14 or 15, so the
 drawing arrives as a single smudge with no readable shape. `hourglass.xml` is
-the same kind of thing. Rule 1 of docs/design/eink-ui.md says those two or three
+the same kind of thing. Rule 1 of readom:docs/design/eink-ui.md says those two or three
 levels cannot be used to tell one region from another; here they were not even
 doing that, they were decoration.
 
@@ -80,7 +80,7 @@ Not run on the device yet when this patch was written.
 +        // 5.3% grey 234 and 3.7% grey 231 -- a fifth of the page, and the last
 +        // large area of mid-grey left in the system, where every other page
 +        // measured in the same round was 92-100% white. Rule 1 of
-+        // docs/design/eink-ui.md says those two or three levels cannot be used
++        // readom:docs/design/eink-ui.md says those two or three levels cannot be used
 +        // to tell regions apart; here they were not even doing that, they were
 +        // decoration.
 +        final Drawable icon = mMessage.getIcon();

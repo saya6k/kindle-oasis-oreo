@@ -161,7 +161,7 @@ int pw3_logs_rotate(const char *dir, const char *current, unsigned keep);
  * compares against that older run's smaller counter and reads as one that
  * worked. What the caller wants is only the highest number seen so far.
  *
- * What that number can and cannot settle is in docs/known-issues.md: it rises
+ * What that number can and cannot settle is in readom:docs/known-issues.md: it rises
  * when Android reached pw3-boot-report and wrote, which is neither the same as
  * the framework coming up nor, when it has not risen, proof that nothing ran. */
 int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, unsigned *boot);
@@ -173,7 +173,7 @@ int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, 
  *                         as pw3-boot-report and its write succeeded.
  *   "no_new_report"       the same counter as before. Either nothing ran, or
  *                         something ran and did not get to write -- the counter
- *                         cannot tell those apart (docs/known-issues.md).
+ *                         cannot tell those apart (readom:docs/known-issues.md).
  *   "no_previous_report"  nothing to compare against; the first tap that found
  *                         a report.
  *   "unknown"             the folders could not be read through, so no

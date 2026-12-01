@@ -20,7 +20,7 @@ not mean as a swipe.
 
 The menu the gesture shares the row with cannot be reached either. It is
 revealed by the row sliding out from under it, and since 0057 the row does not
-follow the finger at all (rule 6 of docs/design/eink-ui.md), so
+follow the finger at all (rule 6 of readom:docs/design/eink-ui.md), so
 `isMenuVisible()` is never true and every predicate that asks for it is dead.
 What is left of the long press still opens the notification's settings, and a
 long press is a timer rather than a gesture -- the one thing on this panel
@@ -276,7 +276,7 @@ AOSP gave it.
 @@ -0,0 +1,9 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- PW3: the cross SystemUI already carries, inside the 56dp target rule 7
-+     of docs/design/eink-ui.md asks for at the edge of the screen. The inset
++     of readom:docs/design/eink-ui.md asks for at the edge of the screen. The inset
 +     leaves the glyph at the 24dp it is drawn for; stretching it to the whole
 +     target would put a large black mark on a page that is mostly white
 +     (rule 9). -->

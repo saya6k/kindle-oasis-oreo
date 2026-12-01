@@ -223,8 +223,8 @@ index 0000000..d19610d
 +        if (!(scale > 0)) return;
 +        final String script = "(function(x,y,h,d,v,o){"
 +                + "var e=document.elementFromPoint(x,y),root=document.scrollingElement||document.documentElement;"
-+                + "while(e&&e!==root&&e!==document.body){var c=getComputedStyle(e),o=h?c.overflowX:c.overflowY;"
-+                + "if((o==='auto'||o==='scroll')&&(h?e.scrollWidth>e.clientWidth:e.scrollHeight>e.clientHeight))break;e=e.parentElement;}"
++                + "while(e&&e!==root&&e!==document.body){var c=getComputedStyle(e),ov=h?c.overflowX:c.overflowY;"
++                + "if((ov==='auto'||ov==='scroll')&&(h?e.scrollWidth>e.clientWidth:e.scrollHeight>e.clientHeight))break;e=e.parentElement;}"
 +                + "if(!e||e===document.body)e=root;if(!e)return;"
 +                + "var size=Math.min(v,h?e.clientWidth:e.clientHeight);if(size<=0)return;"
 +                + "var pos=h?e.scrollLeft:e.scrollTop,max=Math.max(0,(h?e.scrollWidth:e.scrollHeight)-size);"

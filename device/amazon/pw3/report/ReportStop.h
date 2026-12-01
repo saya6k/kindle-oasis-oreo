@@ -8,7 +8,7 @@
  * in the kernel log, which goes with the kernel. So the reason also goes into
  * the area, where the next tap reads it (installer/install/install.c): that tap
  * can install the system image again when that is what was wrong, instead of
- * handing over to the same refusal for ever (docs/known-issues.md, 七).
+ * handing over to the same refusal for ever (readom:docs/known-issues.md, 七).
  *
  * In its own header rather than in PreInit.c because this is the path that only
  * runs when something has already gone wrong, so it is the path that would

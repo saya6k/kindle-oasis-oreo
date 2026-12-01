@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""The home screen's five marks: Material Symbols on a tile, as Android resources.
+"""The home screen's three marks: Material Symbols on a tile, as Android resources.
 
 The entries have to read as one set, and the way to get that is not to draw
-five marks well but to take five that were already drawn together. These
+three marks well but to take three that were already drawn together. These
 are Material Symbols Rounded, filled (material-symbols/, Apache-2.0): one
 family, one 960-unit viewport, one weight, no strokes.
 
@@ -21,7 +21,7 @@ own path data, passed through untouched inside a group that puts it in the
 middle of the tile. Untouched matters -- what is on the screen is then
 provably Google's drawing and not this script's arithmetic on it.
 
-Nothing is fetched: material-symbols/ holds the five files, and PW3-SOURCE.md
+Nothing is fetched: material-symbols/ holds the three files, and PW3-SOURCE.md
 says where they came from.
 
   --write    write every resource file
@@ -52,7 +52,7 @@ VIEWPORT = 112.0
 # The margin is what the normaliser is asking for, so authoring it here is
 # conforming to the platform's icon geometry rather than compensating for it,
 # and once the drawing already satisfies the test the scaling step does
-# nothing: all four marks then reach the screen at the size they were drawn.
+# nothing: every mark then reaches the screen at the size it was drawn.
 # IconNormalizer (packages/apps/Launcher3, AOSP 8.1) leaves a drawing alone
 # when the area of its convex hull, over the area of the whole canvas, is at
 # most
@@ -90,16 +90,6 @@ ICONS = [
     ('all-apps', '全部应用', 'grid_view-fill'),
     ('files', '文件', 'folder-fill'),
     ('settings', '设置', 'settings-fill'),
-    ('browser', '浏览器', 'language-fill'),
-    # The entry for WeRead before WeRead is there. It was drawn by hand in a
-    # 48-unit viewport, outlined, from before there was a set -- an open book
-    # with an arrow into it -- and on the screen it was 99 x 94 px beside four
-    # tiles of 93 ("微信读书下载的按钮大小也和其他的不一样", the reader,
-    # 2026-10-23). The arrow is what this entry says, so the symbol is the
-    # download one; the label under it already says whose application it is,
-    # and the mark is still not Tencent's, which this project has no business
-    # shipping. Once WeRead is installed its own icon takes this place.
-    ('weread', '微信读书', 'download-fill'),
 ]
 
 # Where each mark is installed. all-apps is not here: it is a drawable of
@@ -108,15 +98,6 @@ ICONS = [
 TARGETS = {
     'files': ['device/amazon/pw3/overlay/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_app_icon.xml'],
     'settings': ['device/amazon/pw3/overlay/packages/apps/Settings/res/drawable/ic_launcher_settings.xml'],
-    # anydpi-v26 exactly, not anydpi: this one is a runtime overlay over a
-    # prebuilt whose own icon is anydpi-v26, and ResTable::getEntry() lets an
-    # overlay win only where its configuration is better than the target's or
-    # equal to it ("!currentTypeIsOverlay || thisConfig.compare(bestConfig) != 0").
-    # anydpi alone compiles to anydpi-v21, which is neither, so the overlay
-    # would be passed over and the prebuilt's own icon would stay on the screen.
-    'browser': ['device/amazon/pw3/apps/BrowserName/res/mipmap-anydpi-v26/ic_launcher.xml',
-                'device/amazon/pw3/apps/BrowserName/res/mipmap-anydpi-v26/ic_launcher_round.xml'],
-    'weread': ['device/amazon/pw3/apps/WeReadInstaller/res/drawable/ic_weread.xml'],
 }
 
 LAUNCHER_PATCH = 'patches/aosp-launcher3/0014-pw3-all-applications-on-the-home-screen.patch'
@@ -245,7 +226,7 @@ def inline_svg(symbol, px):
 
 
 def preview_html():
-    """The four marks at the size the device draws them, and at twice it.
+    """The marks at the size the device draws them, and at twice it.
 
     112 px is this screen's icon: launcher:iconSize 60dp at ro.sf.lcd_density
     300, so 60 x 1.875. Built from the converted path data, so a conversion
@@ -264,7 +245,7 @@ def preview_html():
             '.r{height:112px;margin-top:16px;display:flex;align-items:center;justify-content:center}'
             '.l{font-size:15px;margin-top:8px}'
             '.n{font-size:11px;color:#999;font-family:ui-monospace,monospace}</style>'
-            '<h1>首页的四个标记：上面 x2，下面是设备上的真实大小 112 px</h1>'
+            '<h1>首页的标记：上面 x2，下面是设备上的真实大小 112 px</h1>'
             '<div class=row>%s</div>' % ''.join(cells))
 
 

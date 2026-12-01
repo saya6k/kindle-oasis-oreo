@@ -44,15 +44,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # copied entire: that is the point, see the module docstring.
 INCLUDE = [
     '.github', '.gitignore',
-    'CHANGELOG.md', 'CHANGELOG.en.md',
-    'CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.en.md',
     'CONTRIBUTING.md', 'CONTRIBUTING.en.md',
     'LICENSE', 'LICENSES',
     'README.md', 'README.en.md',
     'REUSE.toml',
-    'SECURITY.md', 'SECURITY.en.md',
     'THIRD_PARTY.md', 'THIRD_PARTY.en.md',
-    'boot', 'config', 'device', 'docs', 'installer', 'patches',
+    'boot', 'config', 'device', 'installer', 'patches',
     'source-lock.json', 'tools',
 ]
 

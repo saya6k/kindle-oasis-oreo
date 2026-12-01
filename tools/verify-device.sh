@@ -201,7 +201,7 @@ echo "     已开机 ${up:-?} 秒"
 # Root for the two readings that need it, without restarting adbd: after
 # `adb root` this host's `adb devices` goes empty, because the device moves to
 # another adb server on this machine rather than leaving the bus
-# (docs/known-issues.md section 3). `su 0` does not restart adbd.
+# (readom:docs/known-issues.md section 3). `su 0` does not restart adbd.
 # Three answers, not two. "There is no root here" is a property of a release
 # build and the readings that need it are then skipped by design; "the question
 # did not get through" is not, and the readings that need it are then unknown.
@@ -288,7 +288,7 @@ echo "=== 二、安装时的编译级别 ==="
 # thing that ever compiles an application the owner installed, and over a use
 # rather than one cold start the two are not close: opening a book is 95.6 s at
 # speed-profile against 51.4 s at speed, four rounds against two with no overlap
-# (docs/design/performance.md section 12). This check is here precisely because
+# (readom:docs/design/performance.md section 12). This check is here precisely because
 # the value is easy to lose in a merge, so it has to say the current answer.
 for pair in "pm.dexopt.install quicken" "pm.dexopt.bg-dexopt speed" \
             "pm.dexopt.ab-ota speed-profile" "pm.dexopt.shared speed"; do
@@ -358,7 +358,7 @@ echo
 echo "=== 三、SELinux：本项目自己的域有没有被自己的策略挡住 ==="
 # The V65 and V66 failures were both this. Every avc line whose scontext is one
 # of this project's own domains is a missing rule, by definition; the platform's
-# own domains have benign ones (docs/known-issues.md section 2).
+# own domains have benign ones (readom:docs/known-issues.md section 2).
 # Both buffers, because a denial goes to one or the other depending on when it
 # happened: before auditd is up the kernel logs it itself (logcat's kernel
 # buffer), and afterwards auditd relays it into the main buffer under the tag of
@@ -487,7 +487,7 @@ case "$line" in
 esac
 fi
 # And whether the stock side is acting on what the area says, which is what the
-# area became on 2026-10-21 (docs/open-items.md, 二十). The user store is
+# area became on 2026-10-21 (readom:docs/open-items.md, 二十). The user store is
 # mounted read only here, so its state file can be read from Android. Two
 # things are being asked, and they fail differently:
 #
@@ -898,8 +898,8 @@ echo "=== 九、首页与输入法 ==="
 # two coincide, which is why it never showed, and with two they need not
 # (2026-11-03, found by review -- both answers checked on the device).
 ime=$(sh_ 'settings get secure default_input_method'); ime_rc=$(sh_status_)
-case "$ime" in *inputmethod.pinyin*) ime_ok=1 ;; *) ime_ok=0 ;; esac
-ckq "选中的输入法是拼音" "$ime_rc" "$ime_ok" "$ime"
+case "$ime" in com.android.inputmethod.latin/*) ime_ok=1 ;; *) ime_ok=0 ;; esac
+ckq "选中的输入法是 RidiKeyboard" "$ime_rc" "$ime_ok" "$ime"
 # 过滤放在本机：远端带管道时退出码是 grep 的，"没匹配"和"读失败"同一个非零。
 home_raw=$(sh_ 'dumpsys activity activities'); home_rc=$(sh_status_)
 home=$(printf '%s\n' "$home_raw" | grep -c "com.android.launcher3/.Launcher")
@@ -1147,7 +1147,7 @@ cat <<'EOF'
 
      tools/measure-apk-install.sh 把这四件事量成数而不是印象。它用 su 0 提权，
      不要用 adb root：之后 adb devices 会变空，先查别的端口（-P 5037、-P 5038、
-     -P 5097），不要先拔插（docs/known-issues.md 第三节）。
+     -P 5097），不要先拔插（readom:docs/known-issues.md 第三节）。
 EOF
 
 echo

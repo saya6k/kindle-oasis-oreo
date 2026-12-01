@@ -35,3 +35,7 @@
 # AOSP labels zram devices ram_device; fs_mgr's mkswap and swapon need the
 # swap type on the one that is used as swap.
 /dev/block/zram0 u:object_r:swap_block_device:s0
+
+# device/amazon/pw3/kindle-assets and the pictures it writes.
+/system/bin/pw3-kindle-assets   u:object_r:pw3_kindle_assets_exec:s0
+/data/vendor/pw3-sleep(/.*)?    u:object_r:pw3_sleep_file:s0

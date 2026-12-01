@@ -87,7 +87,7 @@ end)
   [ -f "$FILE" ] || { echo "没有找到起点文件 $FILE，先跑 begin" >&2; exit 1; }
   # adb not answering here is a result, not an error. Android holds the device
   # for as long as it is running, so if it is gone the start did not survive
-  # the sleep: either it panicked (docs/open-items.md, 已知故障) or something
+  # the sleep: either it panicked (readom:docs/open-items.md, 已知故障) or something
   # else ended it. The next tap on the Kindle entry collects the previous
   # start's kernel ring, which is where the reason is.
   if ! adb_ get-state >/dev/null 2>&1; then

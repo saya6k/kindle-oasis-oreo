@@ -17,7 +17,7 @@ ActivityThread ask the same method with the same change, so the activity
 manager and the application agree on whether the activity is relaunched.
 
 RIDI gates it on ro.ridi.eink_mode; here it is ro.pw3.reader_app_compat,
-default false, set only by the Oasis 1 test image (pw3.mk, PW3_MODEL=duet).
+default false, set by pw3.mk.
 
 Not run on the device yet when this patch was written.
 ---

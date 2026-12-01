@@ -21,7 +21,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-# PW3: 1072x1448, 300 ppi, density 1.875 (docs/design/eink-ui.md). The screens
+# Oasis 1: 1072x1448, 300 ppi, density 1.875 (readom:docs/design/eink-ui.md). The screens
 # fill a region below the stock status bar, the same region every time, so a
 # shorter screen leaves nothing of a longer one.
 SCREEN_W, SCREEN_H = 1072, 1448
@@ -59,7 +59,7 @@ TAP_BACK_EN = 'Tap the screen to go back to the library.'
 # stop() reboots after STOP_SECONDS (preinit/PreInit.c), and RescueParty takes
 # the device through a restart rather than a wipe after five crashes (patch
 # 0045). The screen says so while the start is running, because a failed start
-# cannot be told anything afterwards (docs/design/diagnostics.md).
+# cannot be told anything afterwards (readom:docs/design/diagnostics.md).
 #
 # "Usually", not "always": a freeze that crashes nothing and fails no check is
 # not covered by any of the four, and RescueParty counts crashes. The sentence
@@ -130,7 +130,7 @@ BOOT_ZH, BOOT_EN = '正在启动 Android', 'Starting Android'
 # untouched. This used to say to connect a computer and delete system.img,
 # because nothing on this side could tell a damaged image from a good one and
 # the owner had to break the record by hand. That is what the report area was
-# for (docs/design/diagnostics.md).
+# for (readom:docs/design/diagnostics.md).
 AGAIN_ZH = ('回到了书库就再点一次：如果是系统文件坏了，这一次会自己查出来并重装，不需要电脑。'
             '书和应用数据都在另一个文件里，不会丢。')
 AGAIN_EN = ('If you end up back in the library, tap it again: a damaged system file is found and written '
@@ -187,7 +187,7 @@ def screens(payload_mb, payload_name, supported):
          # profile, 60-93 s for one without). A screen whose whole purpose is
          # "wait, do not force a restart" is worth nothing if the wait runs past
          # the number on it, and nobody is harmed by a start that finishes
-         # early. The measurements stay in docs/design/performance.md, where
+         # early. The measurements stay in readom:docs/design/performance.md, where
          # they are a measurement rather than advice.
          [('已安装的应用要为新系统重新编译。每个应用大约三到五分钟，装得多就更久，期间屏幕不变。请接上充电器，不要强制重启：重启不会损坏数据，但正在编译的应用要从头再来。',
            'The installed apps are being compiled for the new system. That takes three to five minutes per app, longer '
@@ -198,10 +198,10 @@ def screens(payload_mb, payload_name, supported):
     ]
     errors = [
         # The screen used to stop at the requirement, which for the one reader
-        # who can act on it is a dead end: a Paperwhite 3 whose owner turned
+        # who can act on it is a dead end: a Kindle whose owner turned
         # updates off years ago is not a wrong device, it is a right device on
         # an older firmware, and 5.16.2.1.1 is the last one Amazon made for it
-        # (docs/design/porting-to-other-models.md), so "update it" is an
+        # (readom:docs/design/porting-to-other-models.md), so "update it" is an
         # instruction that always points at the version named here and can
         # always be followed. The version is not written into this sentence --
         # it is already in supported[], which comes from the profile, so the

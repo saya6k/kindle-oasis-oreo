@@ -4,19 +4,17 @@
 
 `res/xml/default_workspace_pw3.xml` is read once, when the workspace database is
 created, and a row it cannot build is **dropped without a word** on the screen or
-in any log a reader will see. Two of its rows cannot be checked any other way
-before the device is in front of you:
-
-  * the entry for all applications (0014) is a `<shortcut>` whose intent names no
-    activity. It works only because `Launcher.startAppShortcutOrInfoActivity`
-    recognises the action and opens the list itself, so the string in the layout
-    and `Utilities.ACTION_ALL_APPS_ENTRY` are one fact written twice. Change
-    either and the tap starts nothing at all: the intent resolves to no activity,
-    and the reader gets a toast about an application that is not there;
-  * the first cell is the downloader's own entry, and the application it installs
-    takes that cell over by looking the entry up by component
-    (WeReadInstaller/HomeScreenCell.java). Move the activity and the cell is left
-    showing a downloader for something that is installed.
+in any log a reader will see. The layout the image uses is the device overlay's
+(`overlay/packages/apps/Launcher3/res/xml/default_workspace_pw3.xml`), which
+replaces the one the patch series writes, and so is its version
+(`overlay/packages/apps/Launcher3/res/values/config.xml`). One of its rows cannot
+be checked any other way before the device is in front of you: the entry for all
+applications (0014) is a `<shortcut>` whose intent names no activity. It works
+only because `Launcher.startAppShortcutOrInfoActivity` recognises the action and
+opens the list itself, so the string in the layout and
+`Utilities.ACTION_ALL_APPS_ENTRY` are one fact written twice. Change either and
+the tap starts nothing at all: the intent resolves to no activity, and the reader
+gets a toast about an application that is not there.
 
 The rest is what this file has already been got wrong by, each line below written
 after it happened:
@@ -36,8 +34,9 @@ after it happened:
     cannot be told apart from what is on the screen already, so it is passed over
     there -- silently, as far as the reader is concerned.
 
-It reads the applied tree rather than the patches: a later patch may change any
-of this, and the question is what the tree says after the whole series.
+The launcher's code is read from the applied tree rather than the patches: a
+later patch may change any of it, and the question is what the tree says after
+the whole series.
 """
 import argparse
 import hashlib
@@ -49,14 +48,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PORT = Path(__file__).resolve().parents[2]
-INSTALLER_JAVA = PORT / 'device/amazon/pw3/apps/WeReadInstaller/src/org/readom/wereadinstaller/Installer.java'
-INSTALLER_MANIFEST = PORT / 'device/amazon/pw3/apps/WeReadInstaller/AndroidManifest.xml'
-HANDOVER = (PORT / 'device/amazon/pw3/apps/WeReadInstaller/src/org/readom'
-            '/wereadinstaller/HomeScreenCell.java')
+OVERLAY = PORT / 'device/amazon/pw3/overlay/packages/apps/Launcher3/res'
 LAUNCHER_NS = '{http://schemas.android.com/apk/res-auto/com.android.launcher3}'
-# The home screen layout and the version of it in res/values/config.xml, which
-# have to move together (0015). Whoever edits the layout records the new pair.
-LAYOUT_PIN = (2, 'c7d6b08da4b41d4c7448d9b315fd791821199aca2869832ae351e35660c70343')
+# The home screen layout and the version of it in the overlay's
+# res/values/config.xml, which have to move together (0015). Whoever edits the
+# layout records the new pair.
+LAYOUT_PIN = (3, 'f6f2a6e5b08e306bc4a2c466dacc08f61e4007de769734fa15761f5fce54f2e6')
 # What WorkspaceLayoutDifference.keyOf() makes of each entry here: a component
 # for a <favorite>, the intent's action for a <shortcut>, which names no
 # activity. Every device that has ever been seeded keeps a row carrying its
@@ -67,10 +64,9 @@ LAYOUT_PIN = (2, 'c7d6b08da4b41d4c7448d9b315fd791821199aca2869832ae351e35660c703
 # a second cell beside the one they already have.
 LAYOUT_KEYS = (
     'com.android.documentsui/.LauncherActivity',
-    'com.android.settings/.Settings',
-    'info.plateaukao.einkbro/.activity.BrowserActivity',
+    'com.android.settings/.ridi.RidiReaderSettingsActivity',
+    'org.chromium.webview_shell/.WebViewBrowserActivity',
     'org.readom.action.ALL_APPS',
-    'org.readom.wereadinstaller/.StatusActivity',
 )
 
 TREE = None
@@ -83,7 +79,7 @@ def attribute(element, name):
 class HomeScreenEntries(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.layout_path = TREE / 'res/xml/default_workspace_pw3.xml'
+        cls.layout_path = OVERLAY / 'xml/default_workspace_pw3.xml'
         cls.layout_text = cls.layout_path.read_text()
         cls.layout = ET.fromstring(cls.layout_text)       # also the "--" check
         cls.utilities = (TREE / 'src/com/android/launcher3/Utilities.java').read_text()
@@ -120,9 +116,8 @@ class HomeScreenEntries(unittest.TestCase):
         self.assertTrue(title and title.startswith('@string/'), 'no title: %r' % title)
         self.assertTrue(icon and icon.startswith('@drawable/'), 'no icon: %r' % icon)
         name = title.split('/', 1)[1]
-        for values in ['res/values/strings.xml', 'res/values-zh-rCN/strings.xml']:
-            text = (TREE / values).read_text()
-            self.assertIn('name="%s"' % name, text, '%s is not in %s' % (name, values))
+        self.assertIn('name="%s"' % name, (TREE / 'res/values/strings.xml').read_text(),
+                      '%s is not in res/values/strings.xml' % name)
         self.assertTrue((TREE / ('res/drawable/%s.xml' % icon.split('/', 1)[1])).is_file(),
                         '%s is not in res/drawable' % icon)
 
@@ -161,67 +156,6 @@ class HomeScreenEntries(unittest.TestCase):
                          % (sorted(set(LAYOUT_KEYS) - set(keys)),
                             sorted(set(keys) - set(LAYOUT_KEYS))))
 
-    def test_the_layout_names_no_application_the_image_does_not_ship(self):
-        """Which applications a reader installs is not the image's business.
-
-        The first answer to "WeRead is not on the home screen after an upgrade"
-        named WeRead in this layout. It worked, and it was wrong at the root: once
-        one package is in the layout, the next one is an argument rather than a
-        principle. The downloader hands its own cell over (HomeScreenCell) and an
-        install finds a cell on the screen in front of the reader (0016); neither
-        of those needs a name here.
-        """
-        package = re.search(r'PACKAGE\s*=\s*"([^"]+)"', INSTALLER_JAVA.read_text()).group(1)
-        self.assertNotIn(package, self.layout_text,
-                         'the default layout names ' + package)
-
-    def test_the_first_cell_is_the_entry_the_handover_hands_over(self):
-        """HomeScreenCell updates the row of this exact activity, or nothing happens."""
-        entries = [f for f in self.layout.findall('favorite')
-                   if attribute(f, 'packageName') == 'org.readom.wereadinstaller']
-        self.assertEqual(len(entries), 1, 'expected one entry for the downloader')
-        self.assertEqual((int(attribute(entries[0], 'x')), int(attribute(entries[0], 'y'))), (0, 1),
-                         'the downloader is the first application cell')
-        activity = attribute(entries[0], 'className')
-        self.assertIn('android:name=".%s"' % activity.rsplit('.', 1)[1],
-                      INSTALLER_MANIFEST.read_text(),
-                      'the installer does not declare ' + activity)
-        self.assertIn('new ComponentName(context, %s.class)' % activity.rsplit('.', 1)[1],
-                      HANDOVER.read_text(),
-                      'the handover looks for a different activity than the layout places')
-
-    def test_the_handover_names_the_table_the_launcher_exports(self):
-        """The authority, the two permissions, the columns and the item type."""
-        handover = HANDOVER.read_text()
-        manifest = (TREE / 'AndroidManifest.xml').read_text()
-        installer_manifest = INSTALLER_MANIFEST.read_text()
-        authority = re.search(r'content://([^/"]+)/favorites', handover).group(1)
-        self.assertIn('android:authorities="%s"' % authority, manifest,
-                      'the launcher does not export ' + authority)
-        for name in ['com.android.launcher3.permission.READ_SETTINGS',
-                     'com.android.launcher3.permission.WRITE_SETTINGS']:
-            self.assertIn('android:name="%s"' % name, manifest,
-                          'the launcher no longer declares ' + name)
-            self.assertIn(name, installer_manifest, 'the installer does not ask for ' + name)
-        settings = (TREE / 'src/com/android/launcher3/LauncherSettings.java').read_text()
-        theirs = re.search(r'ITEM_TYPE_APPLICATION\s*=\s*(\d+)', settings).group(1)
-        ours = re.search(r'ITEM_TYPE_APPLICATION\s*=\s*(\d+)', handover).group(1)
-        self.assertEqual(ours, theirs, 'ITEM_TYPE_APPLICATION is %s, not %s' % (theirs, ours))
-        # Against the CREATE TABLE itself rather than the constants: `_id` is
-        # BaseColumns', not the launcher's, and the schema is what a write hits.
-        schema = settings.split('addTableToDb')[1]
-        # The handover declares the columns first, up to CONTAINER_DESKTOP; what
-        # follows are its own preference keys (some spelled like columns, one
-        # not), which no table has to know. Both cuts are checked for, so that
-        # a moved marker cannot leave this loop with nothing to check.
-        self.assertIn('CONTAINER_DESKTOP', handover)
-        columns = re.findall(r'private static final String [A-Z_]+ = "([a-zA-Z_]+)";',
-                             handover.split('CONTAINER_DESKTOP')[0])
-        self.assertGreaterEqual(len(columns), 15, 'the column block has moved: ' + repr(columns))
-        for column in columns:
-            self.assertIn('"%s ' % column, schema,
-                          'the favorites table has no column called ' + column)
-
     def test_a_layout_change_reaches_a_home_screen_that_already_exists(self):
         """The layout's version moves with the layout, and the launcher reads it.
 
@@ -230,10 +164,10 @@ class HomeScreenEntries(unittest.TestCase):
         the system, and the version without the mechanism below is a number
         nobody reads.
         """
-        config = (TREE / 'res/values/config.xml').read_text()
+        config = (OVERLAY / 'values/config.xml').read_text()
         version = re.search(r'<integer name="pw3_workspace_layout_version">(\d+)</integer>',
                             config)
-        self.assertIsNotNone(version, 'res/values/config.xml has no layout version (0015)')
+        self.assertIsNotNone(version, 'the overlay\'s res/values/config.xml has no layout version (0015)')
         digest = hashlib.sha256(self.layout_path.read_bytes()).hexdigest()
         self.assertEqual((int(version.group(1)), digest), LAYOUT_PIN,
                          'the layout and its version have to move together. This layout is\n'

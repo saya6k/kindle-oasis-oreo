@@ -39,32 +39,21 @@
 #include "screen.h"
 #include "ReportArea.h"
 #endif
-#if CHECK_PROFILE != 1 && CHECK_PROFILE != 2 && CHECK_PROFILE != 3
+#if CHECK_PROFILE != 2 && CHECK_PROFILE != 3
 #error "Explicit stock or virtual profile required"
 #endif
-/* Profiles 1 (PW3) and 3 (Oasis 1) are both a stock Kindle kernel; they differ
- * in which build of it and in the device data's paths. */
+/* Profile 3 is the Oasis 1's stock Kindle kernel; profile 2 is the QEMU test. */
+#define DD_PROFILE dd_duet_5_16_2_1_1
 #if CHECK_PROFILE == 3
 #define CHECK_STOCK 1
 #define STOCK_KERNEL_VERSION "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023"
-#define DD_PROFILE dd_duet_5_16_2_1_1
-/* The Oasis 1's own builds of the two stock binaries that differ from the
- * PW3's (read from the device, 2026-11-28); /sbin/init and init.sh are the same. */
+/* The Oasis 1's stock eips and /sbin/init.exe (read from the device, 2026-11-28). */
 #define STOCK_EIPS_SHA256 "12282d9521a64bee4eaf2ef37aefc89ebb1fec869ae9cb18be7ea8b963f2b546"
 #define STOCK_EIPS_BYTES 62176
 #define STOCK_INIT_EXE_SHA256 "61e51893b18512131109011ee23019849cd76196110d1d9612ad5581c563c3ba"
 #define STOCK_INIT_EXE_BYTES 111820
-#elif CHECK_PROFILE == 1
-#define CHECK_STOCK 1
-#define STOCK_KERNEL_VERSION "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023"
-#define DD_PROFILE dd_pw3_5_16_2_1_1
-#define STOCK_EIPS_SHA256 "73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae"
-#define STOCK_EIPS_BYTES 62176
-#define STOCK_INIT_EXE_SHA256 "9fcbbf735c2fd4d7758ebdbf836c79c61b405867d28d4488d09315f80e21d2cf"
-#define STOCK_INIT_EXE_BYTES 111824
 #else
 #define CHECK_STOCK 0
-#define DD_PROFILE dd_pw3_5_16_2_1_1
 #endif
 /* Where a run writes what it did. The launcher script is given the same two
  * strings (build_launcher.py), and this is the only place either is written
@@ -204,7 +193,7 @@ static void require(int condition, const char *message) {
     exit(1);
 }
 /* The device data could not be made. One reason is not like the others: this
- * build is for a Paperwhite 3 on one firmware, and someone with a different
+ * build is for a Kindle Oasis 1 on one firmware, and someone with a different
  * Kindle can copy the file into their library just the same, since what makes
  * it appear there is the jailbreak, not us. The ordinary screen tells them to
  * restart and tap again, which for them is for ever; E101 says the model or
@@ -476,7 +465,7 @@ static void save_android_report(int found, unsigned before) {
      *
      * So the words here are what was observed and nothing more. `reported` is a
      * new report; `no_new_report` says which two readings agree and leaves the
-     * reading of it to the two cases in docs/known-issues.md. The first version
+     * reading of it to the two cases in readom:docs/known-issues.md. The first version
      * of this printed `started` and `not_started`, which asserted both of the
      * things the counter cannot settle. */
     const char *word = pw3_logs_start_word(found, before, rep.boot);

@@ -10,7 +10,7 @@ AOSP's layout (core/res/res/layout/immersive_mode_cling.xml) paints the panel
 in `?android:attr/colorAccent` and writes the title and the description in
 `@color/primary_text_default_material_light`, which is #de000000. That works
 because an accent colour is a mid-tone: dark body text reads on it, and so
-does the white 知道了. Rule 2 of docs/design/eink-ui.md makes the accent black
+does the white 知道了. Rule 2 of readom:docs/design/eink-ui.md makes the accent black
 here -- Material's teal lands on grey level 2 on this panel, which is only
 slightly lighter than body text -- so the panel became black and the text with
 it. Everything that stayed legible is what AOSP had drawn in white.
@@ -31,7 +31,7 @@ showing, which leaves a black chevron on white.
 
 The line is a plain View rather than a background drawable with a stroke,
 because a new drawable would be a new name in framework-res and every name
-there shifts the resource IDs after it (docs/design/eink-ui.md, "数值在哪里定
+there shifts the resource IDs after it (readom:docs/design/eink-ui.md, "数值在哪里定
 义"): framework.jar changes, the boot image changes, and every application in
 /data has to be compiled again. Changing values inside an existing layout adds
 no name. The panel's 24dp of bottom padding moves to the button's margin so

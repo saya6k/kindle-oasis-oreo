@@ -4,4 +4,11 @@
     <item name="scrim_behind_alpha" format="float" type="dimen">1.0</item>
     <!-- AOSP draws the status bar icons at 90%: a dark grey instead of black. -->
     <item type="dimen" name="status_bar_icon_drawing_alpha">100%</item>
+    <!-- RIDI PAPER PRO's status bar sizes: a larger clock, the percentage at the
+         clock's size, and a box with the 51:24 shape of the stock battery bitmap
+         (frameworks/base 0086). -->
+    <dimen name="status_bar_clock_size">16sp</dimen>
+    <dimen name="status_bar_battery_percent_size">16sp</dimen>
+    <dimen name="status_bar_battery_icon_height">14dp</dimen>
+    <dimen name="status_bar_battery_icon_width">30dp</dimen>
 </resources>

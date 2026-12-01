@@ -31,10 +31,13 @@ file, each to match that module or this kernel:
     can fill it; the stock bma2x2_wario.ko has the same layout ("bma2x2",
     place 0, the IRQ, a GPIO callback).
   - file-scope tables made static, as the driver is built in.
+  - the delay attribute clamped to at least 10 ms: 0 requeued the polling
+    work with no delay at all.
+  - the interrupt freed on the probe's error paths once it was requested.
 
 Built only where CONFIG_SENSORS_BMA2X2 is set (config/models/duet.config); the
 board code is under CONFIG_MX6SL_WARIO_WOODY and the Whisky board IDs, at the
-end of the file, so the PW3 compiles to the same objects.
+end of the file.
 
 --- a/arch/arm/mach-mx6/board-mx6sl_wario.c
 +++ b/arch/arm/mach-mx6/board-mx6sl_wario.c
@@ -124,7 +127,7 @@ end of the file, so the PW3 compiles to the same objects.
 +obj-$(CONFIG_SENSORS_BMA2X2)	+= bma2x2.o
 --- /dev/null
 +++ b/drivers/misc/bma2x2.c
-@@ -0,0 +1,7230 @@
+@@ -0,0 +1,7242 @@
 +/*!
 + * @section LICENSE
 + * (C) Copyright 2014 Bosch Sensortec GmbH All Rights Reserved
@@ -197,6 +200,7 @@ end of the file, so the PW3 compiles to the same objects.
 +#define SLOPE_Y_INDEX               6
 +#define SLOPE_Z_INDEX               7
 +#define BMA2X2_MAX_DELAY            200
++#define BMA2X2_MIN_DELAY            10
 +/* The stock Oasis 1 module's values: range 3 (+/- 2G), bandwidth 10. */
 +#define BMA2X2_RANGE_SET            3  /* +/- 2G */
 +#define BMA2X2_BW_SET               10 /* 31.25HZ */
@@ -5115,6 +5119,8 @@ end of the file, so the PW3 compiles to the same objects.
 +		return error;
 +	if (data > BMA2X2_MAX_DELAY)
 +		data = BMA2X2_MAX_DELAY;
++	if (data < BMA2X2_MIN_DELAY)
++		data = BMA2X2_MIN_DELAY;
 +	atomic_set(&bma2x2->delay, (unsigned int) data);
 +
 +	return count;
@@ -6800,6 +6806,7 @@ end of the file, so the PW3 compiles to the same objects.
 +
 +#if defined(BMA2X2_ENABLE_INT1) || defined(BMA2X2_ENABLE_INT2)
 +	struct bosch_sensor_specific *pdata;
++	int irq_requested = 0;
 +#endif
 +
 +	struct input_dev *dev_for_interrupt;
@@ -6946,6 +6953,8 @@ end of the file, so the PW3 compiles to the same objects.
 +#endif
 +	if (err)
 +		printk(KERN_ERR "could not request irq\n");
++	else
++		irq_requested = 1;
 +
 +	INIT_WORK(&data->irq_work, bma2x2_irq_work_func);
 +#endif
@@ -7203,6 +7212,12 @@ end of the file, so the PW3 compiles to the same objects.
 +
 +err_register_input_device:
 +	input_free_device(dev);
++#if defined(BMA2X2_ENABLE_INT1) || defined(BMA2X2_ENABLE_INT2)
++	if (irq_requested) {
++		free_irq(data->IRQ, data);
++		cancel_work_sync(&data->irq_work);
++	}
++#endif
 +
 +kfree_exit:
 +	if ((NULL != data) && (NULL != data->bst_pd)) {

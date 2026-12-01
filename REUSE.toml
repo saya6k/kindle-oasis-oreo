@@ -5,7 +5,7 @@ version = 1
 SPDX-PackageName = "Readom"
 SPDX-PackageDownloadLocation = "NOASSERTION"
 
-# Written for this project: code and documents under Apache-2.0 (README.md, "许可").
+# Written for this project: code and documents under Apache-2.0 (README.md, "라이선스").
 [[annotations]]
 path = "**"
 precedence = "closest"
@@ -35,7 +35,6 @@ SPDX-License-Identifier = "LicenseRef-BradConte-PublicDomain"
 [[annotations]]
 path = ["device/amazon/pw3/gralloc/**", "device/amazon/pw3/rootdir/init.pw3-main.rc",
         "tools/kernel-hardware/adb-contract/sources/**", "tools/kernel-hardware/userspace-patch/patched-source/**",
-        "device/amazon/pw3/apps/PinyinIME/**",
         # frameworks/base/data/fonts/fonts.xml with 101 fallback families deleted
         # and the emoji family pointed at the monochrome font. Google's file,
         # changed here, so Google's copyright stays on it.
@@ -50,29 +49,9 @@ precedence = "closest"
 SPDX-FileCopyrightText = "1989, 1991 Free Software Foundation, Inc."
 SPDX-License-Identifier = "GPL-2.0-only"
 
-# The pinyin dictionary: AOSP's word list with entries of rime-ice (GPL-3.0),
-# apps/PinyinIME/PW3-SOURCE.md.
-[[annotations]]
-path = "device/amazon/pw3/apps/PinyinIME/res/raw/dict_pinyin.dat"
-precedence = "closest"
-SPDX-FileCopyrightText = ["The Android Open Source Project", "rime-ice contributors (https://github.com/iDvel/rime-ice)"]
-SPDX-License-Identifier = "GPL-3.0-only"
-
 # NOTICE files of the applications in the image: the licences they reproduce.
 [[annotations]]
-path = "device/amazon/pw3/apps/PinyinIME/NOTICE"
-precedence = "closest"
-SPDX-FileCopyrightText = ["The Android Open Source Project", "rime-ice contributors (https://github.com/iDvel/rime-ice)"]
-SPDX-License-Identifier = "Apache-2.0 AND GPL-3.0-only"
-
-[[annotations]]
-path = "device/amazon/pw3/apps/EinkBro/NOTICE"
-precedence = "closest"
-SPDX-FileCopyrightText = "EinkBro authors (https://github.com/plateaukao/einkbro)"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-[[annotations]]
-path = "device/amazon/pw3/apps/SystemWebView/NOTICE"
+path = ["device/amazon/pw3/apps/SystemWebView/NOTICE", "device/amazon/pw3/apps/SystemWebViewM138/NOTICE"]
 precedence = "closest"
 SPDX-FileCopyrightText = "The Chromium Authors"
 SPDX-License-Identifier = "BSD-3-Clause AND LGPL-2.1-only"
@@ -135,7 +114,7 @@ precedence = "closest"
 SPDX-FileCopyrightText = ["The SwiftShader Authors", "The Subzero authors (University of Illinois/NCSA)", "2026 The PW3 port authors"]
 SPDX-License-Identifier = "Apache-2.0 AND NCSA"
 
-# Material Symbols' four icons, unmodified, and the resources made from them.
+# Material Symbols' three icons, unmodified, and the resources made from them.
 # The path data in each generated file is Google's drawing; the tile around it
 # and the file around that are ours
 # (device/amazon/pw3/launcher-icons/PW3-SOURCE.md).
@@ -148,20 +127,10 @@ SPDX-License-Identifier = "Apache-2.0"
 [[annotations]]
 path = ["device/amazon/pw3/overlay/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_app_icon.xml",
         "device/amazon/pw3/overlay/packages/apps/Settings/res/drawable/ic_launcher_settings.xml",
-        "device/amazon/pw3/apps/BrowserName/res/mipmap-anydpi-v26/**",
         "patches/aosp-launcher3/0014-*.patch"]
 precedence = "closest"
 SPDX-FileCopyrightText = ["Google LLC", "The Android Open Source Project", "2026 The PW3 port authors"]
 SPDX-License-Identifier = "Apache-2.0 AND ISC"
-
-# The code of conduct is the Contributor Covenant 3.0 (its own Chinese translation
-# for CODE_OF_CONDUCT.md) with the means of reporting filled in, so it stays under
-# the licence the Covenant is published under.
-[[annotations]]
-path = ["CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.en.md"]
-precedence = "closest"
-SPDX-FileCopyrightText = ["Organization for Ethical Source", "2026 The PW3 port authors"]
-SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # A byte-for-byte copy of LICENSES/Apache-2.0.txt, kept at the root for one
 # reason: GitHub works out a repository's licence from a root LICENSE, COPYING
@@ -170,7 +139,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 # to decide whether they may use a project. It is the licence of this project's
 # own code and documents; the boot chain under boot/ and the kernel
 # configuration are GPL-2.0-only, and every file's own SPDX tag is what
-# actually governs it (README.md, "许可").
+# actually governs it (README.md, "라이선스").
 #
 # What this entry is and is not for, because the two tools disagree (a Codex
 # review, 2026-10-30). REUSE 3.3 leaves a root LICENSE copy out of Covered
@@ -195,7 +164,7 @@ SPDX-License-Identifier = "Apache-2.0"
 
 # AOSP 8.1's SystemUI status bar layout with two attributes changed.
 [[annotations]]
-path = "device/amazon/pw3/overlay-duet/frameworks/base/packages/SystemUI/res/layout/status_bar.xml"
+path = "device/amazon/pw3/overlay/frameworks/base/packages/SystemUI/res/layout/status_bar.xml"
 precedence = "closest"
 SPDX-FileCopyrightText = ["The Android Open Source Project", "2026 The PW3 port authors"]
 SPDX-License-Identifier = "Apache-2.0"

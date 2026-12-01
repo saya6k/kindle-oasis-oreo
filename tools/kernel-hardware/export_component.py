@@ -17,25 +17,28 @@ import tarfile
 import tempfile
 
 HERE=Path(__file__).resolve().parent
-EXPECTED_RECEIPT='3bac300307b47c301b62cc1b83259965f5a66467ce49290ee9e307be004f7fce'
 SOURCE_SHA='fa89453deb9947700cbebde2e840230e69969549be2116a0a72331ac5d2fe6c9'
+# Wi-Fi is the backported cfg80211 + brcmfmac (BCM4343W) under updates/, and the
+# kernel's own wireless stack is off (config/models/duet.config).
 MODULES={
  'cyttsp4_core':'kernel/drivers/input/touchscreen/cyttsp4_core.ko',
  'cyttsp4_i2c':'kernel/drivers/input/touchscreen/cyttsp4_i2c.ko',
  'cyttsp4_mt_b':'kernel/drivers/input/touchscreen/cyttsp4_mt_b.ko',
- 'cfg80211':'kernel/compat-wireless/net/wireless/cfg80211.ko',
- 'ath6kl_sdio':'kernel/compat-wireless/drivers/net/wireless/ath/ath6kl/ath6kl_sdio.ko',
  'mxc_epdc_fb':'kernel/drivers/video/mxc/mxc_epdc_fb.ko',
  'fsl_otg_arc':'kernel/drivers/usb/otg/fsl_otg_arc.ko',
  'arcotg_udc':'kernel/drivers/usb/gadget/arcotg_udc.ko',
  'g_android':'kernel/drivers/usb/gadget/g_android.ko',
+ 'compat':'updates/compat.ko',
+ 'cfg80211':'updates/cfg80211.ko',
+ 'brcmutil':'updates/brcmutil.ko',
+ 'brcmfmac':'updates/brcmfmac.ko',
 }
 CONFIG={'CONFIG_MODULES':'y','CONFIG_USB_GADGET':'m','CONFIG_USB_ARC':'m',
  'CONFIG_USB_G_ANDROID':'m','CONFIG_USB_FUNCTIONFS':'n',
  'CONFIG_USB_OTG':'y','CONFIG_MXC_OTG':'m','CONFIG_USB_OTG_UTILS':'y',
  'CONFIG_USB_FSL_ARC_OTG':'y',
- 'CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE':'y','CONFIG_LAB126_ANDROID_DISABLE_TOUCH_FW_UPDATE':'y',
- 'CONFIG_CYPRESS_CYTTSP4_BUS':'y','CONFIG_ATH6KL_SDIO':'m','CONFIG_CFG80211':'m',
+ 'CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE':'n','CONFIG_LAB126_ANDROID_DISABLE_TOUCH_FW_UPDATE':'y',
+ 'CONFIG_CYPRESS_CYTTSP4_BUS':'y','CONFIG_ATH6KL_SDIO':'n','CONFIG_CFG80211':'n',
  'CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4':'m','CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4_I2C':'m',
  'CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4_MT_B':'m','CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4_LOADER':'n',
  'CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4_DEVICE_ACCESS':'n','CONFIG_TOUCHSCREEN_CYPRESS_CYTTSP4_DEBUG_MODULE':'n',
@@ -43,17 +46,9 @@ CONFIG={'CONFIG_MODULES':'y','CONFIG_USB_GADGET':'m','CONFIG_USB_ARC':'m',
  'CONFIG_LAB126_ANDROID_EPDC':'y','CONFIG_LAB126':'y','CONFIG_MACH_MX6SL_WARIO':'y',
  'CONFIG_FB_MXC_EINK_PANEL':'m','CONFIG_FB_MXC_EINK_REAGL':'n','CONFIG_MXC_PXP_V2':'y',
  'CONFIG_DMA_ENGINE':'y','CONFIG_SPI':'y','CONFIG_SPI_IMX':'y','CONFIG_SPI_IMX_VER_2_3':'y',
- 'CONFIG_FW_LOADER':'y','CONFIG_ZLIB_INFLATE':'y','CONFIG_MFD_MAX77696':'y','CONFIG_SENSORS_MAX77696':'y'}
-# Oasis 1 (duet): the same board family and the same USB, EPDC and touch
-# modules; Wi-Fi is the backported cfg80211 + brcmfmac (BCM4343W) under
-# updates/ instead of the in-tree compat-wireless ath6kl, and the kernel's own
-# wireless stack is off (config/models/duet.config).
-DUET_MODULES={k:v for k,v in MODULES.items() if k not in ('cfg80211','ath6kl_sdio')}
-DUET_MODULES.update({'compat':'updates/compat.ko','cfg80211':'updates/cfg80211.ko',
- 'brcmutil':'updates/brcmutil.ko','brcmfmac':'updates/brcmfmac.ko'})
-DUET_CONFIG={k:v for k,v in CONFIG.items() if k not in ('CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE','CONFIG_ATH6KL_SDIO','CONFIG_CFG80211')}
-DUET_CONFIG.update({'CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE':'n','CONFIG_ATH6KL_SDIO':'n','CONFIG_CFG80211':'n','CONFIG_MX6SL_WARIO_WOODY':'y'})
-DUET_LICENSES={'brcmfmac':'Dual BSD/GPL','brcmutil':'Dual BSD/GPL'}
+ 'CONFIG_FW_LOADER':'y','CONFIG_ZLIB_INFLATE':'y','CONFIG_MFD_MAX77696':'y','CONFIG_SENSORS_MAX77696':'y',
+ 'CONFIG_MX6SL_WARIO_WOODY':'y'}
+LICENSES={'brcmfmac':'Dual BSD/GPL','brcmutil':'Dual BSD/GPL'}
 RELOCS={2:'R_ARM_ABS32',28:'R_ARM_CALL',43:'R_ARM_MOVW_ABS_NC',44:'R_ARM_MOVT_ABS'}
 def sha(data): return hashlib.sha256(data).hexdigest()
 def fail(message): raise ValueError(message)
@@ -93,7 +88,7 @@ def elf(data):
             key,value=item.split(b'=',1);attrs.setdefault(key.decode(),[]).append(value.decode())
     return required,actual,attrs
 
-def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
+def checked_build(root,expected_receipt_sha256):
     root=Path(root); receipt=(root/'build-result.json').read_bytes(); record=json.loads(receipt)
     if sha(receipt)!=expected_receipt_sha256: fail('Build receipt differs from the explicitly selected kernel build')
     if record.get('profile')!='android-core' or record.get('kcflags')!='-fno-pic -fno-pie' or \
@@ -111,9 +106,9 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
         if n: config[n[1]]='n'
     release=artifacts['kernel.release'].decode().strip()
     if not re.fullmatch(r'[A-Za-z0-9_.+\-]+',release): fail('Invalid kernel release')
-    # The kernel names its model (config/models/*.config CONFIG_LOCALVERSION).
-    duet=release.endswith('-lab126-duet-android81')
-    modules_table,config_table=(DUET_MODULES,DUET_CONFIG) if duet else (MODULES,CONFIG)
+    # The kernel names its model (config/models/duet.config CONFIG_LOCALVERSION).
+    if not release.endswith('-lab126-duet-android81'): fail('Not the Kindle Oasis 1 (duet) kernel')
+    modules_table,config_table=MODULES,CONFIG
     for name,value in config_table.items():
         if config.get(name,'n')!=value: fail('USB configuration mismatch: '+name)
     prefix='lib/modules/'+release+'/'
@@ -133,11 +128,8 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
             deps[name]=items.split()
         expected={path:[] for path in modules_table.values()}
         expected[modules_table['g_android']]=[modules_table['arcotg_udc']]
-        if duet:
-            expected[modules_table['cfg80211']]=[modules_table['compat']]
-            expected[modules_table['brcmfmac']]=[modules_table[n] for n in ('cfg80211','compat','brcmutil')]
-        else:
-            expected[modules_table['ath6kl_sdio']]=[modules_table['cfg80211']]
+        expected[modules_table['cfg80211']]=[modules_table['compat']]
+        expected[modules_table['brcmfmac']]=[modules_table[n] for n in ('cfg80211','compat','brcmutil')]
         if any(deps.get(k)!=v for k,v in expected.items()): fail('Unreviewed USB ELF dependency graph')
         modules={name:member(path) for name,path in modules_table.items()}
     exports={}
@@ -150,7 +142,7 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
     for name,data in modules.items():
         required,relocs,attrs=elf(data)
         if len(attrs.get('vermagic',[]))!=1 or attrs['vermagic'][0].split()[0]!=release: fail('USB module vermagic mismatch')
-        licence=DUET_LICENSES.get(name,'GPL') if duet else ('Dual BSD/GPL' if name=='ath6kl_sdio' else 'GPL')
+        licence=LICENSES.get(name,'GPL')
         if attrs.get('license')!=[licence]: fail('Unexpected module license declaration')
         providers={'vmlinux'}|{p.removeprefix('kernel/').removesuffix('.ko') for p in expected[modules_table[name]]}
         if any(exports.get(symbol) not in providers for symbol in required): fail('USB symbol missing or supplied outside module closure')
@@ -178,7 +170,7 @@ def module_package(name):
     """The build module that installs /vendor/lib/modules/NAME.ko."""
     return 'pw3-kmod-'+name.replace('_','-')
 
-def export(build_dir,output,expected_receipt_sha256=EXPECTED_RECEIPT):
+def export(build_dir,output,expected_receipt_sha256):
     output=Path(output).resolve()
     if output.exists(): fail('Output already exists')
     modules,proof=checked_build(build_dir,expected_receipt_sha256)
@@ -187,9 +179,8 @@ def export(build_dir,output,expected_receipt_sha256=EXPECTED_RECEIPT):
         stage=Path(temp)/'component';stage.mkdir()
         for name,data in modules.items():
             target=stage/'vendor/lib/modules'/(name+'.ko');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
-        duet=proof['kernel_release'].endswith('-lab126-duet-android81')
         for name in ('init.pw3.usb.modules.rc','init.pw3.hardware.rc','init.pw3.epdc.rc'):
-            source=HERE/('init.duet.hardware.rc' if duet and name=='init.pw3.hardware.rc' else name)
+            source=HERE/('init.duet.hardware.rc' if name=='init.pw3.hardware.rc' else name)
             target=stage/'vendor/etc/init'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
         shutil.copyfile(HERE/'ueventd.pw3.fragment.rc',stage/'vendor/etc/ueventd.pw3.fragment.rc')
         for directory in ('native','policy','userspace-patch'):
@@ -211,22 +202,16 @@ def export(build_dir,output,expected_receipt_sha256=EXPECTED_RECEIPT):
         (stage/'pw3-usb-component.mk').write_text('''ifndef PW3_USB_COMPONENT_ROOT
 $(error Set PW3_USB_COMPONENT_ROOT to the verified public USB component)
 endif
-'''+('# Oasis 1: wificond expects brcmfmac (patches/aosp-wificond/0008).\nPRODUCT_PROPERTY_OVERRIDES += ro.vendor.pw3.wifi.module=brcmfmac ro.vendor.pw3.wifi.driver=brcmfmac_sdio\n' if duet else '')+'''PRODUCT_PACKAGES += pw3-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
+'''+'# Oasis 1: wificond expects brcmfmac (patches/aosp-wificond/0008).\nPRODUCT_PROPERTY_OVERRIDES += ro.vendor.pw3.wifi.module=brcmfmac ro.vendor.pw3.wifi.driver=brcmfmac_sdio\n'+'''PRODUCT_PACKAGES += pw3-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
 PRODUCT_COPY_FILES += \\
 '''+ ' \\\n'.join('    $(PW3_USB_COMPONENT_ROOT)/'+str(p.relative_to(stage))+':$(TARGET_COPY_OUT_VENDOR)/'+str(p.relative_to(stage/'vendor')) for p in copies)+'\n')
-        # Read by pw3.mk before its own properties, where a value still wins.
-        (stage/'pw3-model.mk').write_text('# Generated by export_component.py.\n'+(
-            'PW3_MODEL := duet\n'
-            '# 2G/2G: ART cannot find one free 256 MiB run for its region space\n'
-            '# (measured on an Oasis 1 by why-hub, hbyxabc/readom issue #35); 192m fits.\n'
-            'PW3_DALVIK_HEAPSIZE := 192m\n' if duet else 'PW3_MODEL := pw3\n'))
         (stage/'build-verification.json').write_text(json.dumps(proof,indent=2)+'\n')
         manifest={'schema':1,'private':False,'contains_private_firmware':False,'contains_keys':False,
             'bootable_bundle':False,'device_runtime_verified':False,'build_receipt_sha256':proof['receipt_sha256'],
             'usb_load_order':['fsl_otg_arc','arcotg_udc','g_android'],
             'boot_order_groups':[['cyttsp4_core','cyttsp4_i2c','cyttsp4_mt_b','cfg80211'],['mxc_epdc_fb']],
-            'wifi_load':'ath6kl_sdio only when explicitly requested by wificond',
-            'private_firmware_installation_required':['ath6k/AR6003/hw2.1.1/board.bin','ath6k/AR6003/hw2.1.1/fw-4.bin','epdc/pw3/waveform.pw3.gz'],
+            'wifi_load':'brcmfmac only when explicitly requested by wificond',
+            'private_firmware_installation_required':['brcm/brcmfmac43430-sdio.txt','brcm/brcmfmac43430-sdio.bin','epdc/pw3/waveform.pw3.gz'],
             'runtime_dependencies':[{'consumer':'arcotg_udc','provider':'fsl_otg_arc','reason':'otg_get_transceiver requires registered OTG platform driver'}],
             'usb_default':'every boot: MTP; adb only when Android turns it on (developer options), with authentication',
             'serial':'16 bytes from urandom once per device, hex encoded, kept in persist.pw3.usb.serial; no factory ID, not an authentication secret',
@@ -239,7 +224,7 @@ PRODUCT_COPY_FILES += \\
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-dir',required=True);parser.add_argument('--output',required=True)
-    parser.add_argument('--expected-receipt-sha256',default=EXPECTED_RECEIPT)
+    parser.add_argument('--expected-receipt-sha256',required=True)
     args=parser.parse_args()
     try:
         result=export(args.build_dir,args.output,args.expected_receipt_sha256)

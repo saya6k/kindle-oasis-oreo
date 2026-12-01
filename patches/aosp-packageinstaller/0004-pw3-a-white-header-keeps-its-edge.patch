@@ -9,10 +9,10 @@ this device it never had one: the layouts set
     android:elevation="@dimen/headerElevation"
 
 on the header and let Material's shadow mark where the chrome ends. This port
-draws every window in software (docs/design/performance.md), and software
+draws every window in software (readom:docs/design/performance.md), and software
 rendering draws no elevation shadow, so the only thing that ever separated the
 header from the content was a grey one panel level from white -- which rule 1
-of docs/design/eink-ui.md says is no separation at all.
+of readom:docs/design/eink-ui.md says is no separation at all.
 
 So the header keeps its lower edge, drawn as rule 3 asks: a 2 px black rule
 under the chrome's own white. Settings got the same treatment in
@@ -113,7 +113,7 @@ image.
 +++ b/res/values/pw3_eink.xml
 @@ -0,0 +1,8 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the e-paper interface rules (docs/design/eink-ui.md) as this application
++<!-- PW3: the e-paper interface rules (readom:docs/design/eink-ui.md) as this application
 +     uses them. Settings, SystemUI and Launcher3 write the same values. -->
 +<resources>
 +    <color name="pw3_outline">#ff000000</color>
@@ -125,7 +125,7 @@ image.
 @@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- PW3: a header band of the page's own white, with the rule that marks its
-+     lower edge (docs/design/eink-ui.md). Material tells such a band from the
++     lower edge (readom:docs/design/eink-ui.md). Material tells such a band from the
 +     content below it with elevation, and software rendering draws no elevation
 +     shadow at all, so without this the header has no edge; rule 3 marks it with
 +     the outline instead. -->

@@ -16,7 +16,7 @@ body line as well as the header's own secondary parts.
 On this panel the choice is not the one Material is making. A display gives
 #8a000000 a contrast of 4.7:1 against a bright white; this panel's white
 reflects about 42%, there are sixteen levels in between, and grey 117 is the
-eighth of them. Rule 8 of docs/design/eink-ui.md already separates a line from
+eighth of them. Rule 8 of readom:docs/design/eink-ui.md already separates a line from
 the one above it by size and weight, which is how a Kindle has always done it,
 and rule 1 asks for black text on white. So the second line takes the colour
 the title has.

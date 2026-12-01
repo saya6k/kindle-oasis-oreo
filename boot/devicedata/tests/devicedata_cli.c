@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     struct dd_why why = {{0}, 0};
     int rc;
     if (argc == 7 && !strcmp(argv[1], "atags")) {
-        rc = dd_atags(argv[2], &dd_pw3_5_16_2_1_1, argv[3], (uint32_t)strtoul(argv[4], NULL, 0),
+        rc = dd_atags(argv[2], &dd_duet_5_16_2_1_1, argv[3], (uint32_t)strtoul(argv[4], NULL, 0),
                       (uint32_t)strtoul(argv[5], NULL, 0), &out, &why);
     } else if (argc == 7 && !strcmp(argv[1], "archive")) {
         static char conf[8192];
@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
         if (f) fclose(f);
         conf[n] = 0;
         struct dd_build build = {NULL, conf, strcmp(argv[4], "-") ? argv[4] : NULL, (uint32_t)strtoul(argv[5], NULL, 0)};
-        rc = dd_archive(argv[2], &dd_pw3_5_16_2_1_1, &build, &out, &why);
+        rc = dd_archive(argv[2], &dd_duet_5_16_2_1_1, &build, &out, &why);
     } else {
         fprintf(stderr, "usage: see the head of this file\n");
         return 2;

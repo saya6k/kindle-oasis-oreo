@@ -58,11 +58,11 @@ struct state {
 	 *
 	 * It used to be a count of launches, three of them, because nothing on this
 	 * side could ask the Android side whether it had finished. The report area
-	 * is that answer (docs/design/diagnostics.md), and a count was
+	 * is that answer (readom:docs/design/diagnostics.md), and a count was
 	 * wrong in the direction that hurts: three starts cut short left the fourth
 	 * being told "about three minutes, hold the power button after ten" while
 	 * the device was still compiling, which is advice to interrupt it again
-	 * (docs/known-issues.md, 八). */
+	 * (readom:docs/known-issues.md, 八). */
 	int compiling;
 	/* The count the area held when this notice was set. A report is evidence
 	 * that the compiling is done when it comes from the system installed here
@@ -78,7 +78,7 @@ struct state {
 	 *
 	 * Set from the area's own count at the tap that sets the notice, and gone
 	 * when the notice goes. Not a watermark that outlives it: that was tried
-	 * for two passes of review and each fix opened the next hole (open-items,
+	 * for two passes of review and each fix opened the next hole (readom:docs/open-items.md,
 	 * 二十). The cost here is a notice that stays up when the counter restarts
 	 * -- an area that was not a report leaves the next write counting from 1 --
 	 * and that is the cheap direction: one notice too many is one look at a
@@ -611,7 +611,7 @@ static enum inst_code download(struct run *r)
 		/* The server's answer decides this, not curl's exit code. --fail gives
 		 * 22 on HTTP/1.1 and 56 on HTTP/2, where aborting the stream is a
 		 * receive failure, and the release address is now this project's own
-		 * (docs/design/release-build.md, "下载线路"), which negotiates HTTP/2:
+		 * (readom:docs/design/release-build.md, "下载线路"), which negotiates HTTP/2:
 		 * measured 2026-10-30 against the real address with the entry's own CA
 		 * bundle -- --http1.1 gives 22, --http2 gives 56, same 404. Keyed on
 		 * the exit code, a missing release file would spend six attempts and
@@ -1468,7 +1468,7 @@ static enum inst_code ensure(struct run *r)
 			    r->state_path);
 	struct state *s = &r->st;
 	/* What Android did, before anything is decided about what to install. Two
-	 * things used to be guessed here and are now read (docs/known-issues.md,
+	 * things used to be guessed here and are now read (readom:docs/known-issues.md,
 	 * 七 and 八); both need a report that no earlier tap has already acted on,
 	 * which is what the count is for. */
 	struct report rep;

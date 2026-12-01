@@ -1,6 +1,6 @@
-# The home screen's five marks
+# The home screen's three marks
 
-`material-symbols/` holds five unmodified files of the npm package
+`material-symbols/` holds three unmodified files of the npm package
 `@material-symbols/svg-400` 0.37.0
 (`https://registry.npmjs.org/@material-symbols/svg-400/-/svg-400-0.37.0.tgz`, sha256
 `0498c1f9a0ab1e4cefb7ff36a56cb5ca5df1b04bace2e11846f2287026a4a4a6`, fetched 2026-10-23),
@@ -11,16 +11,9 @@ copied byte for byte out of its `rounded/` directory:
 | `grid_view-fill.svg` | 全部应用 | `20faffb885e748af48177fb37b2a61c7d4268b41929e0647ee47ef040d8ada6c` |
 | `folder-fill.svg` | 文件 | `f97b31e3df56d76fc24f4e47862fa6ba31f3e50f4054c3cd418ae99c25071401` |
 | `settings-fill.svg` | 设置 | `760f7c9f04cab2aca4f96f10691024fe75c085520ca34ad46f85b9a0236b6dde` |
-| `language-fill.svg` | 浏览器 | `b2443cd77755f593bfd42488bcb8a9934e40887253d20b4122d367970a89caa4` |
-| `download-fill.svg` | 微信读书（未安装时的入口） | `5f80208378c696ffbe3eaf828217ee2534132b4185eceb20938fa7a05e22ca61` |
-
-The fifth was taken out of the same package on 2026-10-23, after the archive
-above was fetched again and its sha256 compared with the one recorded here:
-the entry it draws was the one mark on this screen still drawn by hand, in a
-different style and a different size (`make_icons.py`, the `weread` entry).
 
 Nothing else of the package is used, and nothing is fetched at build time:
-`make_icons.py` reads these five files and writes the Android resources, and
+`make_icons.py` reads these three files and writes the Android resources, and
 `tools/run-tests.py` (`launcher-icons`) reads the resources back and fails if any
 of them is not what the script makes of the file beside it.
 
@@ -69,25 +62,18 @@ The tile does not fill the viewport, and 90 is not taste. Launcher3 shrinks an
 application's icon until its convex hull is at most 0.6528 of the canvas
 (`IconNormalizer`), and only an application's -- the all-applications mark is
 the launcher's own drawable and is not shrunk. Drawing the tile at the size
-that rule already accepts is what makes the rule do nothing, and all five
-marks then reach the screen at the size they were drawn.
+that rule already accepts is what makes the rule do nothing, and every
+mark then reaches the screen at the size it was drawn.
 `tools/tests/test_icon_normalizer.py` holds the arithmetic against
 IconNormalizer's own constants.
 
 ## Why these icons
 
 `grid_view` is the mark the reader gave by example at the start: four rounded
-squares with nothing around them. `folder`, `settings` and `language` are that
-family's own words for the other three. They were chosen at 112 px, the size
+squares with nothing around them. `folder` and `settings` are that
+family's own words for the other two. They were chosen at 112 px, the size
 this screen draws them, against Phosphor's filled family and against the same
 four as plain filled marks with no tile.
-
-`download` came later and for a different reason. The entry it draws is
-WeRead before WeRead is installed, and what it has to say is "this one is not
-here yet" -- the label under it already says whose application it is. It
-replaced a drawing of this project's own, an outlined open book with an arrow
-into it, which was the last mark on the screen not from this family and was
-also the wrong size: 99 x 94 px beside four tiles of 93.
 
 ## What the conversion does
 
@@ -113,25 +99,3 @@ instead of on the device.
 | 全部应用 | `res/drawable/ic_all_apps_pw3.xml` of Launcher3 | `patches/aosp-launcher3/0014` |
 | 文件 | DocumentsUI's `mipmap/ic_app_icon` | product overlay |
 | 设置 | Settings' `drawable/ic_launcher_settings` | product overlay |
-| 浏览器 | EinkBro's `mipmap/ic_launcher` and `ic_launcher_round` | runtime overlay (`apps/BrowserName`) |
-
-The browser is the one with a constraint of its own. EinkBro is a prebuilt and
-is not rebuilt here, so its icon is replaced by the runtime overlay that
-already renames it. Its own icon is `mipmap-anydpi-v26`, and
-`ResTable::getEntry()` lets an overlay's entry win only where its configuration
-is *better than* the target's or *equal* to it:
-
-```c
-if (!thisConfig.isBetterThan(bestConfig, config)) {
-    if (!currentTypeIsOverlay || thisConfig.compare(bestConfig) != 0) {
-        continue;
-    }
-}
-```
-
-A vector in `res/mipmap-anydpi/` compiles to `anydpi-v21`. Against `anydpi-v26`
-that ties on density (both are `DENSITY_ANY`) and then loses on version, so it
-is neither better nor equal, and the overlay entry is passed over without a
-word: the prebuilt's own adaptive icon stays on the screen and the set is three
-marks and a stranger. The directory is therefore `res/mipmap-anydpi-v26/`
-exactly, which makes `compare()` zero and the overlay win.

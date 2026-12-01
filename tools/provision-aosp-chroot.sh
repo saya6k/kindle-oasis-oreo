@@ -13,7 +13,7 @@ for item in dev proc sys; do
 done
 # release-keys is the signing keys, mounted read-only and kept outside the
 # source tree: a key inside it would be held out of a commit by .gitignore
-# alone, and a filter is weaker than a location (docs/design/release-build.md).
+# alone, and a filter is weaker than a location (readom:docs/design/release-build.md).
 # It is absent on a machine that has no keys, and a userdebug build does not
 # want them, so a missing source is not an error here -- build-aosp-system.sh
 # is what refuses a release build without them.

@@ -132,8 +132,11 @@ def main():
     raw_data = a.output / ('readom-data-%s.img' % a.version)
     size = data_bytes()
     if a.data_bytes is not None:
-        if not 256 << 20 <= a.data_bytes <= size or a.data_bytes % 4096:
-            sys.exit('--data-bytes must be 256 MiB to %d bytes, a whole number of 4 KiB blocks' % size)
+        # 512 MiB is the least the storage entry admits (preinit/TestFileFormat.h,
+        # PW3_TEST_DATA_MIN_BYTES), which is above the 384 MiB InitCheck.cpp needs
+        # of /data: a smaller image would install and then never boot.
+        if not 512 << 20 <= a.data_bytes <= size or a.data_bytes % 4096:
+            sys.exit('--data-bytes must be 512 MiB to %d bytes, a whole number of 4 KiB blocks' % size)
         size = a.data_bytes
     empty_data_image(raw_data, size)
     compress(system, packed_system)

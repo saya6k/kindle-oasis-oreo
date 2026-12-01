@@ -14,6 +14,10 @@
     is the only network here: switched off with the screen, nothing replaces
     it, and the system stayed awake the full 60 s (Test V47). A reconnect took
     1.15-1.26 s, a fresh driver load about 2.2 s; 10 s covers both.
+
+    config_allowAllRotations: the Oasis 1 flips its page between its two grips
+    (frameworks/base 0084): upside down has to be a rotation the sensor may
+    choose.
 -->
 <resources>
     <!-- No physical audio device or microphone exists on this reader. -->
@@ -60,4 +64,7 @@
     <string translatable="false" name="config_ntpServer">time.cloudflare.com</string>
     <!-- The maximum duration (in milliseconds) we expect a network transition to take -->
     <integer name="config_networkTransitionTimeout">10000</integer>
+    <bool name="config_allowAllRotations">true</bool>
+    <!-- As RIDI PAPER PRO: pulling the USB cable does not wake the panel. -->
+    <bool name="config_unplugTurnsOnScreen">false</bool>
 </resources>

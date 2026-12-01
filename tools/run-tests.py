@@ -73,15 +73,15 @@ TESTS = [
     # kernel tree: whether Kconfig keeps an option is what `merge-kconfig.py
     # --check` answers during the build itself.
     ('kconfig-fragments', 'python', ['tools/tests/test_kconfig_fragments.py'], False),
-    # The home screen's four marks are drawn by one script, three of them into
-    # somebody else's resource and the fourth into the patch that puts it on the
-    # screen. A mark regenerated and not carried into all four places is a home
+    # The home screen's three marks are drawn by one script, two of them into
+    # somebody else's resource and the third into the patch that puts it on the
+    # screen. A mark regenerated and not carried into all three places is a home
     # screen that is no longer one set, which is the whole point of them.
     ('launcher-icons', 'python',
      ['device/amazon/pw3/launcher-icons/make_icons.py', '--check'], False),
     # And the size they are drawn at, against the one rule that decides whether
-    # Launcher3 draws them as authored or shrinks them first. Three of the four
-    # go through that rule and the fourth does not, which is how they reached
+    # Launcher3 draws them as authored or shrinks them first. Two of the three
+    # go through that rule and the third does not, which is how they reached
     # the screen at two sizes.
     ('icon-normalizer', 'python', ['tools/tests/test_icon_normalizer.py'], False),
     # The makefile half of check-image-references: every module this device
@@ -139,7 +139,7 @@ TESTS = [
     ('verify-script', 'python', ['tools/tests/test_verify_script.py'], False),
     ('verify-device-answers', 'python', ['tools/tests/test_verify_device_answers.py'], False),
     ('export-refuses', 'python', ['tools/tests/test_export_refuses.py'], False),
-    # What a pull request may change (tools/check-pr-scope.py, which CI runs on
+    # What a pull request may add (tools/check-pr-scope.py, which CI runs on
     # every pull request): here, on pull requests made for it, half of which it
     # has to refuse.
     ('pr-scope', 'python', ['tools/tests/test_pr_scope.py'], False),
@@ -227,11 +227,11 @@ IMAGE = ('image-references', 'tools/check-image-references.py',
          'a staged system image in the build VM')
 IMAGE_PRODUCT = AOSP_TREE / 'out/target/product/pw3'
 
-# The four marks as the packages carry them. launcher-icons above compares the
+# The three marks as the packages carry them. launcher-icons above compares the
 # resource files with the script that writes them; this compares the packages
-# with the resource files, which is the half where a mistake is silent: the
-# browser's icon is a runtime overlay, and an overlay entry in the wrong
-# configuration is passed over without a line in any log.
+# with the resource files, which is the half where a mistake is silent: an
+# overlay entry in the wrong configuration is passed over without a line in
+# any log.
 HOME_ICONS = ('home-screen-icons', 'tools/tests/test_home_screen_icons.py',
               'a staged system image in the build VM, and aapt2 from its host tools')
 AAPT2 = AOSP_TREE / 'out/host/linux-x86/bin/aapt2'
@@ -271,13 +271,13 @@ AAPT = AOSP_TREE / 'out/host/linux-x86/bin/aapt'
 FONT_AOSP = ('font-config-aosp', 'tools/tests/test_font_config.py',
              "the AOSP tree in the build VM")
 
-# The home screen is seeded from a layout this repository keeps as a patch, and
-# a row the launcher cannot build is dropped without a word. What the layout
-# says has to agree with the code that answers it (the action of the all-apps
-# entry, the activity the downloader's cell is handed over by), with the version
+# The home screen is seeded from a layout this repository keeps as a device
+# overlay, and a row the launcher cannot build is dropped without a word. What
+# the layout says has to agree with the code that answers it (the action of the
+# all-apps entry), with the version
 # that decides what a device which already has a home screen is given, and with
-# what that delivery can carry at all. Read from the applied tree: the question
-# is what the whole series leaves behind, not what one patch says.
+# what that delivery can carry at all. The code is read from the applied tree:
+# the question is what the whole series leaves behind, not what one patch says.
 LAUNCHER_TREE = AOSP_TREE / 'packages/apps/Launcher3'
 HOME_SCREEN = ('home-screen-entries', 'tools/tests/test_home_screen_entries.py',
                "the AOSP tree in the build VM, with the patch series applied")
@@ -383,7 +383,7 @@ BEFORE_AFTER_NEEDS = ('the pinned kernel archive (PW3_KERNEL_ARCHIVE) and a patc
 # lifecycle of the stock gadget driver. Both wanted a hand-set variable, which
 # is why neither had run in weeks; the build leaves the first where this looks,
 # and the second needs one stock file, which comes out of the archive.
-KERNEL_BUILD = Path(os.environ.get('PW3_KERNEL_BUILD_DIR', '/mnt/build-share/android-core-kernel'))
+KERNEL_BUILD = Path(os.environ.get('PW3_KERNEL_BUILD_DIR', '/mnt/build-share/android-core-kernel-duet'))
 EXPORTER = ('kernel-exporter', 'tools/kernel-hardware/tests/test_exporter.py',
             'PW3_KERNEL_BUILD_DIR, a built kernel with its receipt')
 FFS_FILE = 'drivers/usb/gadget/f_fs.c'
@@ -562,7 +562,7 @@ def main():
     if archive and platform.system() == 'Linux' and SCREEN_FONTS.is_dir() and find_spec('PIL'):
         tests.append((SCREENS[0], 'steps', [
             [SCREENS[1], '--manifest', '{work}/screen-payload.json',
-             '--profile', 'boot/profiles/pw3-5.16.2.1.1.json',
+             '--profile', 'boot/profiles/duet-5.16.2.1.1.json',
              '--cjk-font', str(SCREEN_FONTS / 'noto-fonts/cjk/NotoSansCJK-Regular.ttc'),
              '--latin-font', str(SCREEN_FONTS / 'roboto-fonts/Roboto-Regular.ttf'),
              '--latin-title-font', str(SCREEN_FONTS / 'roboto-fonts/Roboto-Medium.ttf'),

@@ -20,7 +20,7 @@ faces as filled shapes, which at 14 sp are black blobs with no expression left -
 most of the emoji in a reading application's comments and notes. The variable font draws them as
 outlines whose expression survives. It costs 1.56 MB more than the static file and still saves
 5.30 MB against the colour font. The renders both judgements come from are in
-`docs/design/performance.md`.
+`readom:docs/design/performance.md`.
 
 `fonts.xml` pins the weight axis at 500 rather than the default 400: at 26 px the 400 strokes thin
 out, and 700 begins to fill in the tree and the sun. AOSP's own `NotoSansKhmer-VF.ttf` entries set

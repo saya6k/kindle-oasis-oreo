@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The Oasis 1 flips its page between its two grips (frameworks/base 0084):
-     upside down has to be a rotation the sensor may choose. -->
-<resources>
-    <bool name="config_allowAllRotations">true</bool>
-    <!-- As RIDI PAPER PRO: pulling the USB cable does not wake the panel. -->
-    <bool name="config_unplugTurnsOnScreen">false</bool>
-</resources>

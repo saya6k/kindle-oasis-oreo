@@ -1,4 +1,4 @@
-# USB through the kernel's Android gadget (docs/design/usb-mtp.md): MTP and PTP,
+# USB through the kernel's Android gadget (readom:docs/design/usb-mtp.md): MTP and PTP,
 # adb through FunctionFS inside the gadget. The modules are loaded and checked at
 # post-fs (/vendor/etc/init/init.pw3.usb.modules.rc). The functions follow
 # sys.usb.config, set from persist.sys.usb.config at boot and then by
@@ -143,7 +143,7 @@ on property:init.svc.adbd=stopped
 # What was actually observed: on 2026-10-21, after `adb root`, `adb devices` was
 # empty for 80 seconds with the device still enumerated and Android still
 # running. The explanation is not here: this machine runs two adb servers and
-# the device moves between them (docs/known-issues.md section 3). What was
+# the device moves between them (readom:docs/known-issues.md section 3). What was
 # measured on 2026-10-29 is the framework-restart case -- the device moved from
 # port 5097 to 5038 while it stayed on the bus throughout; the `adb root` case
 # was never checked against the other port at the time, so taking it for the
@@ -155,7 +155,7 @@ on property:init.svc.adbd=stopped
 # seconds, and the device's entry in `ioreg -p IOUSB` never went away while the
 # device moved from adb server 5097 to 5038. Nothing here touches USB on a
 # restart; an empty `adb devices` is the server being asked, not the gadget. See
-# docs/known-issues.md section 3, which also records the wrong conclusion drawn
+# readom:docs/known-issues.md section 3, which also records the wrong conclusion drawn
 # earlier that day and the bad measurement behind it.
 service adbd /system/bin/adbd --root_seclabel=u:r:su:s0
     class core

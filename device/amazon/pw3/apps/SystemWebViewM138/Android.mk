@@ -1,9 +1,9 @@
 LOCAL_PATH := $(call my-dir)
 ifneq ($(wildcard $(LOCAL_PATH)/SystemWebView.apk),)
 include $(CLEAR_VARS)
-# The Oasis 1 (duet) image's WebView: RIDI PAPER PRO's Chromium 138 build (see
-# PW3-SOURCE.md) in place of apps/SystemWebView's AOSP 128 prebuilt, which the PW3
-# image keeps. Same rules as that module: signed with the platform's development
+# RIDI PAPER PRO's Chromium 138 build (see PW3-SOURCE.md) in place of
+# apps/SystemWebView's AOSP 128 prebuilt, which the image keeps when this APK is
+# absent. Same rules as that module: signed with the platform's development
 # key, native library kept inside the APK (stored, page-aligned).
 LOCAL_MODULE := SystemWebViewM138
 LOCAL_MODULE_TAGS := optional

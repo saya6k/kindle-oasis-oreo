@@ -146,7 +146,7 @@ struct inst_result {
 	 * applications in it are compiled again on the first boot (frameworks/base 0026). */
 	int upgraded;
 	/* INST_READY: a report said Android had refused the system image on the
-	 * store, so it was written again (docs/known-issues.md, 七). For the log and
+	 * store, so it was written again (readom:docs/known-issues.md, 七). For the log and
 	 * for the tests; the owner was told on the screen while it happened. */
 	int repaired;
 	uint64_t short_bytes;	/* INST_E_NO_SPACE */

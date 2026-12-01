@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compile a named PW3 kernel profile on Linux. Never flash.
+# Compile a named kernel profile for the Kindle Oasis 1 (duet) on Linux. Never flash.
 set -euo pipefail
 if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-pw3 ]]; then
   echo 'Run inside the lima-pw3 build VM.' >&2
@@ -7,20 +7,14 @@ if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-pw3 ]]; then
 fi
 PROFILE="${1:-stock}"
 case "$PROFILE" in stock|android-core) ;; *) echo 'Unknown kernel profile' >&2; exit 2 ;; esac
-# Which Kindle this kernel is for. Amazon's own BUILD_HOW-TO says which board
-# uses which defconfig, and the half of the configuration that is about the
-# board rather than about this port is in config/models/<model>.config
-# (docs/design/porting-to-other-models.md).
-#
-# The default model keeps the directory names it has always had: they are
-# written in the release documents and passed to boot/build_entry.py --kernel
-# by hand. Any other model gets its own, so that a kernel which has never run
-# on a device cannot be picked up as the released one.
-MODEL="${PW3_KERNEL_MODEL:-pw3}"
+# Amazon's own BUILD_HOW-TO says which board uses which defconfig, and the half
+# of the configuration that is about the board rather than about this port is
+# in config/models/duet.config (readom:docs/design/porting-to-other-models.md). The
+# output directories keep their -duet suffix: boot/build_entry.py --kernel and
+# the module build read them under that name.
+MODEL=duet
 case "$MODEL" in
-  pw3)  DEFCONFIG=imx60_wario_defconfig; suffix='' ;;
   duet) DEFCONFIG=imx60_duet_defconfig; suffix="-$MODEL" ;;
-  *) echo 'Unknown kernel model' >&2; exit 2 ;;
 esac
 MODEL_CONFIG="/mnt/port/config/models/$MODEL.config"
 BUILD_ROOT=/home/builder/pw3-build
@@ -35,9 +29,10 @@ python3 - "$KERNEL_ARCHIVE" "$COMPILER_ARCHIVE" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 lock = json.loads(Path('/mnt/port/source-lock.json').read_text())
+# The compiler archive is checked by content in ensure-toolchain.py: googlesource
+# regenerates it on every request, so its bytes are not stable.
 for filename, expected in [
     (sys.argv[1], lock['kernel']['member_sha256']),
-    (sys.argv[2], lock['cross_compiler']['archive_sha256']),
 ]:
     h = hashlib.sha256()
     with open(filename, 'rb') as stream:
@@ -122,7 +117,7 @@ cp "$OUTPUT_ROOT/include/config/kernel.release" "$ARTIFACT_ROOT/kernel.release"
 # Oasis 1's Wi-Fi (BCM4343W) has no driver in this kernel tree that it can use;
 # the backported 4.4 wireless stack is built against this very kernel and its
 # modules go into the same archive, under updates/ (config/models/duet.config).
-if [[ "$MODEL" == duet && "$PROFILE" == android-core ]]; then
+if [[ "$PROFILE" == android-core ]]; then
   BACKPORTS_ARCHIVE=/mnt/build-share/backports/backports-4.4.2-1.tar.xz
   python3 - "$BACKPORTS_ARCHIVE" <<'PY'
 import hashlib, json, sys

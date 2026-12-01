@@ -38,4 +38,4 @@ python3 tools/run-tests.py            # 跑能跑的
 - **构建一律经 `run-aosp-build-job.sh`**。直接调 `build-aosp-system.sh` 会让导出用上别次构建的
   回执；在 chroot 里手敲 `make` 会把宿主工具链全部重编，约两小时。
 - **别把压缩过的载荷喂给 `check-private-data.py`**。190 MB 的 zstd 块里随机字节会撞上邮箱正则，
-  判法和该查哪里写在 [docs/design/release-build.md](../docs/design/release-build.md)。
+  判法和该查哪里写在 [readom:docs/design/release-build.md](https://github.com/hbyxabc/readom/blob/1ff87b9/docs/design/release-build.md)。

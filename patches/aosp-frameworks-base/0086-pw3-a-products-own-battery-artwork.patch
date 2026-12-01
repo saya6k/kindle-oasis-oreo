@@ -5,7 +5,7 @@ RIDI PAPER PRO shows the flat bitmap battery of RIDI's 4.4.2 firmware in the
 status bar instead of Material's drawn one, which the panel's 16 greys render
 as a smudge at 14 dp (its BatteryMeterView change). Here the same, where a
 product overlay supplies the three level-lists by name
-(device/amazon/pw3/overlay-duet): the icon follows level and charging, is
+(device/amazon/pw3/overlay): the icon follows level and charging, is
 tinted like the other status bar icons, and the percentage takes
 status_bar_battery_percent_size when the product sets it. Without the
 resources nothing changes.

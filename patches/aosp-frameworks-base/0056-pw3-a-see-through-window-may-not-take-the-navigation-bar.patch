@@ -77,7 +77,7 @@ Left alone: SYSTEM_UI_FLAG_FULLSCREEN still hides the status bar, and the same
 decoration exists at the top, statusBarColor defaulting to
 ?attr/colorPrimaryDark -- @color/material_grey_600 under a light theme. Nothing
 on this device has been seen to expose it, because WeRead's dialog hides the
-status bar too and the top 45 px stay white. Recorded in open-items rather than
+status bar too and the top 45 px stay white. Recorded in readom:docs/open-items.md rather than
 changed.
 
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java

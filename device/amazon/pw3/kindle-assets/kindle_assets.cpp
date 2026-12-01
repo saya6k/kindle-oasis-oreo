@@ -26,6 +26,9 @@ const char* kSleep = "/data/vendor/pw3-sleep";
 const char* kFonts = "/data/media/0/Fonts";
 const int kWidth = 1072, kHeight = 1448;
 const uid_t kMediaRw = 1023;
+// A settings icon is a few kilobytes; an entry that says it inflates to more
+// than this is not one, and is not written to /data.
+const uint32_t kMaxIconBytes = 1 << 20;
 
 std::vector<std::string> list(const std::string& dir, const char* suffix) {
     std::vector<std::string> out;
@@ -91,7 +94,8 @@ bool exists(const std::string& p) { struct stat st; return stat(p.c_str(), &st) 
 
 // The Kindle settings booklet's icons (settings-assets.jar, copied by the launcher)
 // for the reader settings (aosp-settings 0015), each written beside its name and
-// renamed over it. The jar is the Kindle's own, so what is in it is taken as found.
+// renamed over it. The jar is the Kindle's own, so what is in it is taken as found,
+// short of an entry too large to be an icon.
 int extractSettingsIcons(const std::string& jar, const std::string& dir, int* failed) {
     ZipArchiveHandle zip;
     if (OpenArchive(jar.c_str(), &zip) != 0) { CloseArchive(zip); return 0; }
@@ -104,6 +108,11 @@ int extractSettingsIcons(const std::string& jar, const std::string& dir, int* fa
         ZipString name;
         while (Next(cookie, &entry, &name) == 0) {
             const std::string path(reinterpret_cast<const char*>(name.name), name.name_length);
+            if (entry.uncompressed_length > kMaxIconBytes) {
+                ALOGW("%s: %u bytes, not extracted", path.c_str(), entry.uncompressed_length);
+                ++*failed;
+                continue;
+            }
             const std::string to = dir + "/" + path.substr(path.rfind('/') + 1);
             const std::string tmp = to + ".tmp";
             const int fd = open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);

@@ -113,7 +113,7 @@ for config in configs:
 # successful set and matches triggers on the new value alone
 # (property_service.cpp, init.cpp, action.cpp). What that mechanism was invoked
 # to explain -- `adb root` taking the connection down -- is unexplained again,
-# and docs/known-issues.md says so.
+# and readom:docs/known-issues.md says so.
 service = None
 for header, commands in sections.items():
     if header.startswith('service adbd '):

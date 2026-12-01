@@ -2,15 +2,12 @@
 # Verify the current owned kernel patch set before importing public modules.
 set -euo pipefail
 [[ $(uname -s) == Linux && $(hostname) == lima-pw3 ]] || exit 77
-# The same model rule as tools/build-kernel.sh: the default model keeps the
-# directory name it has always had, and both halves of the configuration are
-# checked. Passing only the base would verify 144 of the 147 options and say
-# nothing about the three that are facts about this machine -- including
-# CONFIG_LOCALVERSION, which names the directory these modules are loaded from.
-MODEL="${PW3_KERNEL_MODEL:-pw3}"
-suffix=''
-[[ "$MODEL" == pw3 ]] || suffix="-$MODEL"
-BUILD=/mnt/build-share/android-core-kernel$suffix
+# The kernel tools/build-kernel.sh builds, and both halves of its configuration
+# are checked. Passing only the base would say nothing about the options that
+# are facts about this machine -- including CONFIG_LOCALVERSION, which names the
+# directory these modules are loaded from.
+MODEL=duet
+BUILD=/mnt/build-share/android-core-kernel-$MODEL
 python3 /mnt/port/tools/merge-kconfig.py --check "$BUILD/kernel.config" \
   /mnt/port/config/android-core.config "/mnt/port/config/models/$MODEL.config"
 DEST=/home/builder/android-src/vendor/amazon/pw3-hardware

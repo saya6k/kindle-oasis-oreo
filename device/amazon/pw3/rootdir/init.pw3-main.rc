@@ -101,7 +101,7 @@ on init
     # legacy path, init.pw3.usb.rc sets sys.usb.configfs=0) and no sdcardfs.
     # The mount therefore failed at every start, and because the kernel asks for
     # a module first it also left one `avc: denied { module_request }
-    # kmod="configfs"` in every log, which known-issues.md blamed on AOSP's own
+    # kmod="configfs"` in every log, which readom:docs/known-issues.md blamed on AOSP's own
     # init.rc until 2026-10-22 -- it was this line.
 
     mkdir /mnt/secure 0700 root root
@@ -247,7 +247,7 @@ on init
     # This kernel has no CONFIG_PSTORE: what pstore would be for -- the console
     # of the start that did not come back -- is done by the printk ring this
     # port keeps across a watchdog reset (patches/android-core/1043) and by the
-    # report the launcher saves to the Kindle drive (known-issues.md section 10),
+    # report the launcher saves to the Kindle drive (readom:docs/known-issues.md section 10),
     # neither of which needs a reserved region of its own. So the mount and the
     # six lines under it failed at every start; enabling pstore would mean
     # putting these lines back together with the kernel option.

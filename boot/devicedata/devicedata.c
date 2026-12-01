@@ -12,19 +12,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* PW3 (Wario), stock firmware 5.16.2.1.1: its /proc/cmdline, user FAT mount
- * and the Wi-Fi files its startup script selects (/etc/upstart/wifim; the
- * running ath6kl_sdio board_data_file parameter names the same file). */
-const struct dd_profile dd_pw3_5_16_2_1_1 = {
-    "log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M",
-    "/mnt/base-us",
-    "/opt/ar6k/target/AR6003/hw2.1.1/bin/AR6003_wfo_calfile.bin",
-    "/opt/ar6k/target/AR6003/hw2.1.1/bin/fw-4.bin",
-    "3.0.35-lab126",
-    "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023",
-    "ath6k/AR6003/hw2.1.1", "board.bin", "fw-4.bin", 2048,
-};
-
 /* Kindle Oasis 1 (Wario/duet), stock firmware 5.16.2.1.1. The command line is
  * the stock kernel's built-in one (boot/profiles/duet-5.16.2.1.1.json), not yet
  * compared with a running device's /proc/cmdline; a difference fails the

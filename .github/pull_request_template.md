@@ -1,26 +1,25 @@
-<!-- 中文、英文都可以 / Either language is fine -->
+<!-- 한국어나 영어로 쓰면 됩니다 / Korean or English is fine -->
 
-## 改了什么 / What changed
+## 바꾼 것 / What changed
 
 
 
-## 为什么 / Why
+## 이유 / Why
 
-<!-- 依据是什么：实测、日志、规范、上游的做法。推断和实测分开写。 -->
+<!-- 근거: 실측, 로그, 사양, 상류의 방식. 추론과 실측은 나눠 씁니다. -->
 <!-- The evidence: measurements, logs, specifications, what upstream does. Keep inference and measurement apart. -->
 
 
 
-## 验证到哪一步 / How far it was verified
+## 어디까지 확인했나 / How far it was verified
 
-- [ ] `python3 tools/run-tests.py` 在本机通过 / passes on my machine
-- [ ] 改到只有构建虚拟机里才跑得了的部分时，在那里跑过全套 / where it touches what only runs in the build VM, the full suite ran there
-- [ ] 在设备上验过（写下机型、版本号、看到了什么）/ checked on a device (model, build number, what you saw)
+- [ ] Linux에서 `python3 tools/run-tests.py` 통과 / passes on Linux
+- [ ] 빌드 VM에서만 도는 부분을 고쳤다면 거기서 전체를 돌림 / where it touches what only runs in the build VM, the full suite ran there
+- [ ] Oasis 1에서 확인(빌드 번호와 본 것) / checked on an Oasis 1 (build number, what you saw)
 
-## 检查 / Checklist
+## 확인 목록 / Checklist
 
-- [ ] 改了一种语言的文档，另一种也改了 / a document changed in one language is changed in the other
-- [ ] 补丁系列只追加，已有的补丁没有改 / the patch series was only appended to
-- [ ] framework 资源只改值、不加新名字 / framework resources: values changed, no new names
-- [ ] 没有设备专属数据：序列号、MAC、Wi‑Fi 名称、波形、校准 / no device-specific data: serial numbers, MACs, Wi-Fi names, waveforms, calibration
-- [ ] 新机型：只加了这个机型自己的东西（见 CONTRIBUTING「移植到其他机型」）/ a new model: only what belongs to that model was added (CONTRIBUTING, "Porting to another model")
+- [ ] 한쪽 언어의 문서를 고쳤다면 다른 쪽도 고침 / a document changed in one language is changed in the other
+- [ ] 패치를 고쳤다면 `patches/VERIFICATION.md`도 맞춤 / a changed patch is reflected in `patches/VERIFICATION.md`
+- [ ] framework 리소스는 값만 바꾸고 새 이름을 더하지 않음 / framework resources: values changed, no new names
+- [ ] 기기별 데이터 없음: 일련번호, MAC, Wi‑Fi 이름, 웨이브폼, 보정값 / no device-specific data: serial numbers, MACs, Wi-Fi names, waveforms, calibration

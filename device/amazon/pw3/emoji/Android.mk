@@ -4,7 +4,7 @@ include $(CLEAR_VARS)
 # NotoColorEmoji is 7.28 MB of CBDT colour bitmaps, and this panel has 16 grey
 # levels: every emoji arrives as a mid-grey shape with little contrast against
 # the page, and at 14 sp they are hard to tell apart. Outlines keep their
-# contrast at every size. See docs/design/performance.md for the renders at
+# contrast at every size. See readom:docs/design/performance.md for the renders at
 # this device's own text sizes.
 #
 # The file is fetched, not kept in the source tree (tools/fetch-prebuilts.py,

@@ -24,10 +24,10 @@ def elf_sections(p):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',type=Path,required=True)
-    ap.add_argument('--profile',choices=['pw3','vexpress','duet'],default='pw3');a=ap.parse_args()
+    ap.add_argument('--profile',choices=['vexpress','duet'],default='duet');a=ap.parse_args()
     require(platform.node()=='lima-pw3' and os.geteuid()!=0,'Use project VM builder')
     virtual=a.profile=='vexpress';flavor='loader-stage' if virtual else 'android-core'
-    # Oasis 1 (duet) shares the patched tree but has its own output, and is 2G/2G.
+    # The Oasis 1 (duet) kernel is 2G/2G; the QEMU loader-stage kernel is 3G/1G.
     suffix='-duet' if a.profile=='duet' else '';page_offset=0x80000000 if a.profile=='duet' else 0xc0000000
     out=Path('/home/builder/pw3-build/out-'+flavor+suffix);source=Path('/home/builder/pw3-build/linux-'+flavor)
     export=Path('/mnt/build-share/'+flavor+'-kernel'+suffix);prefix='/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'

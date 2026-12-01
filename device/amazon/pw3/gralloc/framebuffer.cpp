@@ -599,7 +599,7 @@ void opsDescribe(framebuffer_device_t* api, char* text, int size) {
     // and nobody can see: a page that was composed and never shown. Its count
     // is the difference between "the panel was repainted because an update
     // failed" and "something else is wrong", and this line is the only place
-    // either can be read from a release (open-items, 2026-10-28).
+    // either can be read from a release (readom:docs/open-items.md, 2026-10-28).
     snprintf(text, size_t(size), "PW3 panel: presents=%llu a2=%llu du=%llu gl16=%llu gc16=%llu settles=%llu failures=%llu"
              " recoveries=%llu prepare_us_total=%llu send_us_total=%llu update_pixels_total=%llu replaced_areas=%llu"
              " pending=%d idle=%d unknown=%d\n",

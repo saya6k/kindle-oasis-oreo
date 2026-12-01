@@ -34,7 +34,7 @@ Not run on the device yet when this patch was written.
 +
 +	rc_clear = max77696_write(me->i2c, GLBLCNFG0_REG, 0);
 +	rc_shdn = max77696_write(me->i2c, GLBLCNFG0_REG, GLBLCNFG0_FSHDN | GLBLCNFG0_SFTPDRR);
-+	/* PW3 Android, Oasis 1: the device was seen to stay on after this (and the
++	/* Oasis 1: the device was seen to stay on after this (and the
 +	 * kernel then panics, reboots and starts the Kindle). Whether the request
 +	 * reached the PMIC is what these lines tell, kept across the reboot by the
 +	 * printk ring (1043). */

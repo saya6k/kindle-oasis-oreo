@@ -4,7 +4,7 @@
     "source_url": "https://kindledownloads.s3.amazonaws.com/Kindle_src_5.16.2.1.1_4097470002.tar.gz",
     "member": "gplrelease/linux-3.0.35.tar.gz",
     "member_sha256": "fa89453deb9947700cbebde2e840230e69969549be2116a0a72331ac5d2fe6c9",
-    "defconfig": "imx60_wario_defconfig",
+    "defconfig": "imx60_duet_defconfig",
     "firmware": "5.16.2.1.1",
     "kernel_version": "3.0.35"
   },
@@ -13,8 +13,8 @@
     "repository": "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9",
     "revision": "0390252b6bcc6217966ade31d07f8b12f6f78f89",
     "source_tag": "android-7.1.2_r39",
-    "archive_sha256": "d691f44a495710c91a769d411cbd05cac1eb0f78a059ed2085b8fcc5ca9d0123",
-    "archive_note": "googlesource +archive tarballs are regenerated per request and are not byte-stable. This hash is of the archive fetched on 2026-11-28 for the Oasis 1 port; its extracted contents were checked identical (diff -r) to a git checkout of the revision above. The upstream readom pin was c6e5c7a8eb4ce4e7c13a2051f314fac57d1afc76b0d9179ddd244ea2560fe55d.",
+    "content_sha256": "5de814418c8d14f029d0ac76e275eee639cc67625aca743fd0905a95aeea41a3",
+    "content_note": "googlesource +archive tarballs are regenerated per request and are not byte-stable, so the pin is the content: tools/ensure-toolchain.py's digest over every file's path, executable bit and SHA-256 and every symlink's target. The same value came from the archive fetched on 2026-12-01 and from a git checkout of the revision above (ensure-toolchain.py --digest-dir).",
     "prefix": "arm-linux-androidkernel-",
     "execution": "x86_64 Linux binaries through QEMU user emulation in the ARM64 Linux build VM"
   },

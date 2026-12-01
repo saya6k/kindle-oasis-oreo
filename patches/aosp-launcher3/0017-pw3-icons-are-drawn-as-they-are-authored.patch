@@ -22,7 +22,7 @@ gives them all in common. The other half is the four marks themselves
 
 The shadow is worth a line of its own. It is a blur rendered under each icon
 and kept in the icon cache; on this screen it is dithered grey, which is what
-docs/design/eink-ui.md rule 3 exists to keep off the panel, and it costs a blur
+readom:docs/design/eink-ui.md rule 3 exists to keep off the panel, and it costs a blur
 per icon at first load on a machine with one core.
 
 Icon normalization is deliberately left on, and it is the one difference
@@ -52,7 +52,7 @@ diff --git a/src/com/android/launcher3/config/BaseFlags.java b/src/com/android/l
      // When enabled, adaptive icons would have shadows baked when being stored to icon cache.
 -    public static final boolean ADAPTIVE_ICON_SHADOW = true;
 +    // PW3: off. The shadow is a blur baked under every icon; on this panel it is
-+    // dithered grey (docs/design/eink-ui.md rule 3) and it costs a blur per icon
++    // dithered grey (readom:docs/design/eink-ui.md rule 3) and it costs a blur per icon
 +    // on a single core.
 +    public static final boolean ADAPTIVE_ICON_SHADOW = false;
      // When enabled, app discovery will be enabled if service is implemented

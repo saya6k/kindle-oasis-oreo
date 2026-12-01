@@ -2,7 +2,7 @@
 /*
  * The report area: what Android leaves behind for the stock side to find.
  *
- * Why it exists is in docs/design/diagnostics.md. In short: a release
+ * Why it exists is in readom:docs/design/diagnostics.md. In short: a release
  * that misbehaves leaves nothing anybody can send. There is no adb on a user
  * build, the kernel's ring is 32 KB and the boot is overwritten within hours,
  * and user-space state -- sys.usb.config, init.svc.adbd, the refresh counters,
@@ -55,7 +55,7 @@
 /* What that line says when the system image on the store is not the image its
  * recorded hash says it is. It is the one refusal a tap can do something about:
  * install the image again, which is what the owner would otherwise have to do
- * with a computer and a file manager (docs/known-issues.md, 七). PID 1's own
+ * with a computer and a file manager (readom:docs/known-issues.md, 七). PID 1's own
  * sentence, matched by its beginning, so that the sentence can gain a detail
  * without the match breaking. */
 #define PW3_REPORT_STOP_SYSTEM_IMAGE "test system image SHA256 rejected"

@@ -6,7 +6,7 @@
 `config/models/<model>.config` says what is true of one machine. The split exists
 because the one list silently produced a kernel for another Kindle that called
 itself `-lab126-pw3-android81` and asked for a Wi-Fi chip that board does not
-have (docs/design/porting-to-other-models.md section 6).
+have (readom:docs/design/porting-to-other-models.md section 6).
 
 Nothing in a build notices either half going wrong:
 

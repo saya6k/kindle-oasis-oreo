@@ -9,7 +9,7 @@ right rule for telling prose apart from file names ("a bare `pw3.mk` in prose
 does not" count), and it means a document that moves takes its incoming links
 with it silently.
 
-Which happened: 11 design documents became 7 (2026-10-22, `docs/design/README.md`
+Which happened: 11 design documents became 7 (2026-10-22, `readom:docs/design/README.md`
 says why), and the names of the four that were merged away were written in
 thirteen other files, ten of them source comments under `device/`, `boot/` and
 `installer/`. A comment that sends the next reader to a file that is not there
@@ -17,9 +17,15 @@ is worse than no comment.
 
 So: anything that looks like a path to a document of this repository, written
 anywhere this repository keeps text, must exist. The shape it looks for is
-deliberately narrow -- a `.md` path with a directory in front of it (`docs/…`,
-`design/…`) -- because that is how this repository writes these references and
+deliberately narrow -- a `.md` path with a directory in front of it (`patches/…`,
+`fonts/…`) -- because that is how this repository writes these references and
 because a bare `README.md` in prose means whichever one is nearest the reader.
+
+readom's own documents -- its design records and measurements, taken on the
+Paperwhite 3 -- are not in this repository. Comments and patch descriptions that
+cite one write it `readom:docs/…`, which names the document in readom at the
+commit this port is built on (README.md); those are not paths here and are not
+looked for.
 """
 import argparse
 import re
@@ -29,7 +35,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# A reference with a directory in it: docs/install.md, design/eink-ui.md,
+# A reference with a directory in it: patches/VERIFICATION.md, fonts/RIDIBATANG.md,
 # ../../README.md. Bare names are not paths to anything in particular and are
 # left alone. The examples here resolve, because this file is scanned like
 # every other -- which is how the first version of it was caught naming a
@@ -40,9 +46,15 @@ SKIP_SUFFIX = {'.png', '.jpg', '.ttf', '.ttc', '.gz', '.zst', '.xz', '.img', '.b
                # A record of where evidence was read, not a link to follow:
                # source-lock.json names paths in the build machine's workspace.
                '.json'}
+# Not links: the private-data allow list names files as the history holds them,
+# and `check-private-data.py --history` reads files the tree no longer has.
+SKIP_FILES = {'tools/private-data-allow.txt'}
 # Paths that belong to something else: AOSP's own tree, and the places a
 # reference is a URL rather than a file of this repository.
 FOREIGN = ('http://', 'https://', 'external/', 'build/make/', 'frameworks/base/docs/')
+# A document of readom at the commit this port is built on, not of this
+# repository (README.md, "readom과 같은 점").
+UPSTREAM = 'readom:'
 # Deliberately outside the repository: the project's research workspace, which a
 # clone does not have. Anything written this way says so to its reader, which is
 # the point -- `tools/kernel-smoke/network/README.md` used to point at
@@ -84,8 +96,6 @@ def candidates(path, reference):
         return
     yield ROOT / reference
     yield ROOT / path.parent / reference
-    yield ROOT / 'docs' / reference
-    yield ROOT / 'docs/design' / reference
     # How this repository writes a path inside the device directory, which is
     # where most source comments are (`emoji/PW3-SOURCE.md`).
     yield ROOT / 'device/amazon/pw3' / reference
@@ -99,7 +109,7 @@ class DocumentLinks(unittest.TestCase):
         broken = []
         for name in listed:
             path = Path(name)
-            if path.suffix in SKIP_SUFFIX:
+            if path.suffix in SKIP_SUFFIX or name in SKIP_FILES:
                 continue
             full = ROOT / path
             if not full.is_file():
@@ -110,7 +120,7 @@ class DocumentLinks(unittest.TestCase):
                 continue
             for line_number, line in enumerate(text.splitlines(), 1):
                 for reference in REFERENCE.findall(line):
-                    if any(mark in line for mark in FOREIGN):
+                    if any(mark in line for mark in FOREIGN) or UPSTREAM + reference in line:
                         continue
                     if reference.startswith(OUTSIDE) or outside_repository(path, reference):
                         continue

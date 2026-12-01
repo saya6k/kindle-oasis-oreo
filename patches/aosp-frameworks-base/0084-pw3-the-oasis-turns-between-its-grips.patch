@@ -8,8 +8,9 @@ device is held. RIDI PAPER PRO, without a sensor, follows only what an
 application asks for (its rotationForOrientationLw). With
 ro.pw3.rotation_flip_only=true the sensor's landscape proposals keep the
 current portrait rotation, so auto-rotation chooses between 0 and 180 degrees;
-explicit landscape requests from applications are unchanged. 180 degrees
-needs config_allowAllRotations, which the duet overlay sets.
+explicit landscape requests from applications are unchanged, and sensor or
+user landscape still turns between 90 and 270 degrees. 180 degrees needs
+config_allowAllRotations, which the product overlay sets.
 
 Not run on the device yet when this patch was written.
 ---
@@ -27,7 +28,7 @@ index 8afd73e..e41ca1c 100644
      @Override
      public int rotationForOrientationLw(int orientation, int lastRotation) {
          if (false) {
-@@ -7166,6 +7169,15 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -7166,6 +7169,18 @@ public class PhoneWindowManager implements WindowManagerPolicy {
              if (sensorRotation < 0) {
                  sensorRotation = lastRotation;
              }
@@ -35,9 +36,12 @@ index 8afd73e..e41ca1c 100644
 +            // way the stock system does: upright and upside down. Lying on its
 +            // side is not a reason to lay a page out in landscape on this panel
 +            // (each turn is a full relayout and repaint); an application that
-+            // asks for landscape still gets it below.
++            // asks for landscape still gets it below, and one that asks for
++            // sensor landscape still turns between its two sides.
 +            if (PW3_FLIP_ONLY && (sensorRotation == Surface.ROTATION_90
-+                    || sensorRotation == Surface.ROTATION_270)) {
++                    || sensorRotation == Surface.ROTATION_270)
++                    && orientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
++                    && orientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE) {
 +                sensorRotation = isAnyPortrait(lastRotation) ? lastRotation : mPortraitRotation;
 +            }
  

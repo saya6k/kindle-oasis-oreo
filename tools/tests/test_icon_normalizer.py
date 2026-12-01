@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""The four marks are drawn at the size Launcher3 will leave alone.
+"""The home screen's marks are drawn at the size Launcher3 will leave alone.
 
-Three of the four reach the home screen through IconCache, and that path scales
+All but one of them reach the home screen through IconCache, and that path scales
 what it is given: LauncherIcons.createBadgedIconBitmap asks
 IconNormalizer.getScale() how much smaller the drawing has to be before it
-stops reading as too heavy beside other applications' icons. The fourth, the
+stops reading as too heavy beside other applications' icons. The exception, the
 all-applications mark, is a drawable of the launcher itself and goes nowhere
 near that path. So a tile that fills its viewport arrives on the screen at two
 different sizes -- measured on 2026-10-23 off a screenshot of the running home
-screen: 93 px for the three, 113 px for the fourth.
+screen: 93 px for the others, 113 px for that one.
 
-The fix is not a second scale applied to the fourth. It is to draw all four at
+The fix is not a second scale applied to that one. It is to draw all of them at
 a size the normaliser already agrees with, so that the scaling step does
 nothing and the drawing is what the screen shows. That is a property of the
 numbers in make_icons.py, and this is where it is held:

@@ -18,7 +18,7 @@ Not run on the device yet when this patch was written.
   * reset as for factory ship, so that the next start is a cold one. */
  static struct max77696_topsys *poweroff_topsys;
  
-+/* PW3 Android, Oasis 1: the full shutdown above is carried out (ERCFLAG reads
++/* Oasis 1: the full shutdown above is carried out (ERCFLAG reads
 + * SFT_FSHDN at the next start) and the PMIC turns straight back on. Which way of
 + * switching off stays off is chosen at run time, so that each can be tried
 + * without a new kernel (/sys/module/max77696_topsys/parameters/poweroff_mode):
@@ -50,6 +50,6 @@ Not run on the device yet when this patch was written.
 +			poweroff_mode == 1 ? GLBLCNFG0_FSHDN :
 +			poweroff_mode == 2 ? GLBLCNFG0_FSENT | GLBLCNFG0_SFTPDRR :
 +			GLBLCNFG0_FSHDN | GLBLCNFG0_SFTPDRR);
- 	/* PW3 Android, Oasis 1: the device was seen to stay on after this (and the
+ 	/* Oasis 1: the device was seen to stay on after this (and the
  	 * kernel then panics, reboots and starts the Kindle). Whether the request
  	 * reached the PMIC is what these lines tell, kept across the reboot by the

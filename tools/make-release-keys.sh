@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# Generates the release keys (I8, docs/design/release-build.md) in the build VM, as AOSP's
+# Generates the release keys (I8, readom:docs/design/release-build.md) in the build VM, as AOSP's
 # development/tools/make_key makes them (RSA 2048, SHA-256 certificates valid 10000 days):
 # releasekey, platform, shared, media. The keys carry no password of their own; they are kept
 # as a whole in the maintainer's encrypted archive, and on the build VM only while releases are

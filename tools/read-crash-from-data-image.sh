@@ -5,8 +5,8 @@
 # turn USB debugging on, so adb is not available and logcat is out of reach.
 # The crash is not lost, though: ActivityManager writes every uncaught
 # exception into DropBox under /data/system/dropbox, and /data is a file on the
-# Kindle's own user store. The stock kernel has no ext4 (docs/design/
-# diagnostics.md), so the image cannot be mounted on the device -- but it can
+# Kindle's own user store. The stock kernel has no ext4
+# (readom:docs/design/diagnostics.md), so the image cannot be mounted on the device -- but it can
 # be mounted in the build VM, which is Linux.
 #
 # So: stock system, cable in, run this. It copies the image out, mounts it read

@@ -9,7 +9,7 @@ keep: with mClosingApps empty the answer was still "keep", the log said
 closing applications turned zero times. Harmless in effect, and wrong in what
 it said -- and that line is the one judge of this branch in every device run
 since (patches/VERIFICATION.md), so a judge that can say something false is a
-defect of its own. Issue #2 (a) in the public repository; open-items, "two
+defect of its own. Issue #2 (a) in the public repository; readom:docs/open-items.md, "two
 small changes, first in line for the next image".
 
 What changes: when nothing is closing the question is answered "no" before the

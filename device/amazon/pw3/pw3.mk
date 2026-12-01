@@ -4,14 +4,14 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_base.mk)
 $(call inherit-product, frameworks/base/data/fonts/fonts.mk)
 $(call inherit-product, external/roboto-fonts/fonts.mk)
 # external/noto-fonts/fonts.mk installs all 160 Noto fonts. This build renders
-# Chinese and English, so only the families fonts.xml keeps are installed (the
+# Korean and English, so only the families fonts.xml keeps are installed (the
 # file is REPLACEMENT_FONTS_FILE in BoardConfig.mk): the CJK collection, the two
 # symbol subsets and Noto Serif (the "serif" family). The other 136 files are
 # 8.43 MB, and each family they form is one more mmap + cmap read + coverage
 # bitmap build that Typeface's static initializer does in the zygote on every
 # boot.
 # MINIMAL_FONT_FOOTPRINT=true is not the switch for this: its first exclusion
-# block is NotoSansCJK-Regular.ttc, the one font Chinese cannot do without.
+# block is NotoSansCJK-Regular.ttc, the one font Korean cannot do without.
 # NotoColorEmoji.ttf is not installed either: emoji/NotoEmoji-VF.ttf takes its
 # place in fonts.xml, 5.30 MB smaller and legible on a 16-grey panel, which
 # colour bitmaps dithered down to it are not (emoji/PW3-SOURCE.md).
@@ -62,16 +62,12 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 # a watchdog reset (config/android-core.config). logd's default is "on, unless
 # the device is low-RAM" and this one is, so it has to be said here. It costs one
 # more logd buffer and one parsed line a minute from healthd.
-# Which Kindle the kernel component was exported for (tools/kernel-hardware/
-# export_component.py writes it). Only what differs from the PW3 is set there.
--include vendor/amazon/pw3-hardware/pw3-model.mk
-# A 2G/2G kernel (the Oasis 1) has no single free 256 MiB run for ART's region
-# space, so its heap is smaller. Put in front, as the list below is: an
-# inherited product's values sit where it was inherited, and the first of two
-# values for one property is the one the build keeps.
-ifdef PW3_DALVIK_HEAPSIZE
-PRODUCT_PROPERTY_OVERRIDES := dalvik.vm.heapsize=$(PW3_DALVIK_HEAPSIZE) $(PRODUCT_PROPERTY_OVERRIDES)
-endif
+# The Oasis 1's 2G/2G kernel has no single free 256 MiB run for ART's region
+# space, so its heap is smaller; 192m fits (measured on an Oasis 1 by why-hub,
+# hbyxabc/readom issue #35). Put in front, as the list below is: an inherited
+# product's values sit where it was inherited, and the first of two values for
+# one property is the one the build keeps.
+PRODUCT_PROPERTY_OVERRIDES := dalvik.vm.heapsize=192m $(PRODUCT_PROPERTY_OVERRIDES)
 PRODUCT_PROPERTY_OVERRIDES := \
     ro.logd.kernel=true \
     dalvik.vm.madvise-random=false \
@@ -214,7 +210,7 @@ PRODUCT_PROPERTY_OVERRIDES := \
 # What this gives up is the reference profile, which only a profile-guided
 # filter writes. Nothing here needs it: "speed" compiles every method, and the
 # app image that profile-guided compilation also brings was measured at about
-# 0.4 s, inside the noise (docs/design/app-install.md). The runtime still writes
+# 0.4 s, inside the noise (readom:docs/design/app-install.md). The runtime still writes
 # the current profile, so the cheaper answer -- "speed-profile" against a
 # profile that has actually matured -- can still be measured later; it never has
 # been, because the job that would mature it has never run on this device.
@@ -235,30 +231,18 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES := \
     $(PRODUCT_DEFAULT_PROPERTY_OVERRIDES)
 PRODUCT_NAME := pw3
 PRODUCT_DEVICE := pw3
-# Readom: the name users see (Kindle library entry, installer); the model is what Windows
-# shows for the MTP device. Test builds keep the names the test device's apps have known
-# since the first test (WeRead reports brand and model), so that a test build does not
-# look like another device to an app that is logged in.
-ifeq ($(TARGET_BUILD_VARIANT),user)
-PRODUCT_BRAND := Readom
-PRODUCT_MODEL := Kindle Paperwhite 3
-else
-PRODUCT_BRAND := PW3LocalPort
-PRODUCT_MODEL := Kindle Paperwhite 3 development port
-endif
-PRODUCT_MANUFACTURER := Amazon
-# The Oasis 1 test image says what it runs on in Settings > About and over MTP.
-ifeq ($(PW3_MODEL),duet)
+# Readom: the name users see (Kindle library entry, installer); the model is what
+# Settings > About and the MTP device say it runs on.
 PRODUCT_BRAND := Readom
 PRODUCT_MODEL := Kindle Oasis
-endif
+PRODUCT_MANUFACTURER := Amazon
 PRODUCT_FULL_TREBLE_OVERRIDE := false
 PRODUCT_AAPT_CONFIG := normal large xlarge hdpi xhdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
-# Simplified Chinese by default, English selectable in Settings. Without this
+# Korean by default, English selectable in Settings. Without this
 # list every application carried the resources of all 80 AOSP languages
 # (Test V32: framework-res.apk 31.9 MB, Settings.apk 32.1 MB).
-PRODUCT_LOCALES := zh_CN en_US
+PRODUCT_LOCALES := ko_KR en_US
 PRODUCT_CHARACTERISTICS := tablet
 # Avoid installing duplicate debug ART runtimes on the 512 MiB target.
 # Host debug dexpreopt and all build tests remain enabled.
@@ -313,7 +297,7 @@ PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := speed
 # to FusedLocation while it was compiled to quicken (Test V47). It is the same
 # root cause the default above closes, met from the other side.
 PRODUCT_SYSTEM_SERVER_APPS += FusedLocation InputDevices KeyChain
-# Release builds (I8, docs/design/release-build.md) are signed with the project's own keys
+# Release builds (I8, readom:docs/design/release-build.md) are signed with the project's own keys
 # (releasekey, platform, shared, media), which never enter this repository:
 # tools/build-aosp-system.sh passes their directory in PW3_RELEASE_KEY_DIR. AOSP's test keys
 # are public, so anyone could sign an app with the platform key and get system rights; a user
@@ -324,14 +308,14 @@ else ifeq ($(TARGET_BUILD_VARIANT),user)
 $(error pw3-user is a release build: set PW3_RELEASE_KEY_DIR to the release keys)
 endif
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
-# One input method for Chinese and English: PinyinIME, reworked for the panel
-# (apps/PinyinIME/PW3-SOURCE.md). No LatinIME: the user wants neither English
-# prediction nor correction (2026-10-14), and its 17 MB were a second keyboard.
+# One input method, RIDI's Korean/English keyboard (apps/RidiKeyboard), so it is
+# the default one. No LatinIME: its 17 MB would be a second keyboard.
+# The browser is RIDI PAPER PRO's Browser2 (patches/aosp-browser2).
 # core_base does not include the one-time AOSP setup completion activity.
 # Without Provision, user_setup_complete stays 0 and policy blocks HOME.
 PRODUCT_PACKAGES += \
     Provision Settings SystemUI Launcher3Go DocumentsUI PackageInstaller \
-    EinkBro PinyinIME SystemWebView pw3-sleep-picture-zh pw3-sleep-picture-en pw3-sleep-glyphs \
+    RidiKeyboard Browser2 SystemWebView pw3-sleep-picture-zh pw3-sleep-picture-en pw3-sleep-glyphs \
     ExternalStorageProvider DownloadProviderUi KeyChain CertInstaller \
     CaptivePortalLogin InputDevices FusedLocation ProxyHandler \
     libEGL_swiftshader libGLESv1_CM_swiftshader libGLESv2_swiftshader \
@@ -343,22 +327,18 @@ PRODUCT_PACKAGES += \
     android.hardware.light@2.0-service android.hardware.light@2.0-impl \
     android.hardware.power@1.0-service android.hardware.power@1.0-impl \
     android.hardware.health@1.0-service android.hardware.health@1.0-impl
-# The Oasis 1 test image keeps Launcher3Go, the PW3's home screen: compared on the
-# device with RIDI PAPER PRO's launcher (not in this repository) on koa1-dev32, it opened in
+# The home screen is Launcher3Go: compared on the device with RIDI PAPER PRO's
+# launcher (not in this repository) on koa1-dev32, it opened in
 # 955 ms against 1437, came back in 236 ms against 452 and used 74 ms of CPU against
 # 180 for each return, and needs none of RIDI's pictures.
-ifeq ($(PW3_MODEL),duet)
-# And RIDI's Korean/English keyboard instead of PinyinIME (apps/RidiKeyboard):
-# the only input method on the image, so it is the default one.
-PRODUCT_PACKAGES := $(filter-out PinyinIME,$(PRODUCT_PACKAGES)) RidiKeyboard
-# RIDIBatang for Korean, named by fonts-duet.xml (fonts/RIDIBATANG.md).
+# RIDIBatang for Korean, named by fonts-ridibatang.xml (fonts/RIDIBATANG.md).
 # Only when the font has been put there; it is not in this repository.
 ifneq ($(wildcard $(LOCAL_PATH)/fonts/RIDIBatang.otf),)
 PRODUCT_PACKAGES := $(PRODUCT_PACKAGES) RIDIBatang.otf
 endif
 # The accelerometer (patches/android-core/1061) through a sensors HAL of its own
-# (sensors/), and the screen turned by it out of the box (overlay-duet: the PW3
-# has no sensor and keeps rotation off). ro.vendor.pw3.accel.place is Bosch's
+# (sensors/), and the screen turned by it out of the box (overlay,
+# def_accelerometer_rotation). ro.vendor.pw3.accel.place is Bosch's
 # placement P0-P7 of the chip under the panel (sensors/sensors.c);
 # debug.pw3.accel.place overrides it on a device. Measured on the Oasis 1 on
 # 2026-11-30 (koa1-dev36): with P0, held upright it read X 9.0, Y 0.2, Z -3.8 (on its
@@ -372,9 +352,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.pw3.accel.place=7
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:system/etc/permissions/android.hardware.sensor.accelerometer.xml
-DEVICE_PACKAGE_OVERLAYS := $(LOCAL_PATH)/overlay-duet $(DEVICE_PACKAGE_OVERLAYS)
-endif
-# Oasis 1 test image, after RIDI PAPER PRO (INO-33/ridi-paper-pro-android-device):
+# After RIDI PAPER PRO (INO-33/ridi-paper-pro-android-device):
 # a 15 Hz frame clock as RIDI's ro.ridi.epd.vsync_hz, and no drawn press
 # (frameworks/base 0076). debug.pw3.epdc.refresh has to exist for the EPDC
 # framebuffer to wait on it (both page keys, frameworks/base 0077).
@@ -390,7 +368,6 @@ endif
 # ro.pw3.app_switch_refresh: one repaint when another application comes to the
 # front (0093). ro.pw3.eink_resolver: "open with" as a plain dialog (0094).
 # ro.pw3.dim_keeps_frontlight: no dimming before the screen times out (0095).
-ifeq ($(PW3_MODEL),duet)
 PRODUCT_PROPERTY_OVERRIDES += \
     debug.pw3.vsync_hz=15 \
     ro.pw3.press_feedback=false \
@@ -408,7 +385,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.pw3.eink_resolver=true \
     ro.pw3.dim_keeps_frontlight=true \
     ro.pw3.download_description_summary=false
-endif
 PRODUCT_PROPERTY_OVERRIDES += debug.pw3.epdc.refresh=0
 # Keep Recents titles/icons while avoiding task image rendering in system_server.
 # The userdebug package Canvas policy is selected explicitly above.
@@ -448,7 +424,7 @@ PRODUCT_PROPERTY_OVERRIDES += debug.pw3.epdc.refresh=0
 # above says so. The window manager's default is the same (frameworks/base
 # patches 0069-0073: when a transition's deadline passes with nothing drawn,
 # the previous screen is kept until the new one draws); it was only ever in the
-# Java until 2026-11-04 (open-items, "two small changes"), which is why a reader
+# Java until 2026-11-04 (readom:docs/open-items.md, "two small changes"), which is why a reader
 # of this file could not see the feature was on. debug.pw3.hold_screen_past_deadline
 # overrides it at run time.
 # ro.pw3.disable_starting_window: false since 2026-11-03, true before that. The
@@ -461,7 +437,7 @@ PRODUCT_PROPERTY_OVERRIDES += debug.pw3.epdc.refresh=0
 # @drawable/launch_bg), which is also what e-paper draws best, and the
 # application's own first frame is twenty to thirty seconds away. With this true
 # the reader taps and nothing changes for that whole time (frameworks/base 0067
-# and 0068; open-items row 16). debug.pw3.disable_starting_window overrides this
+# and 0068; readom:docs/open-items.md row 16). debug.pw3.disable_starting_window overrides this
 # on the device, so both ways can be looked at without a build.
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.sf.disable_triple_buffer=0 \
@@ -482,7 +458,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.pw3.disable_display_transforms=true \
     ro.hw_timeout_multiplier=4 \
     ro.logd.size=256K \
-    persist.sys.timezone=Asia/Shanghai \
+    persist.sys.timezone=Asia/Seoul \
     debug.sf.no_hw_vsync=0 \
     debug.sf.nobootanimation=1
 PRODUCT_COPY_FILES += \
@@ -495,12 +471,6 @@ $(call inherit-product, $(LOCAL_PATH)/initialization.mk)
 
 $(call inherit-product, $(LOCAL_PATH)/wifi/wifi.mk)
 PRODUCT_PACKAGES += pw3-fg-state
-# Installs WeRead from Tencent's official address on the first network connection, once
-# (apps/WeReadInstaller, docs/design/app-install.md): the release carries no WeRead.
-PRODUCT_PACKAGES += WeReadInstaller
-# Shows the browser under the name of what it is, without touching the signed
-# APK (apps/BrowserName).
-PRODUCT_PACKAGES += PW3BrowserName
 
 # Separate static entry; the original AOSP /init is preserved.
 PRODUCT_PACKAGES += pw3-testfile-init
@@ -541,13 +511,6 @@ PRODUCT_COPY_FILES += \
 PW3_USB_COMPONENT_ROOT := vendor/amazon/pw3-hardware
 $(call inherit-product, $(PW3_USB_COMPONENT_ROOT)/pw3-usb-component.mk)
 
-# Oasis 1 test image: Korean first, a Korean clock, and none of the PW3's
-# applications for China (WeRead's installer, EinkBro under a browser's name);
-# the browser is RIDI PAPER PRO's Browser2 (patches/aosp-browser2).
-ifeq ($(PW3_MODEL),duet)
-PRODUCT_LOCALES := ko_KR en_US
-PRODUCT_PROPERTY_OVERRIDES := persist.sys.timezone=Asia/Seoul $(PRODUCT_PROPERTY_OVERRIDES)
-PRODUCT_PACKAGES := $(filter-out EinkBro PW3BrowserName WeReadInstaller,$(PRODUCT_PACKAGES)) Browser2
 # RIDI PAPER PRO's Chromium 138 WebView instead of AOSP's 128 (apps/SystemWebViewM138).
 # Only when the APK has been built and put there (it is not downloadable);
 # without it the image keeps AOSP's 128.
@@ -556,4 +519,3 @@ PRODUCT_PACKAGES := $(filter-out SystemWebView,$(PRODUCT_PACKAGES)) SystemWebVie
 endif
 # The Kindle's own sleep pictures and fonts, brought from each device (kindle-assets).
 PRODUCT_PACKAGES += pw3-kindle-assets
-endif

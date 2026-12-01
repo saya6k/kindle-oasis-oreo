@@ -97,22 +97,13 @@ BOARD_HAL_STATIC_LIBRARIES := libhealthd.pw3
 # that path does not override the first, it loses to it silently, because kati
 # merges the two copy rules into one and keeps the first recipe.
 REPLACEMENT_FONTS_FILE := device/amazon/pw3/fonts/fonts.xml
-# The Oasis 1 test image adds RIDIBatang for Korean (fonts/RIDIBATANG.md).
--include vendor/amazon/pw3-hardware/pw3-model.mk
-ifeq ($(PW3_MODEL),duet)
+# With RIDIBatang put there, the same file plus RIDIBatang for Korean
+# (fonts/RIDIBATANG.md).
 ifneq ($(wildcard device/amazon/pw3/fonts/RIDIBatang.otf),)
-REPLACEMENT_FONTS_FILE := device/amazon/pw3/fonts/fonts-duet.xml
-endif
+REPLACEMENT_FONTS_FILE := device/amazon/pw3/fonts/fonts-ridibatang.xml
 endif
 DEVICE_MANIFEST_FILE := device/amazon/pw3/manifest.xml
 BOARD_SEPOLICY_DIRS += device/amazon/pw3/sepolicy
-# The Oasis 1's accelerometer and its sensors HAL (device/amazon/pw3/sensors):
-# declared and labelled only there, so that the PW3, which has neither, does not
-# wait for a sensors service that never starts.
-ifeq ($(PW3_MODEL),duet)
-DEVICE_MANIFEST_FILE += device/amazon/pw3/sensors/manifest-duet.xml
-BOARD_SEPOLICY_DIRS += device/amazon/pw3/sepolicy-duet
-endif
 BOARD_PLAT_PRIVATE_SEPOLICY_DIR := device/amazon/pw3/sepolicy-private
 
 include device/amazon/pw3/wifi/BoardConfig-wifi.mk

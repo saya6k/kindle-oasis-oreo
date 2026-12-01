@@ -29,7 +29,7 @@ tools/tests/test_release_url.py	user@readom.app
 # record of what one entry-directory pattern hit turned out to be (2026-10-30).
 # Public, a third party's, and compiled into AOSP's own init binary. Written out
 # rather than obscured because the point of that record is to say what the hit
-# was, so the next person does not triage it again. A tracked document, so
-# unlike the entry's own bytes this text does not move with a build.
+# was, so the next person does not triage it again. The document is no longer in
+# the tree, but it is in the history, which --history reads.
 docs/design/release-build.md	appro@openssl.org
 docs/design/release-build.en.md	appro@openssl.org

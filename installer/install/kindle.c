@@ -315,9 +315,7 @@ static void show(void *ctx, enum inst_step step, uint64_t done, uint64_t total)
 	 * own dialogs, a quick-settings panel opened before the touch screen was
 	 * taken), and a download standing at 0% would otherwise never paint it
 	 * back: 2026-11-05, a white screen for minutes. */
-#if CHECK_PROFILE == 1
 	kindle_take_touch();
-#endif
 	if ((int)id == k->shown_screen && t - k->shown_at < REPAINT_MS &&
 	    (permille / 10 == k->shown_permille / 10 || (t - k->shown_at < PROGRESS_MS && done != total)))
 		return;

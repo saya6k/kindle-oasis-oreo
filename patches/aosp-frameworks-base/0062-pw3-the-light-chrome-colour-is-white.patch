@@ -8,7 +8,7 @@ than over whole pages:
   Settings sub-page title bar (storage, about, apps, ...)    grey 245, about 106,000 px
   Settings storage page, the band under the title bar        grey 238, 239,300 px
 
-Rule 1 of docs/design/eink-ui.md: #F5F5F5 and #EEEEEE land on the panel's
+Rule 1 of readom:docs/design/eink-ui.md: #F5F5F5 and #EEEEEE land on the panel's
 14th level, which is not told apart from white, so they may not be used to
 separate one region from another. Three colours put them there, and all three
 are pass-throughs whose only readers are a theme's colorPrimary or

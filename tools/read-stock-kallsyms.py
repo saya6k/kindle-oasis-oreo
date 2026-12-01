@@ -120,8 +120,12 @@ def main():
         if len(found) != 1:
             sys.exit('%s: %d text symbols' % (want, len(found)))
         addr = found[0][0]
-        nxt = next(x for x in addrs if x > addr)
+        nxt = next((x for x in addrs if x > addr), None)
+        if nxt is None:
+            sys.exit('%s: the last symbol; its size is not known' % want)
         body = image[addr - TEXT_BASE:nxt - TEXT_BASE]
+        if not body or len(body) != nxt - addr:
+            sys.exit('%s: no body in the image at %#x' % (want, addr))
         print('%s %#x bytes=%d sha256=%s' % (want, addr, len(body), hashlib.sha256(body).hexdigest()))
 
 

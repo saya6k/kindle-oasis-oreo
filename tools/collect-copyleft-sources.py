@@ -418,7 +418,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--aosp', type=Path, default=Path('/home/builder/android-src'))
     parser.add_argument('--manifest', type=Path, default=PORT / 'config/aosp-8.1.0_r81-resolved.xml')
-    parser.add_argument('--kernel-build', type=Path, default=Path('/mnt/build-share/android-core-kernel'))
+    parser.add_argument('--kernel-build', type=Path, default=Path('/mnt/build-share/android-core-kernel-duet'))
     parser.add_argument('--kernel-archive', type=Path,
                         default=Path('/mnt/kernel-inputs/amazon-5.16.2.1.1/linux-3.0.35.tar.gz'))
     parser.add_argument('--cache', type=Path, default=Path('/mnt/build-share/upstream-sources'))

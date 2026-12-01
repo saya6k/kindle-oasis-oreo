@@ -11,7 +11,6 @@ set -euo pipefail
 V=${1:?version, e.g. koa1-dev38}
 variant=${2:-userdebug}
 cd /home/builder
-export PW3_KERNEL_MODEL=duet
 bash /mnt/port/tools/build-kernel.sh android-core > /mnt/build-share/logs/full-kernel.out 2>&1 || { tail -20 /mnt/build-share/logs/full-kernel.out; exit 1; }
 echo kernel-ok
 if [[ $variant == user ]]; then

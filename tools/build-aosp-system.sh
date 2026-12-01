@@ -7,7 +7,7 @@ set -euo pipefail
 (( $# == 0 )) || { echo 'No arguments: set PW3_AOSP_INSTALLCLEAN, PW3_BUILD_VARIANT, PW3_RELEASE_KEY_DIR.' >&2; exit 2; }
 pw3_installclean=${PW3_AOSP_INSTALLCLEAN:-0}
 [[ "$pw3_installclean" == 0 || "$pw3_installclean" == 1 ]] || exit 2
-# userdebug: test images. user: release images (docs/design/release-build.md), signed with
+# userdebug: test images. user: release images (readom:docs/design/release-build.md), signed with
 # the keys in PW3_RELEASE_KEY_DIR, a path inside the build chroot (pw3.mk refuses a user build
 # without them). Each variant keeps its own output tree: the one built last is out/, the other
 # out-<variant>, swapped by renaming; the first build of a variant starts from a copy of the
@@ -44,7 +44,7 @@ if [[ -n "$pw3_keys" ]]; then
     /port/*|/build-share/*)
       echo "PW3_RELEASE_KEY_DIR is $pw3_keys, which is inside the source tree or the" >&2
       echo 'shared build directory. Keep the keys outside both and mount them in' >&2
-      echo '(docs/design/release-build.md).' >&2; exit 2 ;;
+      echo '(readom:docs/design/release-build.md).' >&2; exit 2 ;;
     /*) ;;
     *) echo 'PW3_RELEASE_KEY_DIR: an absolute path as the chroot sees it' >&2; exit 2 ;;
   esac
@@ -66,7 +66,7 @@ fi
 #
 # It does not make system.img byte-for-byte reproducible, and this comment used
 # to say it did. The claim was that build_image.py hands the value to
-# make_ext4fs -T; building twice with one value disproved it (docs/open-items.md
+# make_ext4fs -T; building twice with one value disproved it (readom:docs/open-items.md
 # section 12). The plain systemimage path passes neither -T nor -U, so
 # make_ext4fs writes the time of the run into the inodes and derives the UUID
 # itself. What a published image is checked against is the per-file sha256
@@ -80,7 +80,7 @@ pw3_datetime=${PW3_BUILD_DATETIME:-$(date +%s)}
 # The one string in the system a reader can read out when they report a problem:
 # Settings > About tablet > Build number, which is ro.build.display.id. Without
 # it AOSP writes "$(BUILD_ID) $(BUILD_VERSION_TAGS)" there, which on this port
-# is "OC dev-keys" and names no release (docs/open-items.md section 51). It is
+# is "OC dev-keys" and names no release (readom:docs/open-items.md section 51). It is
 # separate from BUILD_ID and from the fingerprint, so it changes neither the
 # boot image nor whether PackageManager treats a boot as a system update; the
 # only file it reaches is build.prop. Given here rather than left to the build

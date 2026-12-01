@@ -3,7 +3,7 @@ Subject: [PW3] PackageInstaller: the rule under a header is two pixels
 
 Measured on the device on 2026-10-27, on V89, by scanning the rows of a raw
 framebuffer grab: the black rule that patch 0004 puts under the header is **one** row
-of pixels, not the two the design asks for (docs/design/eink-ui.md rule 3,
+of pixels, not the two the design asks for (readom:docs/design/eink-ui.md rule 3,
 "1dp, which is 2 px on this panel").
 
 The cause is in how the two kinds of width are read. A `<stroke>` width goes

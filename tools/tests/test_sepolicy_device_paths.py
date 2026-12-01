@@ -79,6 +79,7 @@ DOMAINS = {
     'pw3_system_verify': ['device/amazon/pw3/verify/SystemVerify.cpp'],
     'pw3_fg_state': ['device/amazon/pw3/fuelgauge/FgState.cpp',
                      'device/amazon/pw3/fuelgauge/main.cpp'],
+    'pw3_kindle_assets': ['device/amazon/pw3/kindle-assets/kindle_assets.cpp'],
 }
 # Paths every domain reaches through libc or the runtime rather than by name,
 # and which the platform policy already covers for coredomain.
@@ -371,6 +372,12 @@ REVIEWED = {
              'FgState.cpp reads the gauge snapshot, whose sysfs path genfs_contexts '
              'labels at /devices/system/wario_battery/wario_battery0/fg_android_snapshot'),
         ],
+        'ioctls': [],
+    },
+    # Every path kindle_assets.cpp builds is under /pw3-user (vfat), /data/vendor/pw3-sleep
+    # or /data/media/0/Fonts; it names no /dev node and makes no ioctl.
+    'pw3_kindle_assets': {
+        'paths': [],
         'ioctls': [],
     },
 }

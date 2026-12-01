@@ -19,7 +19,7 @@ diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.jav
 index e41ca1c..90ec674 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -7220,6 +7220,17 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -7223,6 +7223,17 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  // and ignored any orientation lock that the user has set (this conditional
                  // should remain above the ORIENTATION_LOCKED conditional below).
                  preferredRotation = mPortraitRotation;

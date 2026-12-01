@@ -17,7 +17,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
     the header already loads; still no previews); its header is the app's name
     in black on white and the dismiss button (no small icon, and not the app's
     colour, an arbitrary grey on e-paper);
-  * every card has the e-paper outline and corner radius (docs/design/eink-ui.md;
+  * every card has the e-paper outline and corner radius (readom:docs/design/eink-ui.md;
     SystemUI's copy of the values in res/values/pw3_eink.xml), drawn in whole
     pixels, as does the clear-all button, now black on white.
 
@@ -270,7 +270,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
          mTask = t;
  
 -        int primaryColor = disabledInSafeMode
-+        // PW3 icon cards: white, as the rest of the card (docs/design/eink-ui.md); an app's
++        // PW3 icon cards: white, as the rest of the card (readom:docs/design/eink-ui.md); an app's
 +        // own colour would be an arbitrary grey on e-paper.
 +        boolean iconCards = Recents.getConfiguration().iconCards;
 +        boolean lightOnPrimary = !iconCards && t.useLightOnPrimaryColor;
@@ -308,7 +308,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
      private Toast mDisabledAppToast;
  
 +    // PW3: system UI is drawn in software, where no shadow is drawn, and a shadow would be bands
-+    // on e-paper: the card's edge is a solid outline (docs/design/eink-ui.md).
++    // on e-paper: the card's edge is a solid outline (readom:docs/design/eink-ui.md).
 +    private final Paint mOutlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +    private final float mOutlineRadius;
 +
@@ -349,7 +349,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
      <!-- The radius of the rounded corners on a task view and its shadow (which can be larger
           to create a softer corner effect. -->
 -    <dimen name="recents_task_view_rounded_corners_radius">2dp</dimen>
-+    <!-- PW3: the system's corner radius (docs/design/eink-ui.md). -->
++    <!-- PW3: the system's corner radius (readom:docs/design/eink-ui.md). -->
 +    <dimen name="recents_task_view_rounded_corners_radius">@dimen/pw3_corner_radius</dimen>
 +    <!-- PW3 icon cards (RecentsConfiguration.iconCards): the icon in a card, and the room
 +         kept below the cards for the clear-all button and its margin. -->
@@ -365,7 +365,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
        <corners android:radius="@dimen/borderless_button_radius" />
  
 -      <solid android:color="?attr/clearAllBackgroundColor" />
-+      <!-- PW3: a button is white with an outline (docs/design/eink-ui.md). -->
++      <!-- PW3: a button is white with an outline (readom:docs/design/eink-ui.md). -->
 +      <solid android:color="@android:color/white" />
 +      <stroke android:width="@dimen/pw3_outline_width"
 +          android:color="@color/pw3_outline" />
@@ -386,7 +386,7 @@ With RecentsConfiguration.iconCards (low ram and ro.pw3.disable_task_previews):
 +++ b/packages/SystemUI/res/values/pw3_eink.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the e-paper interface rules (docs/design/eink-ui.md) as SystemUI uses them. The
++<!-- PW3: the e-paper interface rules (readom:docs/design/eink-ui.md) as SystemUI uses them. The
 +     framework's dialogs, menus and toasts, Settings and Launcher3 write the same values.
 +     SystemUI is drawn in software, where no shadow is drawn: what floats above the page
 +     has a solid outline instead. -->

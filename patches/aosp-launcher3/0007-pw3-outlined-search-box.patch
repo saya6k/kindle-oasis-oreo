@@ -4,7 +4,7 @@ Subject: [PW3] Launcher3: the home screen's search box outlined
 The search box on the home screen (0004) was light grey with a 2dp elevation.
 On PW3 the grey is one panel level below the white around it and the shadow is
 not drawn (software rendering), so the box had no visible edge. As every
-surface that stands out from the page (docs/design/eink-ui.md), it is white
+surface that stands out from the page (readom:docs/design/eink-ui.md), it is white
 with a black outline of 1dp (2 px) and corners of 4dp; Launcher3's copy of the
 values is res/values/pw3_eink.xml.
 
@@ -12,7 +12,7 @@ values is res/values/pw3_eink.xml.
 +++ b/res/values/pw3_eink.xml
 @@ -0,0 +1,10 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the e-paper interface rules (docs/design/eink-ui.md) as Launcher3 uses them.
++<!-- PW3: the e-paper interface rules (readom:docs/design/eink-ui.md) as Launcher3 uses them.
 +     Launcher3 is built against the public SDK and cannot use the framework's private
 +     resources; the framework, SystemUI and Settings write the same values. -->
 +<resources>
@@ -25,7 +25,7 @@ values is res/values/pw3_eink.xml.
 +++ b/res/drawable/pw3_search_box.xml
 @@ -0,0 +1,10 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: a search box is white with an outline (docs/design/eink-ui.md). A light grey
++<!-- PW3: a search box is white with an outline (readom:docs/design/eink-ui.md). A light grey
 +     fill is one panel level below the white around it, and its shadow is not drawn
 +     (software rendering): it had no visible edge. -->
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"

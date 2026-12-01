@@ -6,7 +6,7 @@
  * input device: /dev/input/eventN is root:input and the HIDL service runs as
  * system without the input group, while the sysfs files are at one fixed path
  * that init can hand to system (init.duet.hardware.rc) and policy can label
- * (sepolicy-duet). "value" reads the chip at that moment; "enable" moves it
+ * (sepolicy). "value" reads the chip at that moment; "enable" moves it
  * between normal and suspend mode and "delay" sets the driver's own polling.
  *
  * The axes are the chip's, as the stock system set them (place 0). Which way

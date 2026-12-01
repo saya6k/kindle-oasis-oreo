@@ -8,7 +8,7 @@ Grey 500), and its luma is 0.299*96 + 0.587*125 + 0.114*139 = 117.9. The panel
 renders luma, so on this device that colour is grey 117; the measurement and
 the arithmetic agree to within the text's antialiasing.
 
-Rule 2 of docs/design/eink-ui.md: the accent is black, and a state is told
+Rule 2 of readom:docs/design/eink-ui.md: the accent is black, and a state is told
 apart by shape and fill rather than by colour. Every system notification takes
 its colour from this one entry, so one value settles all of them:
 GlobalScreenshot.java:202 (the screenshot notice), PowerNotificationWarnings

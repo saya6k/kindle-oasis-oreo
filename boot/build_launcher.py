@@ -59,11 +59,9 @@ def c_sha(hex_digest):
 
 
 RELEASE_URL_SHAPE = 'https://github.com/OWNER/REPO/releases/download/TAG'
-# The stock eips the launcher's fallback line trusts, by module profile; the same
-# values as helper.c's STOCK_EIPS_SHA256 (profile 2, the QEMU test, keeps the PW3's).
-STOCK_EIPS_SHA256 = {1: '73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae',
-                     2: '73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae',
-                     3: '12282d9521a64bee4eaf2ef37aefc89ebb1fec869ae9cb18be7ea8b963f2b546'}
+# The stock eips the launcher's fallback line trusts: the same value as helper.c's
+# STOCK_EIPS_SHA256 (the QEMU test has no eips, so it trusts the same one).
+STOCK_EIPS_SHA256 = '12282d9521a64bee4eaf2ef37aefc89ebb1fec869ae9cb18be7ea8b963f2b546'
 
 
 # The installer's own ceiling, read out of its header rather than written twice:
@@ -97,7 +95,7 @@ def release_asset_url(directory, name):
     A wrong *version* in the URL needs no check of its own: the payload is
     admitted by its sha256 (install.h), so the wrong asset is refused rather than
     installed. That the asset is actually there is checked after the upload, by
-    fetching it (docs/design/release-build.md); nothing at build time can.
+    fetching it (readom:docs/design/release-build.md); nothing at build time can.
 
     Two kinds of address are allowed, and the strictness differs because what is
     known about them differs (the owner's decision, 2026-10-30). github.com has
@@ -105,7 +103,7 @@ def release_asset_url(directory, name):
     asset's own URL, and the tag page -- so an address there is held to the
     shape. Anywhere else there is no shape to hold it to: the entry carries one
     address and the route behind it is the project's own to arrange
-    (docs/design/release-build.md, "下载线路"), so what is checked is what is
+    (readom:docs/design/release-build.md, "下载线路"), so what is checked is what is
     true of any such address -- https, no query or fragment, nothing empty or
     `.`/`..` in the path, and the asset named exactly once once the name is
     appended. That last one is the V65 guard, and it is the one that catches an
@@ -263,7 +261,7 @@ def installer_inputs(a, conf, data_path, data_size):
     # E101 names the model and firmware this build is for, and a screen that
     # named another one would send someone looking for the wrong thing. The
     # names come from the profile both sides read (boot/profiles/).
-    profile = json.loads((HERE / ('profiles/%s-5.16.2.1.1.json' % os.environ.get('PW3_KERNEL_MODEL', 'pw3'))).read_text())
+    profile = json.loads((HERE / 'profiles/duet-5.16.2.1.1.json').read_text())
     if screens.get('supported') != [profile['supported_zh'], profile['supported_en']]:
         sys.exit('the screens were rendered for another model: ' + str(screens.get('supported')))
     # --release-url is the directory the asset sits in; the payload's own name is
@@ -344,14 +342,13 @@ def main():
     kernel, public = a.kernel.read_bytes(), a.public_initramfs.read_bytes()
     cmdline = a.cmdline.read_text().rstrip('\n')
     conf = a.preinit_conf.read_text()
-    # Profile 1 is the Kindle's stock kernel; profile 2 is the QEMU one, which
+    # Profile 3 is the Oasis 1's stock kernel; profile 2 is the QEMU one, which
     # launcher/helper.c has its own branches for (CHECK_PROFILE == 2: the kernel
     # it refuses to run under, and the /test-fault-stage checkpoint the client
-    # test drives). Those branches had no builder: this refused anything but
-    # profile 1, so boot/handoff/tests/run_client_test.py -- the only test that
+    # test drives). boot/handoff/tests/run_client_test.py -- the only test that
     # runs this helper and the launcher script on ARM, under the stock shell,
-    # against a FAT disk -- could not be given anything to run.
-    if receipt['module_profile'] not in (1, 2, 3):
+    # against a FAT disk -- builds that one.
+    if receipt['module_profile'] not in (2, 3):
         sys.exit('unknown module profile: %r' % receipt['module_profile'])
     virtual = receipt['module_profile'] == 2
     if virtual and a.installer:
@@ -494,7 +491,7 @@ def main():
               .replace('@STOPPED_MESSAGE@', stopped)
               .replace('@LOGPREFIX@', prefix).replace('@LOGPARENT@', prefix.rsplit('/', 1)[0])
               .replace('@HELPER_HASH@', sha(helper.read_bytes())).replace('@BASE64@', encoded)
-              .replace('@EIPS_HASH@', STOCK_EIPS_SHA256[receipt['module_profile']]))
+              .replace('@EIPS_HASH@', STOCK_EIPS_SHA256))
     head = script.split('\n__PW3_FIRST_KERNEL_HELPER_BASE64__\n', 1)[0]
     if '@LOG' in head:
         sys.exit('the launcher script still has a log placeholder in it')

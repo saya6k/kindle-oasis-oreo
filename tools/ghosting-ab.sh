@@ -18,7 +18,7 @@ set -u
 ADB=${ADB:-/opt/homebrew/share/android-commandlinetools/platform-tools/adb}
 ADB_PORT=${ADB_PORT:-}
 PAGES=${PAGES:-20}
-BROWSER=info.plateaukao.einkbro
+BROWSER=org.chromium.webview_shell
 adb_() { if [ -n "$ADB_PORT" ]; then "$ADB" -P "$ADB_PORT" "$@"; else "$ADB" "$@"; fi; }
 sh_() { adb_ shell "$@" 2>/dev/null | tr -d '\r'; }
 root() { adb_ shell "su 0 sh -c '$1'" 2>/dev/null | tr -d '\r'; }
@@ -47,7 +47,7 @@ rm -f "$page"
 
 echo "屏幕上要有动作了：打开浏览器、翻 $PAGES 页，每个阈值约 40 秒。期间请不要碰设备。"
 sleep 2
-adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/pw3-ghost.html -n $BROWSER/.activity.BrowserActivity" >/dev/null 2>&1 \
+adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/pw3-ghost.html -n $BROWSER/.WebViewBrowserActivity" >/dev/null 2>&1 \
   || adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/pw3-ghost.html" >/dev/null 2>&1
 sleep 6
 

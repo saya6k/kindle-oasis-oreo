@@ -104,28 +104,34 @@ exec > "$OUT/launcher.log" 2>&1
 # Its sleep pictures and reading fonts are copied from this Kindle's own system
 # into the store Android reads (device/amazon/pw3/kindle-assets), once each,
 # and a failure here is never a reason not to start.
+# Copied under a temporary name and then renamed: a copy cut short (a full
+# store, a tap that was stopped) leaves no file under the real name, so the
+# next tap copies it again instead of keeping a truncated one for ever.
+asset_copy() {
+    "$B" cp "$1" "$2.part" && "$B" mv -f "$2.part" "$2"
+}
 kindle_assets() {
     A=/mnt/us/android/kindle-assets
     "$B" mkdir -p "$A/sleep" "$A/fonts" "$A/power" "$A/kindle-ui" || return 0
     for f in /usr/share/blanket/screensaver/bg_ss[0-9]*.png; do
         [ -f "$f" ] || continue
-        [ -f "$A/sleep/${f##*/}" ] || "$B" cp "$f" "$A/sleep/" || return 0
+        [ -f "$A/sleep/${f##*/}" ] || asset_copy "$f" "$A/sleep/${f##*/}" || return 0
     done
     # What the panel keeps after Android powers off (gralloc shutdownLoop): the
     # Oasis's own "Power On" picture, and the empty battery when that was why.
     S=/usr/share/blanket/shutdown
-    [ -f "$A/power/off.png" ] || [ ! -f "$S/bg_shipping.png" ] || "$B" cp "$S/bg_shipping.png" "$A/power/off.png" || return 0
-    [ -f "$A/power/battery.png" ] || [ ! -f "$S/bg_critbatt.png" ] || "$B" cp "$S/bg_critbatt.png" "$A/power/battery.png" || return 0
+    [ -f "$A/power/off.png" ] || [ ! -f "$S/bg_shipping.png" ] || asset_copy "$S/bg_shipping.png" "$A/power/off.png" || return 0
+    [ -f "$A/power/battery.png" ] || [ ! -f "$S/bg_critbatt.png" ] || asset_copy "$S/bg_critbatt.png" "$A/power/battery.png" || return 0
     # The settings booklet's icons, for the Android reader settings to look like the
     # Kindle's (aosp-settings 0015); pw3-kindle-assets takes them out of the jar.
     U=/opt/amazon/ebook/booklet/settings-assets.jar
-    [ -f "$A/kindle-ui/settings-assets.jar" ] || [ ! -f "$U" ] || "$B" cp "$U" "$A/kindle-ui/" || return 0
+    [ -f "$A/kindle-ui/settings-assets.jar" ] || [ ! -f "$U" ] || asset_copy "$U" "$A/kindle-ui/settings-assets.jar" || return 0
     for f in /usr/java/lib/fonts/Bookerly*.ttf /usr/java/lib/fonts/Amazon-Ember-*.ttf \
              /usr/java/lib/fonts/Caecilia_*.ttf /usr/java/lib/fonts/Palatino-*.ttf \
              /usr/java/lib/fonts/Baskerville-*.ttf /usr/java/lib/fonts/Futura-*.ttf \
              /usr/java/lib/fonts/Helvetica_*.ttf; do
         [ -f "$f" ] || continue
-        [ -f "$A/fonts/${f##*/}" ] || "$B" cp "$f" "$A/fonts/" || return 0
+        [ -f "$A/fonts/${f##*/}" ] || asset_copy "$f" "$A/fonts/${f##*/}" || return 0
     done
 }
 kindle_assets || true

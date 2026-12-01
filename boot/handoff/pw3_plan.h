@@ -62,7 +62,7 @@ struct pw_plan {
      * (0xc0000000) and PHYS_OFFSET (0x80000000) differ and so the kernel's own
      * lowmem mapping is not one to one. On a Kindle whose kernel has a 2G/2G
      * split the two constants are equal, lowmem is already one to one, and the
-     * bound is the end of lowmem instead (design/porting-to-other-models.md
+     * bound is the end of lowmem instead (readom:docs/design/porting-to-other-models.md
      * section 6). That port also has to stop prepare() in stage.c from
      * clearing the module area, which on a 2G/2G kernel is below the bound
      * rather than above it; the module refuses to build there until it does,

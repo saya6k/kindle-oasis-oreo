@@ -19,7 +19,7 @@ file the reader really did put on the shared volume still asks, as before.
 
 The activity's theme was `Theme.DeviceDefault`, the dark one, which is where
 the black title bar comes from. Every other screen in this system is white
-with black text (rule 1 of docs/design/eink-ui.md), and a full-width black
+with black text (rule 1 of readom:docs/design/eink-ui.md), and a full-width black
 bar appearing and going is the shape rule 9 keeps off this panel, so it
 becomes `Theme.DeviceDefault.Light` like the rest.
 

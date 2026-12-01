@@ -42,7 +42,7 @@ it leaves the build identical for anyone who does not set the tag:
 This patch is the question, not the answer. The fix goes in once the values
 say which predicate is wrong -- and the answer is expected to be that the
 decision has to come from the touch events rather than from a view that cannot
-keep up, which is rule 6 of docs/design/eink-ui.md applied to this gesture.
+keep up, which is rule 6 of readom:docs/design/eink-ui.md applied to this gesture.
 
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationMenuRow.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationMenuRow.java

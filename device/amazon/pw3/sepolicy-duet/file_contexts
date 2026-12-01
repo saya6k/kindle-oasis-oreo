@@ -1,2 +1,0 @@
-/system/bin/pw3-kindle-assets   u:object_r:pw3_kindle_assets_exec:s0
-/data/vendor/pw3-sleep(/.*)?    u:object_r:pw3_sleep_file:s0

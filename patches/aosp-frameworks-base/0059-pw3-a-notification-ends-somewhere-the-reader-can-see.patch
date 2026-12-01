@@ -10,7 +10,7 @@ the next begins. Measured off the screenshot, down one column:
     (「分享 删除」) inside the first card is `#EEEEEE`.
 
 `#F5F5F5` is 10 of 255 from white and `#EEEEEE` is 17: one step of the sixteen
-this panel has, which is why rule 1 of docs/design/eink-ui.md names those two
+this panel has, which is why rule 1 of readom:docs/design/eink-ui.md names those two
 values and says they cannot be used to tell regions apart here.
 
 What separates notifications in AOSP is not any of those -- it is the
@@ -61,7 +61,7 @@ here; it is a tint within one card, not the boundary between two.
          <shape>
              <solid android:color="@color/notification_material_background_color" />
 +            <!-- PW3: the corners of the outline NotificationBackgroundView
-+                 draws over this (docs/design/eink-ui.md rule 3). -->
++                 draws over this (readom:docs/design/eink-ui.md rule 3). -->
 +            <corners android:radius="@dimen/pw3_corner_radius" />
          </shape>
      </item>
@@ -74,7 +74,7 @@ here; it is a tint within one card, not the boundary between two.
          <shape>
              <solid android:color="@color/notification_material_background_dimmed_color" />
 +            <!-- PW3: the corners of the outline NotificationBackgroundView
-+                 draws over this (docs/design/eink-ui.md rule 3). -->
++                 draws over this (readom:docs/design/eink-ui.md rule 3). -->
 +            <corners android:radius="@dimen/pw3_corner_radius" />
          </shape>
      </item>
@@ -149,7 +149,7 @@ here; it is a tint within one card, not the boundary between two.
 +    // elevation shadow each row casts on the one below, and this SystemUI is
 +    // drawn in software, where no shadow is drawn at all (FakeShadowView only
 +    // sets translationZ). White rows on a white shade then have no edge.
-+    // Rule 3 of docs/design/eink-ui.md: a solid outline instead. It is drawn
++    // Rule 3 of readom:docs/design/eink-ui.md: a solid outline instead. It is drawn
 +    // here rather than put in the background drawable because setTint() below
 +    // paints that drawable through a SRC_ATOP colour filter -- a media
 +    // notification with a background colour of its own would take the outline

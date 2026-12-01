@@ -19,14 +19,19 @@ long readNumber(const char* path) {
 // is, so that 97 % does not stand for a device whose cover is nearly empty.
 // The cover gauge reports mAh and -1 while the cover is off or not yet
 // authenticated (kernel patch 1060); the main gauge's charge counter is uAh.
+// The main battery's capacity is derived from its charge and level, which an
+// empty main battery cannot give, so the last one derived is kept for then: a
+// full cover still counts when the main battery is at 0 %.
 void addCover(android::BatteryProperties* props) {
+    static long mainFull = 0;
     const long coverNow = readNumber("/sys/class/power_supply/soda_fg/charge_now");
     const long coverFull = readNumber("/sys/class/power_supply/soda_fg/charge_full");
     const long coverLevel = readNumber("/sys/class/power_supply/soda_fg/capacity");
     if (coverNow < 0 || coverFull <= 0 || coverLevel < 0) return;
     const long mainNow = props->batteryChargeCounter / 1000;
-    if (mainNow <= 0 || props->batteryLevel <= 0) return;
-    const long mainFull = mainNow * 100 / props->batteryLevel;
+    if (mainNow < 0 || props->batteryLevel < 0) return;
+    if (mainNow > 0 && props->batteryLevel > 0) mainFull = mainNow * 100 / props->batteryLevel;
+    if (mainFull <= 0) return;
     const long level = (mainNow + coverNow) * 100 / (mainFull + coverFull);
     props->batteryLevel = level < 0 ? 0 : level > 100 ? 100 : int(level);
 }
@@ -42,8 +47,6 @@ void healthd_board_init(healthd_config* config) {
 }
 int healthd_board_battery_update(android::BatteryProperties* props) {
     static pw3::LowBattery low;
-    const bool powered = props->chargerAcOnline || props->chargerUsbOnline ||
-                         props->chargerWirelessOnline;
     // The cover's charger is a "Mains" supply to healthd (soda_chg), so with the
     // cover on and no cable the device read as on AC power and charging. The
     // cover does fill the main battery, but the two together are running down,
@@ -60,6 +63,10 @@ int healthd_board_battery_update(android::BatteryProperties* props) {
             props->batteryStatus = android::BATTERY_STATUS_DISCHARGING;
     }
     addCover(props);
+    // After the cover's charger is taken out above, so that the cover alone does
+    // not keep LowBattery from seeing a main battery that is running out.
+    const bool powered = props->chargerAcOnline || props->chargerUsbOnline ||
+                         props->chargerWirelessOnline;
     timespec now = {};
     clock_gettime(CLOCK_MONOTONIC, &now);
     if (low.empty(powered, props->batteryVoltage, now.tv_sec)) props->batteryLevel = 0;

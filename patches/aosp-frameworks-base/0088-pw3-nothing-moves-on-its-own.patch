@@ -8,9 +8,11 @@ sliding thumb. RIDI PAPER PRO stops each of them (its AnimationDrawable,
 AnimatedVectorDrawable, Scroller and Switch changes); with
 ro.pw3.still_animations=true here the same:
 
-  - AnimationDrawable holds its first frame unless every frame lasts 400 ms or
-    more (a slow loader such as the stock three dots keeps running);
-  - AnimatedVectorDrawable does not start, so spinners stand still;
+  - AnimationDrawable holds its first frame (a one-shot one its last) unless
+    every frame lasts 400 ms or more (a slow loader such as the stock three
+    dots keeps running);
+  - AnimatedVectorDrawable that never ends does not start, so spinners stand
+    still; one that ends is put at its end at once, its callbacks run;
   - Scroller ends a startScroll at once and a fling where it is (0085 did
     OverScroller);
   - Switch moves its thumb without the slide.
@@ -78,25 +80,44 @@ diff --git a/graphics/java/android/graphics/drawable/AnimatedVectorDrawable.java
 index 90d6ab8..6e9f5fd 100644
 --- a/graphics/java/android/graphics/drawable/AnimatedVectorDrawable.java
 +++ b/graphics/java/android/graphics/drawable/AnimatedVectorDrawable.java
-@@ -909,8 +909,13 @@ public class AnimatedVectorDrawable extends Drawable implements Animatable2 {
+@@ -909,14 +909,32 @@ public class AnimatedVectorDrawable extends Drawable implements Animatable2 {
          mAnimatorSet.reset();
      }
  
-+    // PW3: an animated vector (the indeterminate spinner among them) stays on
-+    // its first frame instead of repainting the panel without end.
++    // PW3: an animated vector that would run without end (the indeterminate
++    // spinner among them) stays on its first frame instead of repainting the
++    // panel. One that ends is put at its end at once, which also runs its end
++    // callbacks; a callback that starts it again is not followed into a loop.
 +    private static final boolean PW3_STILL = android.os.SystemProperties.getBoolean("ro.pw3.still_animations", false);
++    private boolean mPw3Ending;
 +
      @Override
      public void start() {
-+        if (PW3_STILL) return;
          ensureAnimatorSet();
          if (DBG_ANIMATION_VECTOR_DRAWABLE) {
              Log.w(LOGTAG, "calling start on AVD: " +
+                     ((VectorDrawable.VectorDrawableState) ((AnimatedVectorDrawableState)
+                     getConstantState()).mVectorDrawable.getConstantState()).mRootName
+                     + ", at: " + this);
+         }
++        if (PW3_STILL) {
++            if (mPw3Ending || mAnimatorSet.isInfinite()) return;
++            mPw3Ending = true;
++            try {
++                mAnimatorSet.start();
++                mAnimatorSet.end();
++            } finally {
++                mPw3Ending = false;
++            }
++            return;
++        }
+         mAnimatorSet.start();
+     }
 diff --git a/graphics/java/android/graphics/drawable/AnimationDrawable.java b/graphics/java/android/graphics/drawable/AnimationDrawable.java
 index 0fd1741..f1947af 100644
 --- a/graphics/java/android/graphics/drawable/AnimationDrawable.java
 +++ b/graphics/java/android/graphics/drawable/AnimationDrawable.java
-@@ -148,8 +148,26 @@ public class AnimationDrawable extends DrawableContainer implements Runnable, An
+@@ -148,8 +148,27 @@ public class AnimationDrawable extends DrawableContainer implements Runnable, An
       * @see #isRunning()
       * @see #stop()
       */
@@ -117,7 +138,8 @@ index 0fd1741..f1947af 100644
      @Override
      public void start() {
 +        if (PW3_STILL && !pw3SlowEnough()) {
-+            setFrame(0, false, false);
++            // A one-shot animation is shown as it ends, a repeating one as it starts.
++            setFrame(mAnimationState.mOneShot ? Math.max(0, mAnimationState.getChildCount() - 1) : 0, false, false);
 +            return;
 +        }
          mAnimating = true;

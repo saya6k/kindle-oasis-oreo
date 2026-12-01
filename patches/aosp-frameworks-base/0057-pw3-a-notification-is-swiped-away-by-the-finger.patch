@@ -47,7 +47,7 @@ from where it landed, and it takes effect when the finger lifts.**
 
 2.  The row is no longer moved under the finger and its swipe progress is no
     longer updated on every move, so the shade paints nothing of the gesture
-    until the lift (the menu row still gets each move, and decides at the lift). This is rule 6 of `docs/design/eink-ui.md` -- 「大区域的手势在手指抬
+    until the lift (the menu row still gets each move, and decides at the lift). This is rule 6 of `readom:docs/design/eink-ui.md` -- 「大区域的手势在手指抬
     起时一步生效」 -- the rule Launcher3 0006 already applies to opening and
     closing the app list. Following a finger at 134 ms a frame only produces a
     string of half-drawn pictures, and the per-move `invalidateGlobalRegion()`
@@ -195,7 +195,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
 +                    // PW3: the row is not moved under the finger and its swipe
 +                    // progress is not updated, so the shade paints nothing of
 +                    // the gesture until the lift. Rule 6 of
-+                    // docs/design/eink-ui.md: a gesture over a large area takes
++                    // readom:docs/design/eink-ui.md: a gesture over a large area takes
 +                    // effect in one step at that point, because the fastest
 +                    // frame here is 134 ms and following a finger only produces
 +                    // a string of half-drawn pictures. The menu row is still

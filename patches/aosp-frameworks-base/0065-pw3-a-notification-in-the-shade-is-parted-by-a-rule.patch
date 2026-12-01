@@ -10,7 +10,7 @@ parted by: one thin line between one notification and the next.
 
 A heads-up notification is not that. It is a surface floating over whatever the
 reader was looking at, with the reader's page behind it on three sides, and an
-outline is exactly what rule 3 of docs/design/eink-ui.md asks for there. So the
+outline is exactly what rule 3 of readom:docs/design/eink-ui.md asks for there. So the
 shape now follows what the row is at that moment -- `isPinned()`, which is true
 only while the row is floating as a heads-up -- and a pinned row keeps the
 outline 0059 drew for it, unchanged. That is also why the `<corners>` 0059 put
@@ -98,7 +98,7 @@ state, and an answer that changes every time a notification arrives or leaves.
      private View mDismissButton;
 +    // PW3: the edge this row draws for itself. SystemUI is drawn in software,
 +    // where no elevation shadow is drawn, so a white row on a white shade has
-+    // no edge of its own (rule 3 of docs/design/eink-ui.md). It is drawn here
++    // no edge of its own (rule 3 of readom:docs/design/eink-ui.md). It is drawn here
 +    // and not in the row's background (NotificationBackgroundView, where 0059
 +    // drew it), which is a sibling view behind the content: the action row of
 +    // an expanded notification is an opaque band flush with the bottom edge
@@ -180,7 +180,7 @@ state, and an answer that changes every time a notification arrives or leaves.
 -    // elevation shadow each row casts on the one below, and this SystemUI is
 -    // drawn in software, where no shadow is drawn at all (FakeShadowView only
 -    // sets translationZ). White rows on a white shade then have no edge.
--    // Rule 3 of docs/design/eink-ui.md: a solid outline instead. It is drawn
+-    // Rule 3 of readom:docs/design/eink-ui.md: a solid outline instead. It is drawn
 -    // here rather than put in the background drawable because setTint() below
 -    // paints that drawable through a SRC_ATOP colour filter -- a media
 -    // notification with a background colour of its own would take the outline

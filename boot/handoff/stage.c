@@ -30,11 +30,11 @@
 #ifndef PWS_PROFILE
 #define PWS_PROFILE 0
 #endif
-#if PWS_PROFILE < 0 || PWS_PROFILE > 3
-#error "PWS_PROFILE: 0 = insertion disabled, 1 = pinned stock PW3, 2 = virtual test, 3 = pinned stock Oasis 1"
+#if PWS_PROFILE != 0 && PWS_PROFILE != 2 && PWS_PROFILE != 3
+#error "PWS_PROFILE: 0 = insertion disabled, 2 = virtual test, 3 = pinned stock Oasis 1"
 #endif
-/* Both stock profiles run on the same i.MX6SL stock hardware paths. */
-#define PWS_STOCK (PWS_PROFILE == 1 || PWS_PROFILE == 3)
+/* The stock profile runs on the i.MX6SL stock hardware paths. */
+#define PWS_STOCK (PWS_PROFILE == 3)
 #if !defined(CONFIG_ARM) || defined(CONFIG_SMP) || PAGE_SHIFT != 12
 #error "Only UP ARM32 with 4 KiB pages is supported"
 #endif
@@ -79,7 +79,7 @@
  * top of lowmem, above the module area. There the table is cleared only below
  * the module area (the user half) and copied from it up, and the control
  * page's section -- which lies in the copied lowmem part -- is rewritten with
- * the identity attributes. docs/design/porting-to-other-models.md section 6. */
+ * the identity attributes. readom:docs/design/porting-to-other-models.md section 6. */
 #if PWS_PROFILE == 3
 #define PRIVATE_CLEARED_SECTIONS ((unsigned int)MODULES_VADDR>>20)
 #else
@@ -547,14 +547,13 @@ static int __init stage_init(void)
      * pw3_enter_private_mapping). So the module area has to be at or above the
      * bound, or the table unmaps the instruction that installs it.
      *
-     * It holds here by equality, not by luck of the draw: MODULES_VADDR is
-     * PAGE_OFFSET - 16 MiB and this kernel is 3G/1G, so both are 0xbf000000.
-     * A 2G/2G Kindle (imx60_duet_defconfig sets CONFIG_VMSPLIT_2G) puts the
-     * module area at 0x7f000000 while its bound has to clear the top of RAM,
-     * and there the two part company. That port needs the private table to
-     * keep a second region, not a wider profile number -- and it should find
-     * that out from this line rather than from a device that stops booting.
-     * docs/design/porting-to-other-models.md section 6 says what it costs. */
+     * In the QEMU profile it holds by equality, not by luck of the draw:
+     * MODULES_VADDR is PAGE_OFFSET - 16 MiB and that kernel is 3G/1G, so both
+     * are 0xbf000000. The Oasis 1 is 2G/2G (imx60_duet_defconfig sets
+     * CONFIG_VMSPLIT_2G): its module area is at 0x7f000000 while its bound has
+     * to clear the top of RAM, so the private table keeps a second region
+     * (PRIVATE_CLEARED_SECTIONS) and the checks below are its own.
+     * readom:docs/design/porting-to-other-models.md section 6 says what it costs. */
 #if PWS_PROFILE == 3
     /* Here the bound is the top of the 512 MiB lowmem, which this kernel maps
      * one to one only because PAGE_OFFSET is the RAM base (checked at run time
@@ -567,11 +566,7 @@ static int __init stage_init(void)
     BUILD_BUG_ON(TARGET_IDENTITY_LIMIT>(unsigned int)MODULES_VADDR);
 #endif
     if(!PWS_PROFILE)return -EOPNOTSUPP;
-#if PWS_PROFILE == 1
-    if(strcmp(u->release,"3.0.35-lab126") ||
-       strcmp(u->version,"#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023") ||
-       strcmp(u->machine,"armv7l") || PHYS_OFFSET!=0x80000000)return -ENOEXEC;
-#elif PWS_PROFILE == 2
+#if PWS_PROFILE == 2
     if(!strstr(u->release,"-pw3-core-smoke") || PHYS_OFFSET!=0x60000000)return -ENOEXEC;
 #elif PWS_PROFILE == 3
     if(strcmp(u->release,"3.0.35-lab126") ||

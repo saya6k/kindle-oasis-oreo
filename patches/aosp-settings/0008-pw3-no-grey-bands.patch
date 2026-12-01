@@ -12,7 +12,7 @@ page is already white.
   | sub-page title bar (storage, about, apps, network) |  245 | ~106000 |
   | storage page, the band under the title bar         |  238 |  239300 |
 
-Rule 1 of docs/design/eink-ui.md names #F5F5F5 and #EEEEEE as colours that land
+Rule 1 of readom:docs/design/eink-ui.md names #F5F5F5 and #EEEEEE as colours that land
 on panel level 14, one level from white, and so cannot mark a region. Both
 reach Settings from the framework through the theme: the title bar is
 ?attr/colorPrimary, primary_device_default_light, primary_material_light,
@@ -39,7 +39,7 @@ res/values/pw3_eink.xml, so the two are defined once.
      <style name="Theme.ActionBar" parent="@android:style/Widget.Material.ActionBar.Solid">
          <item name="android:contentInsetStart">@dimen/actionbar_contentInsetStart</item>
 +        <!-- PW3: white with the rule that marks its lower edge, in place of
-+             Material's grey 100 (docs/design/eink-ui.md rules 1 and 3). -->
++             Material's grey 100 (readom:docs/design/eink-ui.md rules 1 and 3). -->
 +        <item name="android:background">@drawable/pw3_bottom_rule</item>
      </style>
  
@@ -60,7 +60,7 @@ res/values/pw3_eink.xml, so the two are defined once.
 @@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- PW3: a band of the page's own white, with the rule that marks its lower
-+     edge (docs/design/eink-ui.md). Material sets such a band apart with a grey
++     edge (readom:docs/design/eink-ui.md). Material sets such a band apart with a grey
 +     one panel level from white, which rule 1 names as a colour that cannot mark
 +     a region here; rule 3 marks it with the outline instead. The values are the
 +     ones Settings already carries in res/values/pw3_eink.xml. -->

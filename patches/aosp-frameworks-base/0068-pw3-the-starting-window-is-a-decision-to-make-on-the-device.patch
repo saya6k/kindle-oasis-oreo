@@ -5,7 +5,7 @@ Patch 0008 turned the starting window off, for two reasons. The second one --
 "the previous screen stays until that frame" -- was not true: the application
 transition gave up five seconds in and took the previous screen away while the
 incoming window was still DRAW_PENDING, which is what left the two system bars
-over nothing for twenty to thirty seconds (patch 0067, and open-items row 16).
+over nothing for twenty to thirty seconds (patch 0067, and readom:docs/open-items.md row 16).
 The first reason is true and unchanged: a starting window is another window, so
 another 6 MB of fresh pages and another full-screen e-paper update.
 

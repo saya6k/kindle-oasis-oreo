@@ -96,9 +96,8 @@ def main():
                 raise RuntimeError('Missing platform keyboard file: ' + name)
         component = source / 'vendor/amazon/pw3-hardware'
         manifest = json.loads((component / 'component-manifest.json').read_text())
-        # The kernel of the model this image was staged for (tools/build-kernel.sh names its output).
-        model = os.environ.get('PW3_KERNEL_MODEL', 'pw3')
-        kernel_hash = sha(share / ('android-core-kernel' + ('' if model == 'pw3' else '-' + model)) / 'build-result.json')
+        # The kernel this image was staged for (tools/build-kernel.sh names its output).
+        kernel_hash = sha(share / 'android-core-kernel-duet' / 'build-result.json')
         if manifest['build_receipt_sha256'] != kernel_hash:
             raise RuntimeError('The image component uses a different kernel build')
         spec = importlib.util.spec_from_file_location(
@@ -185,7 +184,7 @@ def main():
                 # From the job receipt, because the files cannot say it: whether
                 # the staged tree was cleared before this build, and which variant
                 # it is. A release is a user build with the tree cleared
-                # (docs/design/release-build.md).
+                # (readom:docs/design/release-build.md).
                 'variant': job.get('variant'), 'installclean': job.get('installclean'),
                 # The value the image was stamped with: ro.build.date.utc and
                 # the fingerprint built from it. Passing it back as

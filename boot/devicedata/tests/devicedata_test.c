@@ -28,9 +28,9 @@ static void puts_(const char *path, const char *text) { put(path, text, strlen(t
 static uint32_t get32(const unsigned char *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 static void set32(unsigned char *p, uint32_t v) { for (int i = 0; i < 4; ++i) p[i] = (unsigned char)(v >> (8 * i)); }
 
-#define STOCK "log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M"
+#define STOCK "no_console_suspend log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M"
 #define RELEASE "3.0.35-lab126"
-#define VERSION "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023"
+#define VERSION "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023"
 #define CMDLINE STOCK " rdinit=/pw3-testfile-init androidboot.hardware=pw3"
 
 static unsigned char wbf[4096], wrf[20000];
@@ -55,8 +55,8 @@ static void make_device(void) {
     puts_("/proc/eink/waveform/source", "stored\n");
     unsigned char board[2048];
     memset(board, 0xb0, sizeof(board));
-    put("/opt/ar6k/target/AR6003/hw2.1.1/bin/AR6003_wfo_calfile.bin", board, sizeof(board));
-    puts_("/opt/ar6k/target/AR6003/hw2.1.1/bin/fw-4.bin", "firmware");
+    put("/opt/brcm_4343w/wifi/nvram/nvram.txt", board, sizeof(board));
+    puts_("/opt/brcm_4343w/wifi/firmware/fw_bcmdhd_sr.bin", "firmware");
     /* As on Linux: /proc/mounts is a symbolic link to self/mounts. */
     puts_("/proc/self/mounts", "rootfs / rootfs ro 0 0\n/dev/loop/0 /mnt/base-us vfat rw,noexec 0 0\nfsp /mnt/us fuse.fsp rw 0 0\n");
     char link[512];
@@ -82,7 +82,7 @@ static void make_device(void) {
 }
 
 static int atags(struct dd_buf *out, struct dd_why *why) {
-    return dd_atags(root, &dd_pw3_5_16_2_1_1, CMDLINE, 0x84000000u, 123456, out, why);
+    return dd_atags(root, &dd_duet_5_16_2_1_1, CMDLINE, 0x84000000u, 123456, out, why);
 }
 
 /* The gate every stranger meets first: what puts this file in the library is
@@ -92,7 +92,7 @@ static int atags(struct dd_buf *out, struct dd_why *why) {
  * screen for those is the one that does not end in "restart and tap again". */
 static void test_device_matches(void) {
     struct dd_why why = {{0}, 0};
-    CHECK(dd_device_matches(root, &dd_pw3_5_16_2_1_1, &why) == 0 && !why.text[0]);
+    CHECK(dd_device_matches(root, &dd_duet_5_16_2_1_1, &why) == 0 && !why.text[0]);
     struct { const char *path, *text; int other; } bad[] = {
         {"/proc/cmdline", "rootwait console=ttymxc0,115200 ro root=/dev/mmcblk0p1\n", 1},
         {"/proc/cpuinfo", "Processor\t: ARMv7\nHardware\t: Freescale i.MX6 SoloLite Celeste Board\n", 1},
@@ -111,14 +111,14 @@ static void test_device_matches(void) {
         FILE *f = fopen(full, "rb"); size_t n = fread(saved, 1, sizeof(saved), f); fclose(f);
         puts_(bad[i].path, bad[i].text);
         why.text[0] = 0; why.other_device = 0;
-        CHECK(dd_device_matches(root, &dd_pw3_5_16_2_1_1, &why) == -1 && why.text[0]);
+        CHECK(dd_device_matches(root, &dd_duet_5_16_2_1_1, &why) == -1 && why.text[0]);
         CHECK(why.other_device == bad[i].other);
         put(bad[i].path, saved, n);
     }
     /* And the fixture is itself again, so the tests after this one still run on
      * the device they were written for. */
     why.text[0] = 0;
-    CHECK(dd_device_matches(root, &dd_pw3_5_16_2_1_1, &why) == 0);
+    CHECK(dd_device_matches(root, &dd_duet_5_16_2_1_1, &why) == 0);
 }
 
 static void test_atags(void) {
@@ -167,7 +167,7 @@ static void test_atags(void) {
         CHECK(why.other_device == bad[i].other);
         put(bad[i].path, saved, n);
     }
-    CHECK(dd_atags(root, &dd_pw3_5_16_2_1_1, "console=other", 0x84000000u, 1, &b, &why) == -1);
+    CHECK(dd_atags(root, &dd_duet_5_16_2_1_1, "console=other", 0x84000000u, 1, &b, &why) == -1);
     CHECK(atags(&b, &why) == 0);
     dd_free(&b);
 }
@@ -232,14 +232,14 @@ static void test_archive(void) {
     struct dd_buf a = {0};
     struct dd_why why = {{0}, 0};
     struct dd_build build = {CMDLINE, "schema=1\nadb_key_sha256=none\n", "android/data.img", 1 << 20};
-    CHECK(dd_archive(root, &dd_pw3_5_16_2_1_1, &build, &a, &why) == 0);
+    CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == 0);
     struct entry e[32];
     unsigned n = parse(&a, e, 32);
-    CHECK(n == 12);
+    CHECK(n == 10);
     const struct entry *conf = find(e, n, "pw3-preinit.conf"), *data = find(e, n, "pw3-testdata.conf");
-    const struct entry *board = find(e, n, "firmware/image/ath6k/AR6003/hw2.1.1/board.bin");
+    const struct entry *board = find(e, n, "firmware/image/brcm/brcmfmac43430-sdio.txt");
     const struct entry *wave = find(e, n, "firmware/image/epdc/pw3/waveform.pw3.gz");
-    CHECK(conf && data && board && wave && find(e, n, "firmware/image/ath6k/AR6003/hw2.1.1/fw-4.bin"));
+    CHECK(conf && data && board && wave && find(e, n, "firmware/image/brcm/brcmfmac43430-sdio.bin"));
     CHECK(find(e, n, "firmware") && find(e, n, "firmware")->mode == 040700);
     if (conf) {
         static const char expect[] = "schema=1\nadb_key_sha256=none\nfat_offset=8192\nfat_sizelimit=0\n"
@@ -262,7 +262,7 @@ static void test_archive(void) {
         {"/sys/block/loop0/loop/backing_file", "/dev/mmcblk0p3\n"},
         {"/sys/block/loop0/loop/offset", "100\n"},
         {"/sys/class/block/mmcblk0p4/start", "7733248\n"},
-        {"/opt/ar6k/target/AR6003/hw2.1.1/bin/AR6003_wfo_calfile.bin", "short"},
+        {"/opt/brcm_4343w/wifi/nvram/nvram.txt", ""},
     };
     for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
         static char saved[4096]; char full[512];
@@ -270,25 +270,25 @@ static void test_archive(void) {
         FILE *f = fopen(full, "rb"); size_t got = fread(saved, 1, sizeof(saved), f); fclose(f);
         puts_(bad[i].path, bad[i].text);
         why.text[0] = 0;
-        CHECK(dd_archive(root, &dd_pw3_5_16_2_1_1, &build, &a, &why) == -1 && why.text[0] && a.size == 0);
+        CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == -1 && why.text[0] && a.size == 0);
         put(bad[i].path, saved, got);
     }
     build.data_size = 4096;   /* not the size of the data image */
-    CHECK(dd_archive(root, &dd_pw3_5_16_2_1_1, &build, &a, &why) == -1);
+    CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == -1);
     build.data_path = NULL;   /* without one: no pw3-testdata.conf */
-    CHECK(dd_archive(root, &dd_pw3_5_16_2_1_1, &build, &a, &why) == 0 && parse(&a, e, 32) == 11);
+    CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == 0 && parse(&a, e, 32) == 9);
     dd_free(&a);
 }
 
 /* What the device makes passes what the handoff module checks: the tags and
  * command line it allows, and the physical plan, with the values of
- * profiles/pw3-5.16.2.1.1.json and RAM as the stock kernel reports it. */
+ * profiles/duet-5.16.2.1.1.json and RAM as the stock kernel reports it. */
 static void test_module_rules(void) {
-    puts_("/proc/iomem", "80000000-9fffffff : System RAM\n  80008000-80500000 : Kernel text\n");
+    puts_("/proc/iomem", "80000000-9effffff : System RAM\n  80008000-80500000 : Kernel text\n9f400000-9fffffff : System RAM\n");
     struct dd_buf b = {0};
     struct dd_why why = {{0}, 0};
     const uint32_t initramfs = 9u << 20;
-    CHECK(dd_atags(root, &dd_pw3_5_16_2_1_1, CMDLINE, 0x84000000u, initramfs, &b, &why) == 0);
+    CHECK(dd_atags(root, &dd_duet_5_16_2_1_1, CMDLINE, 0x84000000u, initramfs, &b, &why) == 0);
     static const pw_u32 kinds[] = {0x54410001, 0x54410002, 0x54410007, 0x54410009, 0x5441000b, 0x5441000d, 0x5441000f, 0x54420005};
     CHECK(pw_atags_check(b.data, (pw_u32)b.size, kinds, 8, CMDLINE) == PW_VALID_DATA_ONLY);
     CHECK(pw_atags_check(b.data, (pw_u32)b.size, kinds, 7, CMDLINE) == PW_E_CONTRACT);   /* INITRD2 not allowed */
@@ -296,8 +296,8 @@ static void test_module_rules(void) {
     static unsigned char zimage[4096];
     set32(zimage + 0x24, 0x016f2818); set32(zimage + 0x28, 0); set32(zimage + 0x2c, sizeof(zimage));
     struct pw_plan plan = {.entry = 0x80008000, .machine_id = 4091, .expected_machine_id = 4091, .boot_ram_base = 0x80000000,
-                           .identity_limit = 0xbf000000, .ram_count = 1, .forbidden_count = 1, .footprint_count = 1, .segment_count = 3,
-                           .ram = {{0x80000000, 0x20000000}}, .forbidden = {{0x88000000, 0x18000000}}, .footprint = {{0x80008000, 0x915000}},
+                           .identity_limit = 0xa0000000, .ram_count = 2, .forbidden_count = 1, .footprint_count = 1, .segment_count = 3,
+                           .ram = {{0x80000000, 0x1f000000}, {0x9f400000, 0x00c00000}}, .forbidden = {{0x88000000, 0x18000000}}, .footprint = {{0x80008000, 0x915000}},
                            .segments = {{PW_ZIMAGE, {0x80008000, 0x1000}, sizeof(zimage)}, {PW_ATAGS, {0x80001000, 0x1000}, (pw_u32)b.size},
                                         {PW_INITRAMFS, {0x84000000, initramfs}, initramfs}}};
     CHECK(pw_plan_validate(&plan, b.data, (pw_u32)b.size, zimage, sizeof(zimage)) == PW_VALID_DATA_ONLY);
@@ -314,11 +314,11 @@ static void test_module_rules(void) {
      * comment first said. There `PAGE_OFFSET` equals `PHYS_OFFSET`, so the
      * kernel's own lowmem mapping is already one to one and the bound is the
      * end of lowmem rather than TASK_SIZE
-     * (design/porting-to-other-models.md section 6). This is a malformed plan,
+     * (readom:docs/design/porting-to-other-models.md section 6). This is a malformed plan,
      * which is a case worth refusing on any machine. */
     plan.identity_limit = 0x7f000000;
     CHECK(pw_plan_validate(&plan, b.data, (pw_u32)b.size, zimage, sizeof(zimage)) == PW_E_CONTRACT);
-    plan.identity_limit = 0xbf000000;
+    plan.identity_limit = 0xa0000000;
     CHECK(pw_plan_validate(&plan, b.data, (pw_u32)b.size, zimage, sizeof(zimage)) == PW_VALID_DATA_ONLY);
     dd_free(&b);
 }

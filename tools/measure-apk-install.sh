@@ -13,7 +13,7 @@
 # 怎么做到不打扰被测的那件事：**全程只起一个常驻进程**（一条 adb logcat 流），
 # 前后各取一次快照。这台机器是单核，周期性起进程的测量脚本自己就要占
 # 6%–22% 的 CPU，那样量出来的时间不是安装的时间
-# （docs/design/performance.md 第五节）。
+# （readom:docs/design/performance.md 第五节）。
 #
 # 只读。不写 Kindle 盘，不写 /data，不改电源状态，不碰你的数据。
 #
@@ -61,7 +61,7 @@ echo "   pm.dexopt.install = $inst"
 # 这台 Mac 上有两个 adb 服务（5038、5097），设备在它们之间跳：2026-10-29 实测过的
 # 是**框架重启**那一种，设备从 5097 跳到 5038，`ioreg` 全程看得到它。`adb root`
 # 那一次当时没有查别的端口，所以「同一件事」是按奥卡姆剃刀推的，不是实测
-# （docs/known-issues.md 第三节）。这里原来写的「init.pw3.usb.rc 两步式没有重跑」
+# （readom:docs/known-issues.md 第三节）。这里原来写的「init.pw3.usb.rc 两步式没有重跑」
 # 那套解释是错的，已经在源码里核掉：init 对属性的每次成功写入都会触发，不和旧值
 # 比较。`su 0` 不重启 adbd，所以不碰这件事。
 ROOT_PREFIX=""

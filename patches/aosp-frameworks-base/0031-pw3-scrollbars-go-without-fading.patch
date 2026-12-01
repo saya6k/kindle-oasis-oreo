@@ -5,7 +5,7 @@ A scrollbar fades out for 250 ms after it has been shown (themes'
 scrollbarFadeDuration). On the device (Test V40) every scroll in Settings
 updated the 8 px strip of the scrollbar four more times as it went from
 black to white through greys: on e-paper each frame of a fade is a panel
-update of its own (docs/design/eink-ui.md, rule 5).
+update of its own (readom:docs/design/eink-ui.md, rule 5).
 
 The fade now lasts 1 ms, so the next frame draws the scrollbar gone; it
 still shows while the list moves and for the delay after (300 or 400 ms).

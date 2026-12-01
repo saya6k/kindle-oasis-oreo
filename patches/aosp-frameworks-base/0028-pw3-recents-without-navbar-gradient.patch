@@ -5,7 +5,7 @@ Recents draws recents_lower_gradient above the navigation bar whenever it has
 tasks. On the device (Test V40) it shows as a band 45 px high going from white
 to grey 243 just above the white navigation bar: on 16 grey levels a gradient
 is a step, and it is drawn on every opening of recents
-(docs/design/eink-ui.md, rule 5: no gradients). The view stays (the scrim code
+(readom:docs/design/eink-ui.md, rule 5: no gradients). The view stays (the scrim code
 finds and animates it), with nothing in it, as the device overlay does for
 the corresponding scrim of quick settings (qs_navbar_scrim.xml).
 

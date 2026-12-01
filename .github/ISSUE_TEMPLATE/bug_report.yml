@@ -1,49 +1,49 @@
-name: 问题报告 / Bug report
-description: 装不上、用着出错、和说明对不上 / It will not install, it fails in use, or it does not do what the docs say
+name: 문제 보고 / Bug report
+description: 설치가 안 되거나, 쓰다가 오류가 나거나, 설명과 다르게 동작할 때 / It will not install, it fails in use, or it does not do what the docs say
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        先搜一下已有的 Issue，再看看[已知问题](https://github.com/hbyxabc/readom/blob/main/docs/known-issues.md)，可能已经有人报过了。
-        Search the existing issues and the [known issues](https://github.com/hbyxabc/readom/blob/main/docs/known-issues.en.md) first; it may already be there.
+        먼저 기존 이슈와 [README의 알아 둘 점](https://github.com/saya6k/kindle-oasis-oreo#알아-둘-점)을 찾아보세요. 이미 있을 수 있습니다.
+        Search the existing issues and the [notes in the README](https://github.com/saya6k/kindle-oasis-oreo/blob/main/README.en.md#notes) first; it may already be there.
   - type: input
     id: version
     attributes:
-      label: 版本号 / Build number
-      description: 「设置 > 关于平板电脑 > 版本号」，原样抄下来；还没装上就写用的是哪个发行版，比如 v0.1.0。/ "Settings > About tablet > Build number" as shown; if it never installed, the release you used, e.g. v0.1.0.
-      placeholder: Readom v0.1.0
+      label: 빌드 번호 / Build number
+      description: "「설정 > 태블릿 정보 > 빌드 번호」를 그대로 적습니다. 설치가 안 됐다면 쓴 빌드(예: koa1-dev38). / \"Settings > About tablet > Build number\" as shown; if it never installed, the build you used, e.g. koa1-dev38."
+      placeholder: koa1-dev38
     validations:
       required: true
   - type: dropdown
     id: stage
     attributes:
-      label: 在哪一步 / Where it happened
+      label: 어느 단계에서 / Where it happened
       options:
-        - 安装时 / While installing
-        - 进入 Android 时 / While starting Android
-        - 使用中 / While using it
-        - 回到 Kindle 时 / While going back to the Kindle
-        - 其他 / Somewhere else
+        - 설치 중 / While installing
+        - Android를 시작할 때 / While starting Android
+        - 쓰는 중 / While using it
+        - Kindle로 돌아갈 때 / While going back to the Kindle
+        - 그 밖 / Somewhere else
     validations:
       required: true
   - type: input
     id: code
     attributes:
-      label: 屏幕上的出错代码 / Error code on the screen
-      description: 安装画面上显示的那个，没有就空着。/ The one the install screen shows, if any.
+      label: 화면의 오류 코드 / Error code on the screen
+      description: 설치 화면에 나온 코드, 없으면 비워 둡니다. / The one the install screen shows, if any.
       placeholder: E104
   - type: textarea
     id: what
     attributes:
-      label: 发生了什么 / What happened
-      description: 看到了什么、点了什么。截图可以直接拖进来。/ What you saw and what you tapped. Screenshots can be dragged in.
+      label: 무슨 일이 있었나 / What happened
+      description: 무엇을 보고 무엇을 눌렀는지. 스크린숏은 끌어다 놓으면 됩니다. / What you saw and what you tapped. Screenshots can be dragged in.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 怎么能再遇到 / How to make it happen again
+      label: 다시 겪는 방법 / How to make it happen again
       placeholder: |
         1.
         2.
@@ -51,16 +51,16 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: 本来应该怎样 / What you expected
+      label: 원래 어떠해야 하나 / What you expected
   - type: textarea
     id: logs
     attributes:
-      label: 日志 / Logs
-      description: 把 Kindle 盘上最近一次的 `android/logs/<时间>/` 文件夹压缩后拖进来。里面的内核日志按允许清单筛过，不含序列号、MAC 地址和 Wi‑Fi 名称。/ Zip the latest `android/logs/<time>/` folder from the Kindle drive and drag it in. Its kernel log is filtered against an allow-list, with no serial numbers, MAC addresses or network names.
+      label: 로그 / Logs
+      description: Kindle 드라이브의 가장 최근 `android/logs/<시간>/` 폴더를 압축해 끌어다 놓습니다. 안의 커널 로그는 허용 목록으로 걸러져 일련번호, MAC 주소, Wi‑Fi 이름이 없습니다. / Zip the latest `android/logs/<time>/` folder from the Kindle drive and drag it in. Its kernel log is filtered against an allow-list, with no serial numbers, MAC addresses or network names.
   - type: checkboxes
     id: privacy
     attributes:
-      label: 隐私 / Privacy
+      label: 개인 정보 / Privacy
       options:
-        - label: 截图和文字里没有二维码、Wi‑Fi 名称、序列号，也没有别人的个人信息。/ Nothing above shows a QR code, a Wi-Fi name, a serial number, or anyone's personal information.
+        - label: 스크린숏과 글에 QR 코드, Wi‑Fi 이름, 일련번호, 다른 사람의 개인 정보가 없습니다. / Nothing above shows a QR code, a Wi-Fi name, a serial number, or anyone's personal information.
           required: true

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <bool name="def_accelerometer_rotation">true</bool>
-    <!-- As RIDI PAPER PRO: no notification popping over the page (each is two
-         panel updates), and no notification light to pulse. -->
-    <integer name="def_heads_up_enabled">0</integer>
-    <bool name="def_notification_pulse">false</bool>
-</resources>

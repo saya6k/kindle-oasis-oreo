@@ -7,7 +7,7 @@
   "machine": 4091,
   "boot_ram_base": "0x80000000",
   "identity_limit": "0xa0000000",
-  "identity_limit_why": "the top of the 512 MiB lowmem. This kernel is 2G/2G, so PAGE_OFFSET (0x80000000) equals PHYS_OFFSET and its own lowmem mapping is one to one; the private table keeps it (copied from the module area up) and only rewrites the control page's section (stage.c PRIVATE_CLEARED_SECTIONS, docs/design/porting-to-other-models.md section 6)",
+  "identity_limit_why": "the top of the 512 MiB lowmem. This kernel is 2G/2G, so PAGE_OFFSET (0x80000000) equals PHYS_OFFSET and its own lowmem mapping is one to one; the private table keeps it (copied from the module area up) and only rewrites the control page's section (stage.c PRIVATE_CLEARED_SECTIONS, readom:docs/design/porting-to-other-models.md section 6)",
   "cmdline_base": "no_console_suspend log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M",
   "cmdline_base_why": "the stock kernel's built-in CONFIG_CMDLINE (read from the device's own kernel image) without root= and rootwait, as for the PW3. NOT YET compared with a running device's /proc/cmdline: devicedata.c refuses to start if they differ, so a wrong value fails safe (E101) rather than booting with the wrong arguments",
   "stock_kernel_release": "3.0.35-lab126",

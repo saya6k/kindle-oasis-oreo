@@ -3,7 +3,8 @@
 
 The person this is built for has a cable and no way to ask anyone. What they
 can read is whatever the Kindle puts on its own panel, so the panel is the
-product and the install guide is the copy of it. Three things have to hold:
+product and the install section of the README is the copy of it. Three things
+have to hold:
 
   * every screen says its piece in both languages -- an English reader who
     meets a screen that lost its English half is as stuck as one who meets a
@@ -13,7 +14,7 @@ product and the install guide is the copy of it. Three things have to hold:
   * every error code that can appear is in all three documents. This one has
     already failed once: E104, the code for "unplug the cable", which is the
     likeliest thing a first-time installer sees, was in the code, on the panel
-    and in installer/README.md, and in neither install guide.
+    and in installer/README.md, and in neither install guide of the time.
 
 The screen definitions are read with ast, not a regular expression: the lists
 carry %-formatting and string concatenation, and a pattern that quietly stops
@@ -26,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCREENS = ROOT / 'installer/screens/render_screens.py'
-DOCS = (ROOT / 'docs/install.md', ROOT / 'docs/install.en.md',
+DOCS = (ROOT / 'README.md', ROOT / 'README.en.md',
         ROOT / 'installer/README.md')
 # Where a screen is chosen. Not a wildcard: a new place that shows screens
 # should be added here deliberately, with its own look at what it shows.
@@ -147,11 +148,13 @@ def main():
               % (doc.relative_to(ROOT), sorted(shown - listed) or 'none',
                  sorted(listed - shown) or 'none'))
 
-    # The size of the download, as the three documents state it. The screen
-    # computes it from the payload manifest and is therefore always right; the
-    # documents are prose, and the person compares what they downloaded against
-    # whichever one they are reading. It was already wrong in one of the three:
-    # 196 MB where the others and the screen said 195.
+    # The size of the download, as the documents that state it state it. The
+    # screen computes it from the payload manifest and is therefore always right;
+    # the documents are prose, and the person compares what they downloaded
+    # against whichever one they are reading. It was already wrong in one of
+    # three: 196 MB where the others and the screen said 195. The READMEs give no
+    # size, because the size of the Oasis 1 payload has not been written down; a
+    # document that starts giving one is held to the others here.
     sizes = {}
     for doc in DOCS:
         if not doc.is_file():
@@ -161,13 +164,9 @@ def main():
         # download against the entry script.
         found = [m for line in doc.read_text().splitlines()
                  if 'readom-system-' in line
-                 for m in re.findall(r'(?:约|about)\s*([0-9]{2,4})\s*MB', line)]
+                 for m in re.findall(r'(?:约|약|about)\s*([0-9]{2,4})\s*MB', line)]
         if found:
             sizes[str(doc.relative_to(ROOT))] = sorted(set(found))
-    check(len(sizes) == len(DOCS),
-          'the download size is stated in %d of the %d documents, so the one '
-          'that does not state it cannot be compared: %s'
-          % (len(sizes), len(DOCS), sorted(sizes)))
     stated = {size for found in sizes.values() for size in found}
     check(len(stated) <= 1,
           'the documents do not agree on the size of the download: %s. The '

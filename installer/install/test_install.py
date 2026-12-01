@@ -519,7 +519,7 @@ def main():
         # What the installer reads out of a report. Before the area, a system
         # image damaged without changing size left the tap handing over to a
         # start that refused it, for ever, with no error code and no way out but
-        # a computer (docs/known-issues.md, 七).
+        # a computer (readom:docs/known-issues.md, 七).
         #
         # The two sides have to spell the refusal the same way, and nothing makes
         # them: PID 1 hands stop() a literal, and the installer matches the
@@ -1347,7 +1347,7 @@ def main():
         (u / 'android/report.bin').write_bytes(made_area(PLANT))
         # However many taps are cut short, the compiling screen stays: counting
         # them is what made the fourth tap say "about three minutes" to a device
-        # that was still compiling (docs/known-issues.md, 八).
+        # that was still compiling (readom:docs/known-issues.md, 八).
         for tap in range(1, 6):
             r = T.run(v1, u, w, 'online=0')
             T.check('the compiling screen survives interrupted start %d' % tap,

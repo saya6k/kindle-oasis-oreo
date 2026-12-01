@@ -1,5 +1,5 @@
 # USB: the ARC controller and the kernel's Android gadget (MTP, PTP; adb through
-# FunctionFS), on every boot (docs/design/usb-mtp.md). Loaded in one action at
+# FunctionFS), on every boot (readom:docs/design/usb-mtp.md). Loaded in one action at
 # post-fs, so that it is done before the framework starts: UsbService decides when
 # it starts whether /sys/class/android_usb is there. Stages triggered by properties
 # ran only after the triggers already queued, zygote-start's included.

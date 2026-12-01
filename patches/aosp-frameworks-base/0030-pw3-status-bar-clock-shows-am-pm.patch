@@ -7,7 +7,7 @@ on the screen read "10:42". A phone has a lock screen or a widget with the
 whole time; here it is the only one, so a 12-hour clock now shows it in full,
 "下午10:42" or "10:42 PM", in the clock's own size, 14 sp (the small style,
 0.7 of it, is below 12 sp, the smallest for a short label in
-docs/design/eink-ui.md, rule 8).
+readom:docs/design/eink-ui.md, rule 8).
 
 Whether the clock is 12- or 24-hour is unchanged: the language's convention
 until the user sets "Use 24-hour format" in Settings. A 24-hour clock has no

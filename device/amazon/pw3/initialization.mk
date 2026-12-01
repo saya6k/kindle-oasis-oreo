@@ -11,7 +11,7 @@ PRODUCT_PACKAGES += pw3-init-check
 # to dangle, and init.svc.pw3-boot-report simply never existed.
 PRODUCT_PACKAGES += pw3-boot-report
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.adb.secure=1 ro.secure=1
-# USB is MTP (docs/design/usb-mtp.md). A debuggable build gets ",adb" added by
+# USB is MTP (readom:docs/design/usb-mtp.md). A debuggable build gets ",adb" added by
 # the build (post_process_props.py); a release only when developer options
 # turn adb on, and every computer must then be authorised.
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += persist.sys.usb.config=mtp

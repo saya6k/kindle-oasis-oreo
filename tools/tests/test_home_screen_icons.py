@@ -4,20 +4,15 @@
 
 launcher-icons/make_icons.py --check proves the resource files in this
 repository are what the script makes of Material Symbols' drawings. It cannot prove that
-those files are what the device will draw, and between the two there is one
-step that fails silently: the browser's icon is replaced by a runtime overlay,
-and ResTable::getEntry() passes over an overlay entry whose configuration is
-neither better than the target's nor equal to it, without a word in any log.
-The icon that survived that is the prebuilt's own, and the only way to see it
-is to look.
+those files are what the device will draw: a resource overlay entry in the
+wrong configuration is passed over without a word in any log, and the icon
+that survives is the package's own. The only way to see it is to look.
 
 So this reads the built APKs:
 
-  * each of the four resources exists and is a compiled vector, not a bitmap;
+  * each of the three resources exists and is a compiled vector, not a bitmap;
   * its path data is the path data make_icons.py wrote, so the drawing in the
-    package is the drawing in the tree;
-  * the browser overlay's configuration is exactly the one its target's own
-    icon is defined in, which is what makes the overlay win.
+    package is the drawing in the tree.
 """
 import argparse
 import re
@@ -29,23 +24,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_xml_named_classes import strings_of_string_pool   # noqa: E402
 
-# The device runs API 27, which is what decides whether a -vNN qualifier
-# applies at all.
-DEVICE_SDK = 27
-
 # mark, the package it is drawn from, the resource that names it. The
-# all-applications mark is a drawable of the launcher itself; the other three
+# all-applications mark is a drawable of the launcher itself; the other two
 # are the application icons the home screen loads through PackageManager.
 ENTRIES = [
-    ('all-apps', 'system/priv-app/Launcher3Go/Launcher3Go.apk', 'drawable/ic_all_apps_pw3', None),
-    ('files', 'system/priv-app/DocumentsUI/DocumentsUI.apk', 'mipmap/ic_app_icon', None),
-    ('settings', 'system/priv-app/Settings/Settings.apk', 'drawable/ic_launcher_settings', None),
-    # The browser is a prebuilt; its icon comes from the overlay, and the
-    # overlay has to beat what the prebuilt itself defines.
-    ('browser', 'system/vendor/overlay/PW3BrowserName.apk', 'mipmap/ic_launcher',
-     'system/app/EinkBro/EinkBro.apk'),
-    ('browser', 'system/vendor/overlay/PW3BrowserName.apk', 'mipmap/ic_launcher_round',
-     'system/app/EinkBro/EinkBro.apk'),
+    ('all-apps', 'system/priv-app/Launcher3Go/Launcher3Go.apk', 'drawable/ic_all_apps_pw3'),
+    ('files', 'system/priv-app/DocumentsUI/DocumentsUI.apk', 'mipmap/ic_app_icon'),
+    ('settings', 'system/priv-app/Settings/Settings.apk', 'drawable/ic_launcher_settings'),
 ]
 
 
@@ -69,22 +54,6 @@ def entry_of(table, resource):
     if not found:
         return None
     return re.findall(r'^\s+\(([\w-]*)\) \(file\) (\S+)$', found.group(1), re.M)
-
-
-def version_of(config):
-    """The -vNN of a configuration, 0 when it has none."""
-    found = re.search(r'-v(\d+)$', config)
-    return int(found.group(1)) if found else 0
-
-
-def density_any(configs):
-    """The anydpi entries: the only ones in the running for a DENSITY_ANY win.
-
-    ResTable_config::isBetterThan returns DENSITY_ANY over every density
-    bucket before it ever looks at the version, so a bucket cannot win against
-    an anydpi entry and the contest is among these alone.
-    """
-    return [(config, path) for config, path in configs if config.split('-')[0] == 'anydpi']
 
 
 def path_data(apk, member):
@@ -136,7 +105,7 @@ def main():
 
     failures = []
     checked = 0
-    for mark, relative, resource, target_relative in ENTRIES:
+    for mark, relative, resource in ENTRIES:
         apk = args.product / relative
         if not apk.is_file():
             failures.append('%s: %s is not in the image' % (mark, relative))
@@ -154,30 +123,7 @@ def main():
                             'drawing' % (mark, apk.name, resource, len(configs),
                                          ', '.join(c for c, _ in configs)))
             continue
-        config, member = configs[0]
-
-        if target_relative:
-            target = args.product / target_relative
-            if not target.is_file():
-                failures.append('%s: %s is not in the image' % (mark, target_relative))
-                continue
-            target_configs = entry_of(dump(args.aapt2, target), resource)
-            applicable = [(c, p) for c, p in density_any(target_configs or [])
-                          if version_of(c) <= DEVICE_SDK]
-            if not applicable:
-                failures.append('%s: %s defines %s in no anydpi configuration, so an anydpi '
-                                'overlay would win on density alone; this check no longer '
-                                'describes the contest' % (mark, target.name, resource))
-                continue
-            wins = max(applicable, key=lambda item: version_of(item[0]))[0]
-            if config != wins:
-                failures.append(
-                    '%s: the overlay defines %s in (%s) and %s defines it in (%s). An overlay '
-                    'entry is taken only where its configuration is better than the target\'s '
-                    'or equal to it, so this one is passed over without a word and the '
-                    'prebuilt\'s own icon stays on the screen.'
-                    % (mark, resource, config, target.name, wins))
-                continue
+        _, member = configs[0]
 
         # Sorted, not in order: a string pool is not the document, and it keeps
         # its own order. What this compares is therefore the set of drawings in
@@ -198,8 +144,7 @@ def main():
     if failures:
         print('\n'.join(failures))
         return 1
-    print('%d resources: each a compiled vector with the path data the tree holds; the '
-          'browser overlay matches its target\'s own configuration' % checked)
+    print('%d resources: each a compiled vector with the path data the tree holds' % checked)
     return 0
 
 

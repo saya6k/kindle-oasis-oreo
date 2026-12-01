@@ -23,4 +23,4 @@ python3 /mnt/port/tools/aosp-service-smoke/run.py \
 - 让服务留在 init 域（这样就能读 `/data/nativetest`）：`init.te` 的 `neverallow init { file_type fs_type }:file execute_no_trans` 不许 init 不换域地 exec。
 - `androidboot.selinux=permissive` 在 `user` 构建里被 init 忽略（`ALLOW_PERMISSIVE_SELINUX` 只在 userdebug/eng 打开）。
 
-要让它在发行镜像上跑，只能往镜像里加策略规则——那是用系统的代价换一个测试，不做。所以 `tools/run-tests.py` 在导出是 `user` 时把这三项列为"不在这里跑"，并说明原因；发行时另外用同一棵源码树构一次 userdebug、导出、再跑这三项。这不是对发行镜像的直接证据：两种变体的差别是调试工具、`ro.debuggable` 和 `userdebug_or_eng` 那部分策略，而 45 个 ART 启动文件两者逐字节相同（`docs/design/release-build.md`），所以"这棵树的运行时与服务起得来"这个结论是可以搬过去的，"发行镜像的策略放不放行"则由上机验证。
+要让它在发行镜像上跑，只能往镜像里加策略规则——那是用系统的代价换一个测试，不做。所以 `tools/run-tests.py` 在导出是 `user` 时把这三项列为"不在这里跑"，并说明原因；发行时另外用同一棵源码树构一次 userdebug、导出、再跑这三项。这不是对发行镜像的直接证据：两种变体的差别是调试工具、`ro.debuggable` 和 `userdebug_or_eng` 那部分策略，而 45 个 ART 启动文件两者逐字节相同（`readom:docs/design/release-build.md`），所以"这棵树的运行时与服务起得来"这个结论是可以搬过去的，"发行镜像的策略放不放行"则由上机验证。

@@ -27,7 +27,7 @@ build_entry.py    把上面这些 + 内核 + 安装器 + 画面压成一个 Read
 **启动镜像要保持不变。** `boot-*.art`/`.oat`/`.vdex` 一变，使用者 `/data` 里所有应用的机器码
 就作废，升级后第一次开机要重编译（一个大应用 1–3 分钟，装得多就更久）。所以改 framework 资源
 只改值、不加名；每次构建后逐字节比对这几个文件。理由和做法在
-[docs/design/release-build.md](../docs/design/release-build.md)。
+[readom:docs/design/release-build.md](https://github.com/hbyxabc/readom/blob/1ff87b9/docs/design/release-build.md)。
 
 ## 这里的代码怎么测
 

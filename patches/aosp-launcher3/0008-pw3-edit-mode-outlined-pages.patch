@@ -5,7 +5,7 @@ A long press on the home screen opens the edit mode (wallpapers, widgets,
 settings). On the device (Test V40) it greyed the whole screen: a 30 % scrim
 over the workspace (210 of 255) and pages of 25 % white on it (221). A large
 grey area that comes and goes takes 16-level updates of the whole screen and
-leaves ghosts (docs/design/eink-ui.md, rules 1 and 9).
+leaves ghosts (readom:docs/design/eink-ui.md, rules 1 and 9).
 
 Without the scrim the pages are white cards with the e-paper outline, the one a
 drop would go to with an outline twice as wide (rule 3; Launcher3's values in
@@ -31,7 +31,7 @@ res/values/pw3_eink.xml).
  -->
  
 +<!-- PW3: in the edit mode a page is a white card with the e-paper outline
-+     (docs/design/eink-ui.md, rule 3), the page a drop would go to with a double one, in
++     (readom:docs/design/eink-ui.md, rule 3), the page a drop would go to with a double one, in
 +     place of 25 % white on a grey scrim with a white edge. -->
  <selector xmlns:android="http://schemas.android.com/apk/res/android">
      <item android:state_active="true" >

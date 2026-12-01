@@ -23,7 +23,7 @@ records and the device log):
   CMD_WIFI_TOGGLED at 11:52:20 and 11:52:38; the switch showed on, the page
   reopened off). `svc wifi disable` then `enable` was the only way out. The
   "switched on but never comes up with the screen lit" report of 2026-11-02
-  (known-issues, fifteen, kind two) is this: the module unload that failed
+  (readom:docs/known-issues.md, fifteen, kind two) is this: the module unload that failed
   there was a DISABLED_MODE arriving as the device woke.
 
 The timer is now the state machine's own delayed message, on the uptime clock:

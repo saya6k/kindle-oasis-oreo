@@ -34,13 +34,13 @@ MODULES = {
     'libnl': {'path': ['external/libnl'], 'installed': []},
     'pw3-kmod-g-ffs': {'path': ['vendor/amazon/pw3-hardware'],
                        'installed': ['out/target/product/pw3/system/vendor/lib/modules/g_ffs.ko']},
-    'EinkBro': {'path': ['device/amazon/pw3/apps/EinkBro'],
-                'installed': ['out/target/product/pw3/system/app/EinkBro/EinkBro.apk']},
+    'SystemWebView': {'path': ['device/amazon/pw3/apps/SystemWebView'],
+                      'installed': ['out/target/product/pw3/system/app/SystemWebView/SystemWebView.apk']},
     'gdbserver': {'path': ['prebuilts/misc/android-arm/gdbserver'], 'installed': ['out/target/product/pw3/system/bin/gdbserver']},
     'toybox': {'path': ['external/toybox'], 'installed': ['out/target/product/pw3/system/bin/toybox']},
 }
 PROJECTS = {'external/iptables': 'a' * 40, 'external/libnl': 'b' * 40, 'external/toybox': 'c' * 40}
-UPSTREAMS = {'EinkBro': {'attach': []}}
+UPSTREAMS = {'SystemWebView': {'attach': []}}
 
 
 class Blocks(unittest.TestCase):
@@ -60,24 +60,24 @@ class Blocks(unittest.TestCase):
 class Trace(unittest.TestCase):
     def test_project_kernel_static_library_and_repository_module(self):
         blocks = [(['/system/bin/iptables', '/kernel', '/system/vendor/lib/modules/g_ffs.ko',
-                    '/system/lib/libnl.a', '/system/app/EinkBro/EinkBro.apk'], 'GPL')]
+                    '/system/lib/libnl.a', '/system/app/SystemWebView/SystemWebView.apk'], 'GPL')]
         found = collect.trace(blocks, MODULES, PROJECTS, UPSTREAMS)
         self.assertEqual({k: v['sources'] for k, v in found.items()}, {
             '/system/bin/iptables': [('aosp', 'external/iptables')],
             '/kernel': [('kernel',)],
             '/system/vendor/lib/modules/g_ffs.ko': [('kernel',)],
             '/system/lib/libnl.a': [('aosp', 'external/libnl')],
-            '/system/app/EinkBro/EinkBro.apk': [('repository', 'EinkBro')],
+            '/system/app/SystemWebView/SystemWebView.apk': [('repository', 'SystemWebView')],
         })
 
     def test_untraceable_files_are_all_named(self):
-        blocks = [(['/system/bin/gdbserver', '/system/bin/unknown', '/system/app/EinkBro/EinkBro.apk'], 'GPL')]
+        blocks = [(['/system/bin/gdbserver', '/system/bin/unknown', '/system/app/SystemWebView/SystemWebView.apk'], 'GPL')]
         with self.assertRaises(collect.Untraceable) as caught:
             collect.trace(blocks, MODULES, PROJECTS, {})
         message = str(caught.exception)
         self.assertIn('/system/bin/gdbserver: prebuilt', message)
         self.assertIn('/system/bin/unknown: no module installs it', message)
-        self.assertIn('module EinkBro of this repository has no entry', message)
+        self.assertIn('module SystemWebView of this repository has no entry', message)
 
     def test_a_directory_outside_every_project(self):
         modules = {'x': {'path': ['vendor/other'], 'installed': ['out/target/product/pw3/system/bin/x']}}

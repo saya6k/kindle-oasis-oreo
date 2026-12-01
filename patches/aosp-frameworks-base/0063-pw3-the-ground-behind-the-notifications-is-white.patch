@@ -14,7 +14,7 @@ NotificationStackScrollLayout paints behind the stack
 it shows only in the gaps, and the shade below the last card is the window's
 own white -- which is why the two do not match.
 
-Rule 1 of docs/design/eink-ui.md names #EEEEEE as a colour that lands on panel
+Rule 1 of readom:docs/design/eink-ui.md names #EEEEEE as a colour that lands on panel
 level 14 and cannot mark a region here. Nothing is lost by making it white: the
 cards are told apart by the 2 px black outline patch 0059 gave them, which is
 what rule 3 asks for, and the grey was never doing that work.

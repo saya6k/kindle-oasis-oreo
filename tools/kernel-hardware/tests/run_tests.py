@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='pw3-usb-tests-') as d:
     for patch in reversed(patches):run(['patch','-R','-p1','--batch','-i',str(patch)],cwd=source)
     for rel,meta in manifest['files'].items():assert hashlib.sha256((source/rel).read_bytes()).hexdigest()==meta['before']
 run(['python3',str(ROOT/'tests/test_adbd.py')]);run(['python3',str(ROOT/'tests/test_ffs_lifecycle.py')]);run(['python3',str(ROOT/'tests/test_exporter.py')])
-result={'passed':True,'groups':['native gating and POSIX checks with ASan/UBSan','exact AOSP adbd functions board flag on/off with ASan/UBSan','full original source preserved with board flag off','patch apply/reverse SHA256','exact old FunctionFS empty probe lifecycle with ASan/UBSan','actual selected-build nine modules ELF symbol dependency and relocation audit','artifact corruption and wrong composition refusal','new-output-only component export and every-file hash'], 'device_accessed':False,'android_cross_compile':False,'usb_runtime_verified':False}
+result={'passed':True,'groups':['native gating and POSIX checks with ASan/UBSan','exact AOSP adbd functions board flag on/off with ASan/UBSan','full original source preserved with board flag off','patch apply/reverse SHA256','exact old FunctionFS empty probe lifecycle with ASan/UBSan','actual selected-build eleven modules ELF symbol dependency and relocation audit','artifact corruption and wrong composition refusal','new-output-only component export and every-file hash'], 'device_accessed':False,'android_cross_compile':False,'usb_runtime_verified':False}
 (ROOT/'tests/test-results.json').write_text(json.dumps(result,indent=2)+'\n')
 (ROOT/'tests/usb-gate-test').unlink(missing_ok=True)
 print(json.dumps(result))

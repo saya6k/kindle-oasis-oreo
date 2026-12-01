@@ -135,7 +135,7 @@ def main():
                       'capability_entries': [r for r in records if r['capabilities_hex']],
                       'unlabeled_entries': [r['path'] for r in records if not r['selinux']],
                       'private_firmware_paths': [r['path'] for r in records if
-                          '/firmware/ath6k/' in r['path'] or '/firmware/epdc/' in r['path']],
+                          '/firmware/brcm/' in r['path'] or '/firmware/epdc/' in r['path']],
                       'platform_signature': {'subject': subject(signer),
                                              'sha256': hashlib.sha256(signer).hexdigest(),
                                              'matches_signed_apk': True},
