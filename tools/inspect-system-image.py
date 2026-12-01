@@ -59,12 +59,12 @@ def main():
     parser.add_argument('--image', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    require(platform.node() == 'lima-pw3' and os.geteuid() == 0,
+    require(platform.node() == 'lima-duet' and os.geteuid() == 0,
             'Run only as root in the project build VM')
     require(args.image.is_file() and not args.image.is_symlink(), 'Expected a regular raw image')
     require(not args.output.exists(), 'Refusing to overwrite an inspection')
     module = Path(__file__).parent / 'preinit-pack/pack.py'
-    spec = importlib.util.spec_from_file_location('pw3_pack', module)
+    spec = importlib.util.spec_from_file_location('duet_pack', module)
     pack = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = pack
     spec.loader.exec_module(pack)
@@ -74,7 +74,7 @@ def main():
     records = []
     loop = None
     mounted = False
-    with tempfile.TemporaryDirectory(prefix='pw3-image-audit-', dir='/home/builder/pw3-build') as temp:
+    with tempfile.TemporaryDirectory(prefix='duet-image-audit-', dir='/home/builder/duet-build') as temp:
         root = Path(temp)
         try:
             loop = run('losetup', '--find', '--show', '--read-only', str(args.image.resolve()))

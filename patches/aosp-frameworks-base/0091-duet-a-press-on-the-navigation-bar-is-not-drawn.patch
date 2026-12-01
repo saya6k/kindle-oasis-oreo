@@ -1,0 +1,24 @@
+From: Oasis 1 port
+Subject: [duet] a press on the navigation bar is not drawn
+
+The keys of the navigation bar draw their press with KeyButtonRipple, a drawable
+of SystemUI's own that animates a glow from the state change rather than from a
+state list, so 0076 does not reach it. On the Oasis 1 every press of the
+refresh or quick key was a dark flash and its removal, two updates of the panel
+before the key did anything. With ro.duet.press_feedback=false the ripple no
+longer sees state_pressed; the key is still pressed for input.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonRipple.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonRipple.java
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonRipple.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonRipple.java
+@@ -175,6 +175,8 @@
+                 break;
+             }
+         }
++        // PW3: the glow is two updates of the panel per press (frameworks/base 0076).
++        if (!android.util.StateSet.PRESS_FEEDBACK) pressed = false;
+         if (pressed != mPressed) {
+             setPressed(pressed);
+             mPressed = pressed;

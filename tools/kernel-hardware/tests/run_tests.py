@@ -3,12 +3,12 @@ import argparse,hashlib,json,os,subprocess,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 ap=argparse.ArgumentParser();ap.add_argument('--build-dir',required=True,type=Path);ap.add_argument('--kernel-source',required=True,type=Path);args=ap.parse_args()
-os.environ['PW3_KERNEL_BUILD_DIR']=str(args.build_dir.resolve())
-os.environ['PW3_KERNEL_SOURCE_DIR']=str(args.kernel_source.resolve())
+os.environ['DUET_KERNEL_BUILD_DIR']=str(args.build_dir.resolve())
+os.environ['DUET_KERNEL_SOURCE_DIR']=str(args.kernel_source.resolve())
 def run(command,**kw):subprocess.run(command,check=True,**kw)
 sdk=subprocess.check_output(['xcrun','--show-sdk-path'],text=True).strip()
 flags=['-std=c++11','-Wall','-Wextra','-Werror','-g','-fsanitize=address,undefined','-isystem',sdk+'/usr/include/c++/v1']
-with tempfile.TemporaryDirectory(prefix='pw3-usb-tests-') as d:
+with tempfile.TemporaryDirectory(prefix='duet-usb-tests-') as d:
     binary=Path(d)/'usb-gate-test'
     run(['clang++',*flags,'-I'+str(ROOT/'native'),str(ROOT/'native/UsbGate.cpp'),str(ROOT/'native/PosixChecks.cpp'),str(ROOT/'tests/gate_test.cpp'),'-o',str(binary)])
     run([str(binary)])

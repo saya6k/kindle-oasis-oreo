@@ -34,7 +34,7 @@ from pathlib import Path
 # Text patches in the series carry no "diff --git" line, binary ones carry nothing else.
 FILE_LINE = re.compile(r'^(?:(?:---|\+\+\+) [ab]/(\S+)|diff --git a/(\S+) b/\S+)$', re.M)
 # The ledger is the applier's own record, not a source file.
-NOT_SOURCE = ('.pw3-applied-patches.json', '.pw3-applied-patches.tmp')
+NOT_SOURCE = ('.duet-applied-patches.json', '.duet-applied-patches.tmp')
 
 
 def files_of(patches):
@@ -57,7 +57,7 @@ def tree_matches_series(source, patches):
     patches = [patch.resolve() for patch in patches]
     touched = files_of(patches)
     problems = []
-    with tempfile.TemporaryDirectory(prefix='pw3-series-check-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='duet-series-check-') as temporary:
         work = Path(temporary)
         for path in touched:
             original = source / path

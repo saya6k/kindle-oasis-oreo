@@ -78,7 +78,7 @@ def main():
         sys.exit('screens with a sample value that were not built: %s'
                  % ', '.join(sorted(set(SAMPLES) - built)))
     failures = 0
-    with tempfile.TemporaryDirectory(prefix='pw3-screen-test-') as t:
+    with tempfile.TemporaryDirectory(prefix='duet-screen-test-') as t:
         tmp = Path(t)
         binary = build(tmp, a.zstd_archive, a.screens)
         for name in result['screens']:

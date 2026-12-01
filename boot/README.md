@@ -5,7 +5,7 @@
 其余程序和它一起分发。
 
 ```
-handoff/          交接模块 pw3_first_kernel.ko：在原厂内核里把 Readom 的内核和启动参数
+handoff/          交接模块 duet_first_kernel.ko：在原厂内核里把 Readom 的内核和启动参数
                   装进内存，再跳过去。不写分区、不改引导。tests/ 下是 QEMU 夹具
 handoff-init/     交接之后那个 PID 1：把原厂挂起路径留在挂起电平上的 PMIC 寄存器
                   （LDO7「keeper」1.8 V→3.2 V、BUCK1 的电源时序）放回去，加载 EPDC

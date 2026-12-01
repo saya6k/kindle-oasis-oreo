@@ -6,7 +6,7 @@ English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)
 
 ## 빌드 환경
 
-- 빌드는 readom의 빌드 VM에서 합니다: x86-64 Ubuntu 22.04, 호스트명 `lima-pw3`, 사용자 `builder`, 이 저장소가 `/mnt/port`, 결과가 `/mnt/build-share`, AOSP 트리가 `/home/builder/android-src`. VM은 `tools/vm.sh`로 만듭니다.
+- 빌드는 readom의 빌드 VM에서 합니다: x86-64 Ubuntu 22.04, 호스트명 `lima-duet`, 사용자 `builder`, 이 저장소가 `/mnt/port`, 결과가 `/mnt/build-share`, AOSP 트리가 `/home/builder/android-src`. VM은 `tools/vm.sh`로 만듭니다.
 - 같은 경로와 호스트명을 재현한 x86-64 Linux 컨테이너에서도 됩니다. 빌드 스크립트가 호스트명과 사용자를 확인합니다.
 - 전체 빌드는 `tools/build-duet.sh VERSION [user]` 하나입니다: duet 커널, AOSP 시스템, 내보내기, 설치 패키지, 설치 화면, `Readom.sh`까지 만듭니다.
 

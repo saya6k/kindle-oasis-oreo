@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "UsbGate.h"
 
-namespace pw3 {
+namespace duet {
 namespace {
-const char kPhase[] = "sys.pw3.usb.phase";
-const char kSerial[] = "persist.pw3.usb.serial";
+const char kPhase[] = "sys.duet.usb.phase";
+const char kSerial[] = "persist.duet.usb.serial";
 // g_ffs too: the Android gadget registers the functionfs file system itself.
 const char* const kCompeting[] = {
     "g_ffs", "g_ether", "g_file_storage", "g_serial", "g_mass_storage", "g_multi",

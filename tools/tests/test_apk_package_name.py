@@ -146,5 +146,5 @@ for message in failures:
     print('FAIL', message)
 if failures:
     sys.exit(1)
-print('PW3_APK_PACKAGE_NAME_PASS  the package attribute is read where it is, '
+print('DUET_APK_PACKAGE_NAME_PASS  the package attribute is read where it is, '
       'in UTF-16 and UTF-8 pools, and a wrong file is refused')

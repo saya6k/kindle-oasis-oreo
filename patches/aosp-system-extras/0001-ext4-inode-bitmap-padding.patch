@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] ext4_utils: mark inode bitmap tail bits unavailable
 
 The actual system image fails read-only e2fsck because initialized inode

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_PM_LOGIC_H
-#define PW3_PM_LOGIC_H
+#ifndef DUET_PM_LOGIC_H
+#define DUET_PM_LOGIC_H
 #include <string.h>
 static int token_present(const char *text,const char *token) {
     size_t n=strlen(token);

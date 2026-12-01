@@ -20,7 +20,7 @@ GOOD = 'https://github.com/hbyxabc/readom/releases/download/v67'
 
 def load():
     """build_launcher.py by path: it is a script, not an installed module."""
-    spec = importlib.util.spec_from_file_location('pw3_build_launcher', ROOT / 'boot/build_launcher.py')
+    spec = importlib.util.spec_from_file_location('duet_build_launcher', ROOT / 'boot/build_launcher.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -143,11 +143,11 @@ def main():
         problems.append('accepted %s (%s) and built %s' % (given, why, got))
 
     if problems:
-        print('PW3_RELEASE_URL_FAIL')
+        print('DUET_RELEASE_URL_FAIL')
         for problem in problems:
             print('  ' + problem)
         return 1
-    print('PW3_RELEASE_URL_OK accepted=%d refused=%d' % (len(ACCEPTED), len(REFUSED)))
+    print('DUET_RELEASE_URL_OK accepted=%d refused=%d' % (len(ACCEPTED), len(REFUSED)))
     return 0
 
 

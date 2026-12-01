@@ -147,7 +147,7 @@ int screen_write_png(const char *path, const unsigned char *grey, unsigned width
 
 /* ---- composing ---- */
 
-static int unpack(const unsigned char *assets, const struct pw3_bitmap *b, unsigned char *out)
+static int unpack(const unsigned char *assets, const struct duet_bitmap *b, unsigned char *out)
 {
 	size_t size = (size_t)b->width * b->height;
 	size_t got = ZSTD_decompress(out, size, assets + b->offset, b->packed);
@@ -157,12 +157,12 @@ static int unpack(const unsigned char *assets, const struct pw3_bitmap *b, unsig
 static void fill(unsigned char *region, int x, int y, int w, int h, unsigned char v)
 {
 	for (int r = y; r < y + h; r++)
-		memset(region + (size_t)r * PW3_SCREEN_REGION_W + x, v, (size_t)w);
+		memset(region + (size_t)r * DUET_SCREEN_REGION_W + x, v, (size_t)w);
 }
 
 static int draw_number(struct screen *s, unsigned char *region, int y, const char *text)
 {
-	const struct pw3_bitmap *g = &pw3_screen_glyphs;
+	const struct duet_bitmap *g = &duet_screen_glyphs;
 	if (!s->glyphs) {
 		s->glyphs = malloc((size_t)g->width * g->height);
 		if (!s->glyphs || unpack(s->assets, g, s->glyphs)) {
@@ -171,19 +171,19 @@ static int draw_number(struct screen *s, unsigned char *region, int y, const cha
 			return -1;
 		}
 	}
-	if (y + g->height > PW3_SCREEN_REGION_H)
+	if (y + g->height > DUET_SCREEN_REGION_H)
 		return -1;
 	int x = 0;
 	for (const char *c = text; *c; c++) {
-		const char *at = strchr(pw3_screen_glyph_chars, *c);
+		const char *at = strchr(duet_screen_glyph_chars, *c);
 		if (!at)
 			return -1;
-		int i = (int)(at - pw3_screen_glyph_chars), w = pw3_screen_glyph_w[i];
-		if (x + w > PW3_SCREEN_REGION_W)
+		int i = (int)(at - duet_screen_glyph_chars), w = duet_screen_glyph_w[i];
+		if (x + w > DUET_SCREEN_REGION_W)
 			return -1;
 		for (int r = 0; r < g->height; r++)
-			memcpy(region + (size_t)(y + r) * PW3_SCREEN_REGION_W + x,
-			       s->glyphs + (size_t)r * g->width + pw3_screen_glyph_x[i], (size_t)w);
+			memcpy(region + (size_t)(y + r) * DUET_SCREEN_REGION_W + x,
+			       s->glyphs + (size_t)r * g->width + duet_screen_glyph_x[i], (size_t)w);
 		x += w;
 	}
 	return 0;
@@ -224,24 +224,24 @@ void screen_free(struct screen *s)
 	unlink(s->png);
 }
 
-int screen_render(struct screen *s, enum pw3_screen id, int permille, uint64_t number_mb)
+int screen_render(struct screen *s, enum duet_screen id, int permille, uint64_t number_mb)
 {
-	if ((unsigned)id >= PW3_SCREEN_COUNT)
+	if ((unsigned)id >= DUET_SCREEN_COUNT)
 		return -1;
-	const struct pw3_bitmap *t = &pw3_screen_text[id];
-	unsigned char *region = malloc((size_t)PW3_SCREEN_REGION_W * PW3_SCREEN_REGION_H);
+	const struct duet_bitmap *t = &duet_screen_text[id];
+	unsigned char *region = malloc((size_t)DUET_SCREEN_REGION_W * DUET_SCREEN_REGION_H);
 	unsigned char *text = malloc((size_t)t->width * t->height);
-	int ok = region && text && t->width == PW3_SCREEN_REGION_W && !unpack(s->assets, t, text);
+	int ok = region && text && t->width == DUET_SCREEN_REGION_W && !unpack(s->assets, t, text);
 	if (ok) {
-		memset(region, 0xff, (size_t)PW3_SCREEN_REGION_W * PW3_SCREEN_REGION_H);
+		memset(region, 0xff, (size_t)DUET_SCREEN_REGION_W * DUET_SCREEN_REGION_H);
 		memcpy(region, text, (size_t)t->width * t->height);
 		int y = t->height;
 		char number[32] = "";
-		if (pw3_screen_progress[id] && permille >= 0) {
+		if (duet_screen_progress[id] && permille >= 0) {
 			if (permille > 1000)
 				permille = 1000;
-			y += PW3_SCREEN_BAR_GAP;
-			const int line = PW3_SCREEN_BAR_LINE, w = PW3_SCREEN_REGION_W, h = PW3_SCREEN_BAR_H;
+			y += DUET_SCREEN_BAR_GAP;
+			const int line = DUET_SCREEN_BAR_LINE, w = DUET_SCREEN_REGION_W, h = DUET_SCREEN_BAR_H;
 			fill(region, 0, y, w, h, 0);
 			fill(region, line, y + line, w - 2 * line, h - 2 * line, 0xff);
 			int inner = w - 2 * line, filled = inner * permille / 1000;
@@ -249,19 +249,19 @@ int screen_render(struct screen *s, enum pw3_screen id, int permille, uint64_t n
 				fill(region, line, y + line, filled, h - 2 * line, 0);
 			y += h;
 			snprintf(number, sizeof(number), "%d%%", permille / 10);
-		} else if (pw3_screen_number[id])
+		} else if (duet_screen_number[id])
 			snprintf(number, sizeof(number), "%llu MB", (unsigned long long)number_mb);
 		if (number[0])
-			ok = !draw_number(s, region, y + PW3_SCREEN_NUMBER_GAP, number);
+			ok = !draw_number(s, region, y + DUET_SCREEN_NUMBER_GAP, number);
 	}
 	if (ok)
-		ok = !screen_write_png(s->png, region, PW3_SCREEN_REGION_W, PW3_SCREEN_REGION_H);
+		ok = !screen_write_png(s->png, region, DUET_SCREEN_REGION_W, DUET_SCREEN_REGION_H);
 	free(text);
 	free(region);
 	return ok ? 0 : -1;
 }
 
-int screen_show(struct screen *s, enum pw3_screen id, int permille, uint64_t number_mb)
+int screen_show(struct screen *s, enum duet_screen id, int permille, uint64_t number_mb)
 {
 	if (screen_render(s, id, permille, number_mb))
 		return -1;
@@ -271,8 +271,8 @@ int screen_show(struct screen *s, enum pw3_screen id, int permille, uint64_t num
 		s->cleared = 1;
 	}
 	char x[16], y[16];
-	snprintf(x, sizeof(x), "%d", PW3_SCREEN_REGION_X);
-	snprintf(y, sizeof(y), "%d", PW3_SCREEN_REGION_Y);
+	snprintf(x, sizeof(x), "%d", DUET_SCREEN_REGION_X);
+	snprintf(y, sizeof(y), "%d", DUET_SCREEN_REGION_Y);
 	char *show[] = { EIPS, "-g", s->png, "-x", x, "-y", y, "-w", "gl16", NULL };
 	return run_eips(show);
 }

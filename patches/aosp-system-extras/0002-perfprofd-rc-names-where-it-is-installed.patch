@@ -1,5 +1,5 @@
-From: PW3 Android port
-Subject: [PW3] perfprofd.rc: the path init starts is where the binary is
+From: Oasis 1 port
+Subject: [duet] perfprofd.rc: the path init starts is where the binary is
 
 perfprofd's Android.bp builds a cc_binary, which installs to /system/bin, and
 its init script starts /system/xbin/perfprofd. Nothing is at that path, so

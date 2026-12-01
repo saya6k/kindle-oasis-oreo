@@ -5,7 +5,7 @@
 `test_doc_pairs.py` reads the links between the documents that come in two
 languages, and it counts only the names that resolve: a reference to a document
 that is not there is not a broken link to it, it is nothing at all. That is the
-right rule for telling prose apart from file names ("a bare `pw3.mk` in prose
+right rule for telling prose apart from file names ("a bare `duet.mk` in prose
 does not" count), and it means a document that moves takes its incoming links
 with it silently.
 
@@ -97,8 +97,8 @@ def candidates(path, reference):
     yield ROOT / reference
     yield ROOT / path.parent / reference
     # How this repository writes a path inside the device directory, which is
-    # where most source comments are (`emoji/PW3-SOURCE.md`).
-    yield ROOT / 'device/amazon/pw3' / reference
+    # where most source comments are (`emoji/SOURCE.md`).
+    yield ROOT / 'device/amazon/duet' / reference
 
 
 class DocumentLinks(unittest.TestCase):

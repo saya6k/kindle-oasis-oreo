@@ -1,0 +1,234 @@
+From: Oasis 1 port
+Subject: [duet] choosing an application is a plain dialog
+
+The "open with" sheet slides up over a dimmed screen and casts a shadow: a
+dozen grey panel updates on the Oasis 1. RIDI PAPER PRO shows it as a white
+dialog with a dark outline instead, with no dim, no window animation and no
+elevation, and a list no taller than 240 dp or 40 % of the screen, so that the
+"just once" and "always" buttons stay on screen in landscape (its
+ridi_resolver_* layouts and Theme.DeviceDefault.RidiResolver, Apache-2.0,
+taken here under duet_ names). The chooser (ChooserActivity, share sheets) keeps
+its own grid. Only with ro.duet.eink_resolver=true.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/core/java/com/android/internal/app/ResolverActivity.java b/core/java/com/android/internal/app/ResolverActivity.java
+index d964aed..7e2ebef 100644
+--- a/core/java/com/android/internal/app/ResolverActivity.java
++++ b/core/java/com/android/internal/app/ResolverActivity.java
+@@ -46,17 +46,20 @@ import android.os.Bundle;
+ import android.os.PatternMatcher;
+ import android.os.RemoteException;
+ import android.os.StrictMode;
++import android.os.SystemProperties;
+ import android.os.UserHandle;
+ import android.os.UserManager;
+ import android.provider.MediaStore;
+ import android.provider.Settings;
+ import android.text.TextUtils;
++import android.util.DisplayMetrics;
+ import android.util.IconDrawableFactory;
+ import android.util.Log;
+ import android.util.Slog;
+ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
++import android.view.WindowManager;
+ import android.widget.AbsListView;
+ import android.widget.AdapterView;
+ import android.widget.BaseAdapter;
+@@ -252,8 +255,16 @@ public class ResolverActivity extends Activity {
+     protected void onCreate(Bundle savedInstanceState, Intent intent,
+             CharSequence title, int defaultTitleRes, Intent[] initialIntents,
+             List<ResolveInfo> rList, boolean supportsAlwaysUseOption) {
+-        setTheme(R.style.Theme_DeviceDefault_Resolver);
++        final boolean duetDialog = isDuetEinkResolver();
++        setTheme(duetDialog ? R.style.Theme_DeviceDefault_DuetResolver
++                : R.style.Theme_DeviceDefault_Resolver);
+         super.onCreate(savedInstanceState);
++        if (duetDialog) {
++            // A sheet that slides up over a dimmed screen is a dozen panel updates.
++            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
++            getWindow().setDimAmount(0f);
++            getWindow().setWindowAnimations(0);
++        }
+ 
+         // Determine whether we should show that intent is forwarded
+         // from managed profile to owner or other way around.
+@@ -912,7 +923,26 @@ public class ResolverActivity extends Activity {
+         } else {
+             mLayoutId = getLayoutResource();
+         }
++        if (isDuetEinkResolver()) {
++            if (mLayoutId == R.layout.resolver_list) {
++                mLayoutId = R.layout.duet_resolver_list;
++            } else if (mLayoutId == R.layout.resolver_list_with_default) {
++                mLayoutId = R.layout.duet_resolver_list_with_default;
++            }
++        }
+         setContentView(mLayoutId);
++        if (isDuetEinkResolver()) {
++            getWindow().getDecorView().setElevation(0f);
++            final View list = findViewById(R.id.resolver_list);
++            if (list != null) {
++                // Keeps the buttons on the screen in landscape too.
++                final DisplayMetrics metrics = getResources().getDisplayMetrics();
++                final ViewGroup.LayoutParams params = list.getLayoutParams();
++                params.height = Math.min((int) (240 * metrics.density),
++                        (int) (metrics.heightPixels * 0.4f));
++                list.setLayoutParams(params);
++            }
++        }
+ 
+         int count = mAdapter.getUnfilteredCount();
+ 
+@@ -963,11 +993,22 @@ public class ResolverActivity extends Activity {
+         // In case this method is called again (due to activity recreation), avoid adding a new
+         // header if one is already present.
+         if (useHeader && listView != null && listView.getHeaderViewsCount() == 0) {
+-            listView.addHeaderView(LayoutInflater.from(this).inflate(
+-                    R.layout.resolver_different_item_header, listView, false));
++            final View header = LayoutInflater.from(this).inflate(
++                    R.layout.resolver_different_item_header, listView, false);
++            if (isDuetEinkResolver()) header.setElevation(0f);
++            listView.addHeaderView(header);
+         }
+     }
+ 
++    /**
++     * RIDI PAPER PRO's E Ink resolver: a white outlined dialog, no dim, no
++     * animation and no shadow. Not the chooser, whose grid is its own layout.
++     */
++    private boolean isDuetEinkResolver() {
++        return SystemProperties.getBoolean("ro.duet.eink_resolver", false)
++                && !(this instanceof ChooserActivity);
++    }
++
+     public void setTitleAndIcon() {
+         if (mAdapter.getCount() == 0 && mAdapter.mPlaceholderCount == 0) {
+             final TextView titleView = findViewById(R.id.title);
+diff --git a/core/res/res/color/duet_resolver_button_text.xml b/core/res/res/color/duet_resolver_button_text.xml
+new file mode 100644
+index 0000000..e0b4fac
+--- /dev/null
++++ b/core/res/res/color/duet_resolver_button_text.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- After RIDI PAPER PRO's ridi_resolver_button_text (Apache-2.0). -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_enabled="false" android:color="#ff888888" />
++    <item android:color="#ff000000" />
++</selector>
+diff --git a/core/res/res/drawable/duet_resolver_button.xml b/core/res/res/drawable/duet_resolver_button.xml
+new file mode 100644
+index 0000000..5407825
+--- /dev/null
++++ b/core/res/res/drawable/duet_resolver_button.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- After RIDI PAPER PRO's ridi_shutdown_confirmation_button (Apache-2.0). -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#ffe0e0e0" />
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="#ffffffff" />
++        </shape>
++    </item>
++</selector>
+diff --git a/core/res/res/drawable/duet_resolver_panel.xml b/core/res/res/drawable/duet_resolver_panel.xml
+new file mode 100644
+index 0000000..6c950c1
+--- /dev/null
++++ b/core/res/res/drawable/duet_resolver_panel.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- After RIDI PAPER PRO's ridi_shutdown_confirmation_panel (Apache-2.0). -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="#ffffffff" />
++    <stroke android:width="2.5dp" android:color="#ff222222" />
++    <corners android:radius="4dp" />
++</shape>
+diff --git a/core/res/res/layout/duet_resolver_list.xml b/core/res/res/layout/duet_resolver_list.xml
+new file mode 100644
+index 0000000..0a20847
+--- /dev/null
++++ b/core/res/res/layout/duet_resolver_list.xml
+@@ -0,0 +1,14 @@
++<?xml version='1.0' encoding='utf-8'?>
++<!-- After RIDI PAPER PRO's ridi_resolver_list (Apache-2.0). -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
++    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/white">
++        <TextView android:id="@+id/profile_button" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginEnd="8dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone" style="?attr/borderlessButtonStyle" android:textAppearance="?attr/textAppearanceButton" android:textColor="?attr/colorAccent" android:gravity="center_vertical" android:layout_alignParentTop="true" android:layout_alignParentEnd="true" android:singleLine="true" />
++        <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="56dp" android:textAppearance="?attr/textAppearanceMedium" android:gravity="start|center_vertical" android:paddingStart="?attr/dialogPreferredPadding" android:paddingEnd="?attr/dialogPreferredPadding" android:paddingTop="8dp" android:layout_below="@id/profile_button" android:layout_alignParentStart="true" android:paddingBottom="8dp" android:textStyle="bold" android:textColor="#ff000000" android:textSize="22sp" />
++    </RelativeLayout>
++    <ListView android:layout_width="match_parent" android:layout_height="240dp" android:id="@+id/resolver_list" android:clipToPadding="false" android:scrollbarStyle="outsideOverlay" android:background="@color/white" android:nestedScrollingEnabled="true" android:scrollIndicators="none" android:divider="@null" android:overScrollMode="never" android:listSelector="@drawable/duet_resolver_button" />
++    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/white" android:text="@string/noApplications" android:padding="32dp" android:gravity="center" android:visibility="gone" />
++    <LinearLayout android:id="@+id/button_bar" android:visibility="gone" style="?attr/buttonBarStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:orientation="horizontal" android:layoutDirection="locale" android:measureWithLargestChild="true" android:background="@color/white" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingStart="12dp" android:paddingEnd="12dp">
++        <Button android:id="@+id/button_once" android:layout_width="wrap_content" android:layout_gravity="start" android:maxLines="2" style="?attr/buttonBarNegativeButtonStyle" android:minHeight="@dimen/alert_dialog_button_bar_height" android:layout_height="wrap_content" android:enabled="false" android:text="@string/activity_resolver_use_once" android:onClick="onButtonClick" android:background="@drawable/duet_resolver_button" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="@color/duet_resolver_button_text" />
++        <Button android:id="@+id/button_always" android:layout_width="wrap_content" android:layout_gravity="end" android:maxLines="2" android:minHeight="@dimen/alert_dialog_button_bar_height" style="?attr/buttonBarPositiveButtonStyle" android:layout_height="wrap_content" android:enabled="false" android:text="@string/activity_resolver_use_always" android:onClick="onButtonClick" android:background="@drawable/duet_resolver_button" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="@color/duet_resolver_button_text" android:textStyle="bold" />
++    </LinearLayout>
++</LinearLayout>
+diff --git a/core/res/res/layout/duet_resolver_list_with_default.xml b/core/res/res/layout/duet_resolver_list_with_default.xml
+new file mode 100644
+index 0000000..8f19a6d
+--- /dev/null
++++ b/core/res/res/layout/duet_resolver_list_with_default.xml
+@@ -0,0 +1,19 @@
++<?xml version='1.0' encoding='utf-8'?>
++<!-- After RIDI PAPER PRO's ridi_resolver_list_with_default (Apache-2.0). -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
++    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/white">
++        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal">
++            <ImageView android:id="@+id/icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="start|top" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="20dp" android:src="@drawable/resolver_icon_placeholder" android:scaleType="fitCenter" />
++            <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="?attr/listPreferredItemHeight" android:layout_marginStart="16dp" android:textAppearance="?attr/textAppearanceMedium" android:gravity="start|center_vertical" android:paddingEnd="16dp" android:textStyle="bold" android:textColor="#ff000000" android:textSize="22sp" />
++            <LinearLayout android:id="@+id/profile_button" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginTop="4dp" android:layout_marginEnd="4dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:focusable="true" android:visibility="gone" style="?attr/borderlessButtonStyle">
++                <ImageView android:id="@+id/icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="start|center_vertical" android:layout_marginEnd="?attr/listPreferredItemPaddingEnd" android:layout_marginTop="12dp" android:layout_marginBottom="12dp" android:scaleType="fitCenter" />
++                <TextView android:id="@id/text1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:layout_marginEnd="?attr/listPreferredItemPaddingEnd" android:textAppearance="?attr/textAppearanceButton" android:textColor="?attr/textColorPrimary" android:minLines="1" android:maxLines="1" android:ellipsize="marquee" />
++            </LinearLayout>
++        </LinearLayout>
++        <LinearLayout android:id="@+id/button_bar" android:visibility="gone" style="?attr/buttonBarStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:orientation="horizontal" android:layoutDirection="locale" android:measureWithLargestChild="true" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:background="@color/white">
++            <Button android:id="@+id/button_once" android:layout_width="wrap_content" android:layout_gravity="start" android:maxLines="2" style="?attr/buttonBarNegativeButtonStyle" android:minHeight="@dimen/alert_dialog_button_bar_height" android:layout_height="wrap_content" android:enabled="false" android:text="@string/activity_resolver_use_once" android:onClick="onButtonClick" android:background="@drawable/duet_resolver_button" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="@color/duet_resolver_button_text" />
++            <Button android:id="@+id/button_always" android:layout_width="wrap_content" android:layout_gravity="end" android:maxLines="2" android:minHeight="@dimen/alert_dialog_button_bar_height" style="?attr/buttonBarPositiveButtonStyle" android:layout_height="wrap_content" android:enabled="false" android:text="@string/activity_resolver_use_always" android:onClick="onButtonClick" android:background="@drawable/duet_resolver_button" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="@color/duet_resolver_button_text" android:textStyle="bold" />
++        </LinearLayout>
++    </LinearLayout>
++    <ListView android:layout_width="match_parent" android:layout_height="240dp" android:id="@+id/resolver_list" android:clipToPadding="false" android:scrollbarStyle="outsideOverlay" android:background="@color/white" android:nestedScrollingEnabled="true" android:divider="@null" android:overScrollMode="never" android:scrollIndicators="none" android:listSelector="@drawable/duet_resolver_button" />
++</LinearLayout>
+diff --git a/core/res/res/values/duet_resolver_styles.xml b/core/res/res/values/duet_resolver_styles.xml
+new file mode 100644
+index 0000000..fa618bb
+--- /dev/null
++++ b/core/res/res/values/duet_resolver_styles.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- After RIDI PAPER PRO's Theme.DeviceDefault.RidiResolver (Apache-2.0). -->
++<resources>
++    <style name="Theme.DeviceDefault.DuetResolver" parent="Theme.DeviceDefault.Light.Dialog.NoActionBar">
++        <item name="windowBackground">@drawable/duet_resolver_panel</item>
++        <item name="windowElevation">0dp</item>
++        <item name="windowAnimationStyle">@null</item>
++        <item name="windowContentOverlay">@null</item>
++        <item name="backgroundDimEnabled">false</item>
++        <item name="backgroundDimAmount">0</item>
++        <item name="colorAccent">#ff000000</item>
++        <item name="textColorPrimary">#ff000000</item>
++        <item name="textColorSecondary">#ff666666</item>
++        <item name="textColorPrimaryDisableOnly">@color/duet_resolver_button_text</item>
++    </style>
++</resources>
+diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
+index 8c7034b..35d4834 100644
+--- a/core/res/res/values/symbols.xml
++++ b/core/res/res/values/symbols.xml
+@@ -3085,4 +3085,7 @@
+   <java-symbol type="integer" name="config_stableDeviceDisplayWidth" />
+   <java-symbol type="integer" name="config_stableDeviceDisplayHeight" />
+   <java-symbol type="bool" name="config_textCursorBlinks" />
++  <java-symbol type="style" name="Theme.DeviceDefault.DuetResolver" />
++  <java-symbol type="layout" name="duet_resolver_list" />
++  <java-symbol type="layout" name="duet_resolver_list_with_default" />
+ </resources>

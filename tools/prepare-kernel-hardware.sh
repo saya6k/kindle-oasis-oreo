@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verify the current owned kernel patch set before importing public modules.
 set -euo pipefail
-[[ $(uname -s) == Linux && $(hostname) == lima-pw3 ]] || exit 77
+[[ $(uname -s) == Linux && $(hostname) == lima-duet ]] || exit 77
 # The kernel tools/build-kernel.sh builds, and both halves of its configuration
 # are checked. Passing only the base would say nothing about the options that
 # are facts about this machine -- including CONFIG_LOCALVERSION, which names the
@@ -10,8 +10,8 @@ MODEL=duet
 BUILD=/mnt/build-share/android-core-kernel-$MODEL
 python3 /mnt/port/tools/merge-kconfig.py --check "$BUILD/kernel.config" \
   /mnt/port/config/android-core.config "/mnt/port/config/models/$MODEL.config"
-DEST=/home/builder/android-src/vendor/amazon/pw3-hardware
-if [[ -e "$DEST" && ! -f "$DEST/.pw3-owned-copy" ]]; then
+DEST=/home/builder/android-src/vendor/amazon/duet-hardware
+if [[ -e "$DEST" && ! -f "$DEST/.duet-owned-copy" ]]; then
   echo 'Refusing an existing hardware component not owned by this port.' >&2; exit 1
 fi
 receipt=$(python3 - "$BUILD" <<'PY'
@@ -25,10 +25,10 @@ if record.get('patches')!=patches:raise SystemExit('Built kernel patch set diffe
 print(hashlib.sha256(raw).hexdigest())
 PY
 )
-stage=$(mktemp -d /home/builder/pw3-build/hardware-component.XXXXXX)
+stage=$(mktemp -d /home/builder/duet-build/hardware-component.XXXXXX)
 trap 'rm -rf "$stage"' EXIT
 python3 /mnt/port/tools/kernel-hardware/export_component.py \
   --build-dir "$BUILD" --expected-receipt-sha256 "$receipt" --output "$stage/component"
 mkdir -p "$DEST"
 rsync -ac --no-times --delete "$stage/component/" "$DEST/"
-touch "$DEST/.pw3-owned-copy"
+touch "$DEST/.duet-owned-copy"

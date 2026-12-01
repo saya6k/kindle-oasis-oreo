@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  * Normal Binder IPC regression only: all requests and objects are valid.
- * Restricted to the disposable diskless VExpress -pw3-core-smoke kernel.
+ * Restricted to the disposable diskless VExpress -duet-core-smoke kernel.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -218,7 +218,7 @@ static void server(int ready_fd, int done_fd)
 static int isolated_environment(void)
 {
     struct utsname u; char cpu[8192];
-    if(geteuid()!=0 || getppid()!=1 || uname(&u) || !strstr(u.release,"-pw3-core-smoke") || strncmp(u.machine,"arm",3))return 0;
+    if(geteuid()!=0 || getppid()!=1 || uname(&u) || !strstr(u.release,"-duet-core-smoke") || strncmp(u.machine,"arm",3))return 0;
     int fd=open("/proc/cpuinfo",O_RDONLY|O_CLOEXEC); if(fd<0)return 0;
     ssize_t n=read(fd,cpu,sizeof(cpu)-1); close(fd); if(n<=0)return 0;
     cpu[n]=0; return strstr(cpu,"ARM-Versatile Express")!=NULL;
@@ -227,7 +227,7 @@ int main(int argc,char **argv)
 {
     setvbuf(stdout,NULL,_IONBF,0); setvbuf(stderr,NULL,_IONBF,0);
     if(argc!=2 || strcmp(argv[1],"--run-isolated") || !isolated_environment()) {
-        fputs("binder-sg-smoke REFUSED: requires PID1 child in disposable ARM VExpress -pw3-core-smoke initramfs and --run-isolated\n",stderr); return 77;
+        fputs("binder-sg-smoke REFUSED: requires PID1 child in disposable ARM VExpress -duet-core-smoke initramfs and --run-isolated\n",stderr); return 77;
     }
     signal(SIGALRM,timed_out); alarm(20);
     int ready[2],done[2]; REQUIRE(pipe(ready)==0 && pipe(done)==0,"coordination pipes");
@@ -253,5 +253,5 @@ int main(int argc,char **argv)
     int status; REQUIRE(waitpid(child_pid,&status,0)==child_pid && WIFEXITED(status) && WEXITSTATUS(status)==0,"server normal exit");
     child_pid=0; munmap(c.map,MAP_BYTES); close(c.fd); close(ready[0]); close(done[1]); alarm(0);
     printf("binder-sg-smoke SUMMARY: checks=%u failed=0; all requests valid; two processes; real Binder ioctl\n",checks+server_checks);
-    puts("PW3_BINDER_SG_NORMAL_PASS"); return 0;
+    puts("DUET_BINDER_SG_NORMAL_PASS"); return 0;
 }

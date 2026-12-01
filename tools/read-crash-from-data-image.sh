@@ -18,7 +18,7 @@
 set -u
 VOLUME=${1:-/Volumes/Kindle}
 IMAGE="$VOLUME/android/data.img"
-SHARE=${PW3_BUILD_SHARE:-"$HOME/Downloads/Kindle-微信读书/work/android-port/build-share"}
+SHARE=${DUET_BUILD_SHARE:-"$HOME/Downloads/Kindle-微信读书/work/android-port/build-share"}
 COPY="$SHARE/data-image-under-inspection.img"
 export LIMA_HOME=${LIMA_HOME:-"$HOME/Downloads/Kindle-微信读书/work/vm"}
 
@@ -28,10 +28,10 @@ cp "$IMAGE" "$COPY"
 echo "拷完，校验："
 shasum -a 256 "$COPY" | cut -c1-32
 
-limactl shell pw3 bash -lc '
+limactl shell duet bash -lc '
 set -u
 IMG=/mnt/build-share/data-image-under-inspection.img
-M=/tmp/pw3-data
+M=/tmp/duet-data
 sudo mkdir -p $M
 sudo umount $M 2>/dev/null
 sudo mount -o loop,ro "$IMG" $M || { echo "挂不上：这不是一个 ext4 镜像，或者它坏了" >&2; exit 1; }

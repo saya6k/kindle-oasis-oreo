@@ -4,9 +4,9 @@
  	dr_discharge_line(pdata, true);
  
  	dr_clk_gate(false);
--	if (pw3_clock_held) {
+-	if (duet_clock_held) {
 -		dr_clk_gate(false);
--		pw3_clock_held = false;
+-		duet_clock_held = false;
 -	}
  	/* DR has been stopped in usb_gadget_unregister_driver() */
  	remove_proc_file();
@@ -17,9 +17,9 @@
  	cancel_work_sync(&udc_controller->gadget_disconnect_schedule);
 +
 +	/* Keep the owned reference until IRQ and disconnect work have drained. */
-+	if (pw3_clock_held) {
++	if (duet_clock_held) {
 +		dr_clk_gate(false);
-+		pw3_clock_held = false;
++		duet_clock_held = false;
 +	}
  
  	iounmap((u8 __iomem *)dr_regs);

@@ -1,6 +1,6 @@
 # 独立 ARM 网络内核契约 smoke
 
-本目录提供父流程 **VExpress QEMU / `-pw3-core-smoke` 内核**使用的独立 userspace smoke，不用于 Kindle。它验证 namespace 隔离、8 项 xtables revision、NFLOG socket、qtaguid 只读 stat 和两个 sysctl。
+本目录提供父流程 **VExpress QEMU / `-duet-core-smoke` 内核**使用的独立 userspace smoke，不用于 Kindle。它验证 namespace 隔离、8 项 xtables revision、NFLOG socket、qtaguid 只读 stat 和两个 sysctl。
 
 **怎么跑**：不单独跑，由 `tools/build-kernel-smoke.sh` 编、`tools/run-kernel-smoke.sh` 在 QEMU 里跑，后者从输出里取 `network-smoke SUMMARY: checks=N failed=M` 记进回执。发行清单第 3a 步要求这一套全过。
 
@@ -17,7 +17,7 @@
 
 ## 隔离与运行限制
 
-运行必须显式传 `--run-isolated`，并同时满足 root、uname release 含 `-pw3-core-smoke`、ARM CPU 和 `/proc/cpuinfo` 中 VExpress 平台标识。还要求 `CONFIG_MODULES=n`（用 `/proc/modules` 不存在检查）：xtables revision 查询和 dummy kind 查找在旧内核上可能尝试 request_module；禁用模块避免这些查询在 namespace 之外成功加载全局模块。
+运行必须显式传 `--run-isolated`，并同时满足 root、uname release 含 `-duet-core-smoke`、ARM CPU 和 `/proc/cpuinfo` 中 VExpress 平台标识。还要求 `CONFIG_MODULES=n`（用 `/proc/modules` 不存在检查）：xtables revision 查询和 dummy kind 查找在旧内核上可能尝试 request_module；禁用模块避免这些查询在 namespace 之外成功加载全局模块。
 
 父进程首先通过新建的 netlink socket 做只读 `RTM_GETLINK`，要求初始网络含 `lo` 与 builtin DUMMY 创建的 `dummy0`，且没有 `smk0/smk1`。随后成功 `clone(CLONE_NEWPID | CLONE_NEWNS | CLONE_NEWNET | SIGCHLD)`；子进程在任何修改前确认 PID=1、`mnt` symlink 与父不同，并用子进程当前 netns 中新开的 socket 再做只读 link dump。子集合必须是 `lo`，或 `lo + DOWN sit0`；后者来自本版 `CONFIG_IPV6_SIT` 的 per-net 初始化。父 `dummy0`、测试名字或其它接口均不得出现。通过后才改 mount propagation、挂 tmpfs/proc 和修改 link/address/route/rule/sysctl。测试只使用自建的两个 dummy interface，不启用备用 `sit0`、物理 NIC、无线、veth 或 TUN，不使用 DNS或外网，不创建持久文件。
 
@@ -52,7 +52,7 @@ qtaguid 有一个明确例外说明：导入的旧驱动把 `/proc/net/xt_qtagui
 
 它当前在配置末尾写了 `# CONFIG_NETDEVICES is not set`。集成本 smoke 时应在该 override **之后** 合并 `required.config`，或等价修改父流程自己的配置生成逻辑，启用 `CONFIG_NETDEVICES=y`、`CONFIG_DUMMY=y`。还须合入已审阅的 5 个网络补丁以及 `kernel-candidate/android81-netd-sta.fragment`。不需要开启任何物理网络驱动；继续保持 `CONFIG_MODULES=n`。
 
-本子任务没有修改父脚本。构建可在现有 `lima-pw3` 内，从本目录副本运行：
+本子任务没有修改父脚本。构建可在现有 `lima-duet` 内，从本目录副本运行：
 
 ```sh
 ./build-arm.sh

@@ -7,7 +7,7 @@
 +	/* One line per call, with the vbus and cable lines below and in usb_dr.c: a
 +	 * cable the host does not see can be traced from the kernel log alone (PW3
 +	 * Android, Test V45: a cable put back was not seen, nothing in the log said why). */
-+	printk(KERN_INFO "pw3-usb: pull-up %s: driver %d connect %d vbus %d session %d%s\n",
++	printk(KERN_INFO "duet-usb: pull-up %s: driver %d connect %d vbus %d session %d%s\n",
 +	       can_pullup(udc) ? "on" : "off", udc->driver != NULL, udc->softconnect,
 +	       udc->vbus_active, udc->dp_allowed,
 +	       udc->stopped ? ", controller stopped" : "");
@@ -18,7 +18,7 @@
  		tmp = fsl_readl(&dr_regs->usbcmd);
  		/* check BSV bit to see if fall or rise */
  		if (irq_src & OTGSC_B_SESSION_VALID) {
-+			printk(KERN_INFO "pw3-usb: vbus on%s\n", udc->suspended ?
++			printk(KERN_INFO "duet-usb: vbus on%s\n", udc->suspended ?
 +			       ", controller suspended: left to its resume" : "");
  			if (udc->suspended) /*let the system pm resume the udc */
  				return true;
@@ -27,9 +27,9 @@
  			imx_usb_vbus_connect(&udc->charger);
  			pr_debug( "%s: udc out low power mode\n", __func__);
  		} else {
-+			printk(KERN_INFO "pw3-usb: vbus off\n");
++			printk(KERN_INFO "duet-usb: vbus off\n");
  			udc->vbus_active = false;
- 			__pm_relax(pw3_host_ws);
+ 			__pm_relax(duet_host_ws);
  			udc->dp_allowed = 0;
 --- a/arch/arm/mach-mx6/usb_dr.c
 +++ b/arch/arm/mach-mx6/usb_dr.c
@@ -37,7 +37,7 @@
  	lowpower = pdata->lowpower;
  	pdata->lowpower = 0;
  	spin_unlock_irqrestore(&pdata->lock, flags);
-+	printk(KERN_INFO "pw3-usb: cable wakes the controller%s\n",
++	printk(KERN_INFO "duet-usb: cable wakes the controller%s\n",
 +	       lowpower ? "" : ": not in low power");
  	if (!lowpower)
  		return;
@@ -46,8 +46,8 @@
  static void arcotg_usb_force_detect(bool detect) {
  
  	mutex_lock(&udc_phy_force_mutex);
-+	/* PW3 Android: see "pw3-usb" in arcotg_udc.c */
-+	printk(KERN_INFO "pw3-usb: cable %s%s\n", detect ? "in" : "out",
++	/* PW3 Android: see "duet-usb" in arcotg_udc.c */
++	printk(KERN_INFO "duet-usb: cable %s%s\n", detect ? "in" : "out",
 +	       detect == detect_forced ? ", no change" : "");
  
  	if (detect != detect_forced) {

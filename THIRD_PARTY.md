@@ -1,6 +1,6 @@
 # 서드파티 구성 요소
 
-릴리스에 들어가는 서드파티 구성 요소마다 버전, 라이선스, 소스 위치입니다. 버전의 기준은 `source-lock.json`과 `device/amazon/pw3/apps/prebuilts.json`이고, 저장소 안 파일의 라이선스는 `REUSE.toml`에 있으며 CI가 바뀔 때마다 `reuse lint`로 확인합니다. 영어판: `THIRD_PARTY.en.md`.
+릴리스에 들어가는 서드파티 구성 요소마다 버전, 라이선스, 소스 위치입니다. 버전의 기준은 `source-lock.json`과 `device/amazon/duet/apps/prebuilts.json`이고, 저장소 안 파일의 라이선스는 `REUSE.toml`에 있으며 CI가 바뀔 때마다 `reuse lint`로 확인합니다. 영어판: `THIRD_PARTY.en.md`.
 
 ## 시스템 이미지(`readom-system-<버전>.img.zst`)
 
@@ -9,14 +9,14 @@
 | Android 오픈 소스 프로젝트(AOSP) | `android-8.1.0_r81` | 대부분 Apache-2.0, 프로젝트마다 자기 `NOTICE`가 기준 | https://android.googlesource.com , 그리고 `patches/aosp-*` |
 | 커널 모듈(이미지와 함께 `/vendor/lib/modules`에 설치) | Lab126 Linux 3.0.35(펌웨어 5.16.2.1.1의 GPL 소스) | GPL-2.0-only | Amazon의 GPL 소스 꾸러미, 그리고 `patches/android-core` |
 | Android System WebView(Chromium) | 128.0.6613.88, 수정하지 않은 AOSP 프리빌트 | BSD-3-Clause 등; Blink는 LGPL-2.1 | Chromium 128.0.6613.88; LGPL 부분의 전체 소스는 릴리스와 함께 제공 |
-| Android System WebView(Chromium), 선택 사항 | 138.0.7204.183, 이미지를 빌드하는 사람이 RIDI PAPER PRO의 패치로 직접 빌드; 넣었을 때만 128 대신 쓰며 이 저장소에는 없음 | BSD-3-Clause 등; Blink는 LGPL-2.1 | Chromium 138.0.7204.183; `device/amazon/pw3/apps/SystemWebViewM138/PW3-SOURCE.md`. 이것을 넣은 이미지를 배포하는 사람이 소스를 제공 |
-| Noto Emoji(단색, AOSP의 컬러판 대신 `/system/fonts`에 설치) | google/fonts `8b0a1d0f`의 `ofl/notoemoji/NotoEmoji[wght].ttf`, 수정하지 않음 | OFL-1.1 | https://github.com/google/fonts ; `device/amazon/pw3/emoji/PW3-SOURCE.md` |
-| 한국어 키보드(RidiKeyboard) | RIDI PAPER PRO의 LatinIME 패치 중 `java/lite/`, 수정하지 않음 | Apache-2.0 | https://github.com/INO-33/ridi-paper-pro-android-patches ; `device/amazon/pw3/apps/RidiKeyboard/PW3-SOURCE.md` |
+| Android System WebView(Chromium), 선택 사항 | 138.0.7204.183, 이미지를 빌드하는 사람이 RIDI PAPER PRO의 패치로 직접 빌드; 넣었을 때만 128 대신 쓰며 이 저장소에는 없음 | BSD-3-Clause 등; Blink는 LGPL-2.1 | Chromium 138.0.7204.183; `device/amazon/duet/apps/SystemWebViewM138/SOURCE.md`. 이것을 넣은 이미지를 배포하는 사람이 소스를 제공 |
+| Noto Emoji(단색, AOSP의 컬러판 대신 `/system/fonts`에 설치) | google/fonts `8b0a1d0f`의 `ofl/notoemoji/NotoEmoji[wght].ttf`, 수정하지 않음 | OFL-1.1 | https://github.com/google/fonts ; `device/amazon/duet/emoji/SOURCE.md` |
+| 한국어 키보드(RidiKeyboard) | RIDI PAPER PRO의 LatinIME 패치 중 `java/lite/`, 수정하지 않음 | Apache-2.0 | https://github.com/INO-33/ridi-paper-pro-android-patches ; `device/amazon/duet/apps/RidiKeyboard/SOURCE.md` |
 | Browser2(RIDI PAPER PRO가 고친 AOSP 브라우저) | `patches/aosp-browser2/0001`, RIDI의 런처 아이콘은 뺌 | Apache-2.0 | https://github.com/INO-33/ridi-paper-pro-android-patches ; `patches/aosp-browser2/` |
-| 리디바탕, 선택 사항 | 이미지를 빌드하는 사람이 넣음; 이 저장소에는 없음 | OFL-1.1 | `device/amazon/pw3/fonts/RIDIBATANG.md` |
+| 리디바탕, 선택 사항 | 이미지를 빌드하는 사람이 넣음; 이 저장소에는 없음 | OFL-1.1 | `device/amazon/duet/fonts/RIDIBATANG.md` |
 | SwiftShader / Subzero | AOSP 8.1에 들어 있는 그대로 | Apache-2.0; Subzero는 NCSA | AOSP `external/swiftshader`, 그리고 `patches/aosp-swiftshader` |
-| 잠자기 화면 삽화 | GPT 이미지 모델로 생성(2026-10-15) | Apache-2.0, 이 프로젝트와 함께; 생성 결과의 권리는 사용자에게(OpenAI 이용 약관) | `device/amazon/pw3/sleep/` |
-| 홈 화면 아이콘 세 개(Material Symbols) | `@material-symbols/svg-400` 0.37.0의 채운 아이콘 세 개, 수정하지 않음; 검은 둥근 타일에 얹어 VectorDrawable로 변환 | Apache-2.0 | https://registry.npmjs.org/@material-symbols/svg-400 ; `device/amazon/pw3/launcher-icons/PW3-SOURCE.md` |
+| 잠자기 화면 삽화 | GPT 이미지 모델로 생성(2026-10-15) | Apache-2.0, 이 프로젝트와 함께; 생성 결과의 권리는 사용자에게(OpenAI 이용 약관) | `device/amazon/duet/sleep/` |
+| 홈 화면 아이콘 세 개(Material Symbols) | `@material-symbols/svg-400` 0.37.0의 채운 아이콘 세 개, 수정하지 않음; 검은 둥근 타일에 얹어 VectorDrawable로 변환 | Apache-2.0 | https://registry.npmjs.org/@material-symbols/svg-400 ; `device/amazon/duet/launcher-icons/SOURCE.md` |
 
 이미지의 "설정 > 정보 > 법률 정보"에 파일마다의 라이선스가 나옵니다.
 
@@ -27,7 +27,7 @@
 | Linux 커널(`zImage`) | Lab126 3.0.35 + 이 프로젝트의 패치 | GPL-2.0-only | 위와 같음 |
 | 핸드오프 모듈, 로더, 도우미, 설치기 | 이 프로젝트 | GPL-2.0-only | `boot/`, `installer/` |
 | 공개 initramfs의 AOSP 프로그램(`init` 등) | `android-8.1.0_r81` | Apache-2.0 | AOSP |
-| musl(도우미와 `pw3-unpack`에 정적 링크) | 1.2.5 | MIT | https://musl.libc.org/releases/musl-1.2.5.tar.gz |
+| musl(도우미와 `duet-unpack`에 정적 링크) | 1.2.5 | MIT | https://musl.libc.org/releases/musl-1.2.5.tar.gz |
 | zstd 압축 해제 라이브러리 | 1.5.6 | BSD-3-Clause 또는 GPL-2.0-only(이 프로젝트는 BSD-3-Clause로 사용) | https://github.com/facebook/zstd/releases/tag/v1.5.6 |
 | SHA-256 구현 | Brad Conte | 퍼블릭 도메인 | https://github.com/B-Con/crypto-algorithms |
 | Mozilla 루트 인증서 모음(curl 추출판) | 2026-09-25 | MPL-2.0 | https://curl.se/ca/cacert-2026-09-25.pem (파일 자체가 소스 형태) |
@@ -67,7 +67,7 @@ readom V40 시스템 이미지의 `/etc/NOTICE.html.gz`에서 읽었습니다(20
 - GitHub 릴리스마다 이미지 안 모든 copyleft 파일의 소스를 붙입니다. `tools/collect-copyleft-sources.py`가 이미지의 NOTICE를 파일 하나하나 추적해 만들고, 빌드에 쓰인 바로 그 소스인지 확인합니다:
   - AOSP 프로젝트 소스 꾸러미;
   - Amazon 커널 소스 원본;
-  - `device/amazon/pw3/apps/sources.json`이 이 디렉터리의 모듈에 대해 밝힌 상류 소스;
+  - `device/amazon/duet/apps/sources.json`이 이 디렉터리의 모듈에 대해 밝힌 상류 소스;
   - `SOURCES.md`: 파일마다 대응하는 소스.
 - 릴리스 태그 시점의 이 저장소 내용(패치, 설정, 빌드 스크립트, 핸드오프 모듈)이 그 소스의 나머지입니다.
 - Chromium 소스 꾸러미는 6.7 GB로 GitHub의 파일당 한도를 넘으므로 서면 제안(최소 3년 유효)으로 대신하며, `SOURCES.md`에 적습니다.

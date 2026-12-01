@@ -29,6 +29,6 @@
   ],
   "device_archive_max": 12582912,
   "footprint_profile": "vexpress",
-  "module_kernel_source": "/home/builder/pw3-build/linux-loader-stage",
-  "module_kernel_output": "/home/builder/pw3-build/out-loader-stage"
+  "module_kernel_source": "/home/builder/duet-build/linux-loader-stage",
+  "module_kernel_output": "/home/builder/duet-build/out-loader-stage"
 }

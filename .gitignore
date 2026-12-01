@@ -51,9 +51,9 @@ userdata.img
 *.art
 
 # Other projects' releases the image carries unmodified are fetched, not kept:
-# tools/fetch-prebuilts.py (list: device/amazon/pw3/apps/prebuilts.json).
+# tools/fetch-prebuilts.py (list: device/amazon/duet/apps/prebuilts.json).
 *.apk
 .fetch-*
 
-# RIDI's font is not part of this repository; see device/amazon/pw3/fonts/RIDIBATANG.md.
-/device/amazon/pw3/fonts/RIDIBatang.otf
+# RIDI's font is not part of this repository; see device/amazon/duet/fonts/RIDIBATANG.md.
+/device/amazon/duet/fonts/RIDIBatang.otf

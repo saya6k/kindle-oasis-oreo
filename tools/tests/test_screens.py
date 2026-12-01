@@ -33,7 +33,7 @@ DOCS = (ROOT / 'README.md', ROOT / 'README.en.md',
 # should be added here deliberately, with its own look at what it shows.
 CODE = (ROOT / 'boot/launcher/helper.c',      # before Android starts
         ROOT / 'installer/install/kindle.c')  # during installation
-# PW3_SCREEN_* names that are not screens: the layout constants the generator
+# DUET_SCREEN_* names that are not screens: the layout constants the generator
 # writes into the same header. They have to be named, because the alternative
 # -- keeping only the names that are screens -- is what made the check below
 # unable to fail.
@@ -182,10 +182,10 @@ def main():
         if not path.is_file():
             check(False, '%s is missing' % path)
             continue
-        used.update(re.findall(r'PW3_SCREEN_([A-Z][A-Z0-9_]*)\b', path.read_text()))
+        used.update(re.findall(r'DUET_SCREEN_([A-Z][A-Z0-9_]*)\b', path.read_text()))
     # Only the layout constants are dropped. Intersecting with the screens
     # that are drawn, which is what this did, removed exactly the names the
-    # next check is looking for, so it could not fail: PW3_SCREEN_E999 in
+    # next check is looking for, so it could not fail: DUET_SCREEN_E999 in
     # kindle.c passed all 52 checks.
     used -= NOT_SCREENS
     check(used <= set(names),

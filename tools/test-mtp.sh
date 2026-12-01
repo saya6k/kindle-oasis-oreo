@@ -28,7 +28,7 @@ na() { echo "--   $1${2:+  ($2)}"; unknown=$((unknown+1)); }
 
 work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
-name="pw3-mtp-test-${MB}m.bin"
+name="duet-mtp-test-${MB}m.bin"
 sent="$work/$name"
 back="$work/back.bin"
 

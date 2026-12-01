@@ -1,5 +1,5 @@
-#ifndef PW3_SMOKE_ISOLATION_GUARD_H
-#define PW3_SMOKE_ISOLATION_GUARD_H
+#ifndef DUET_SMOKE_ISOLATION_GUARD_H
+#define DUET_SMOKE_ISOLATION_GUARD_H
 #include <stdint.h>
 #include <string.h>
 /* Read-only link membership checks for Linux 3.0's regular-file netns ABI.

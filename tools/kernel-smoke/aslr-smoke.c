@@ -28,7 +28,7 @@ static void check(int ok, const char *name) {
 }
 static int isolated(void) {
     struct utsname u; struct statfs s;
-    return !uname(&u) && strstr(u.release, "-pw3-core-smoke") &&
+    return !uname(&u) && strstr(u.release, "-duet-core-smoke") &&
         !strcmp(u.machine, "armv7l") && !statfs("/", &s) &&
         ((unsigned long)s.f_type == 0x858458f6UL || (unsigned long)s.f_type == 0x01021994UL);
 }

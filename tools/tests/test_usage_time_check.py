@@ -37,7 +37,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PATCH = ROOT / 'patches/aosp-frameworks-base/0050-pw3-a-scheduling-gap-is-not-a-clock-change.patch'
+PATCH = ROOT / 'patches/aosp-frameworks-base/0050-duet-a-scheduling-gap-is-not-a-clock-change.patch'
 THRESHOLD = 2000          # TIME_CHANGE_THRESHOLD_MILLIS
 WALL0 = 1_700_000_000_000
 failures = []
@@ -246,6 +246,6 @@ for message in failures:
     print('FAIL', message)
 if failures:
     sys.exit(1)
-print('PW3_USAGE_TIME_CHECK_PASS  8000 scheduling gaps 0 false positives, '
+print('DUET_USAGE_TIME_CHECK_PASS  8000 scheduling gaps 0 false positives, '
       '10 real changes all caught once, 5 sub-threshold changes quiet, '
       'and the old code reproduces the logged signature')

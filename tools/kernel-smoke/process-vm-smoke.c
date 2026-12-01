@@ -251,13 +251,13 @@ static void release_tests(void) {
 int main(int argc,char **argv) {
     struct utsname uts;struct statfs fs;
     if(argc!=2||strcmp(argv[1],"--run-isolated")||getuid()!=0||getppid()!=1||
-       uname(&uts)||strcmp(uts.machine,"armv7l")||!strstr(uts.release,"-pw3-core-smoke")||statfs("/",&fs)||
+       uname(&uts)||strcmp(uts.machine,"armv7l")||!strstr(uts.release,"-duet-core-smoke")||statfs("/",&fs)||
        ((unsigned long)fs.f_type!=0x858458f6UL&&(unsigned long)fs.f_type!=0x01021994UL)) {
         fputs("process-vm-smoke: isolated ARM RAM-root guard refused\n",stderr);return 77;
     }
     setvbuf(stdout,NULL,_IONBF,0);alarm(30);
     abi_tests();vector_tests();fault_tests();context_tests();credentials_tests();cow_tests();racing_tests();release_tests();
     printf("process-vm-smoke SUMMARY: checks=%u failed=%u\n",checks,failures);
-    puts(failures?"PW3_PROCESS_VM_FAIL":"PW3_PROCESS_VM_PASS");
+    puts(failures?"DUET_PROCESS_VM_FAIL":"DUET_PROCESS_VM_PASS");
     return failures?1:0;
 }

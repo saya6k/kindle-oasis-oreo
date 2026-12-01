@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef PWS_ALLOCATION_RANGES_H
 #define PWS_ALLOCATION_RANGES_H
-#include "pw3_plan.h"
+#include "duet_plan.h"
 /* Exclude every byte the pinned decompressor or copy destinations may write.
  * Physical pages still come exclusively from the live kernel allocator. */
 static int pws_allocation_allowed(pw_u32 base,pw_u32 footprint_end,

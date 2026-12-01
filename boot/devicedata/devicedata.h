@@ -18,8 +18,8 @@
  * directory of captured files in tests). Every function returns 0 or -1 and
  * then names the failed check in `why`.
  */
-#ifndef PW3_DEVICEDATA_H
-#define PW3_DEVICEDATA_H
+#ifndef DUET_DEVICEDATA_H
+#define DUET_DEVICEDATA_H
 #include <stddef.h>
 #include <stdint.h>
 
@@ -52,8 +52,8 @@ extern const struct dd_profile dd_duet_5_16_2_1_1;
 /* What the build fixes. */
 struct dd_build {
     const char *cmdline;         /* complete kernel command line; starts with the profile's stock part */
-    const char *preinit_conf;    /* pw3-preinit.conf without the fat_* and block= lines */
-    const char *data_path;       /* data image, relative to the user FAT; NULL: no pw3-testdata.conf */
+    const char *preinit_conf;    /* duet-preinit.conf without the fat_* and block= lines */
+    const char *data_path;       /* data image, relative to the user FAT; NULL: no duet-testdata.conf */
     uint32_t data_size;          /* its size in bytes */
 };
 

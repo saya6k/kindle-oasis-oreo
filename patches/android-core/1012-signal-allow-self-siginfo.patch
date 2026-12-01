@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] signal: allow a thread to resend its own siginfo
 
 Backport upstream 66dd34ad31e5963d72a700ec3f2449291d322921.

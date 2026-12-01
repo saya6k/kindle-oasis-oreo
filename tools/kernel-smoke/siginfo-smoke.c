@@ -72,7 +72,7 @@ int main(int argc, char **argv)
     struct statfs fs;
     if (argc != 2 || strcmp(argv[1], "--run-isolated") || getuid() != 0 ||
         getppid() != 1 || uname(&uts) || strcmp(uts.machine, "armv7l") ||
-        !strstr(uts.release, "-pw3-core-smoke") || statfs("/", &fs) ||
+        !strstr(uts.release, "-duet-core-smoke") || statfs("/", &fs) ||
         ((unsigned long)fs.f_type != 0x858458f6UL &&
          (unsigned long)fs.f_type != 0x01021994UL)) {
         fprintf(stderr, "siginfo-smoke: isolated ARM RAM-root guard refused\n");

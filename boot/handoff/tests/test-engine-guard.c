@@ -20,4 +20,4 @@ int main(void){struct pws_native_report r=observed;unsigned i;PASS(sizeof(r)==26
     r=observed;r.gate[9]=0;r.usb_sampled=0;PASS(pws_engine_fields_ok(&r));PASS(!pws_usb_idle(&r));
     r=observed;r.dcp_ctrl|=0x40000000;PASS(pws_engine_fields_ok(&r));PASS(!pws_dcp_idle(&r));
     r=observed;r.dcp_ctrl|=0x80000000;PASS(pws_engine_fields_ok(&r));
-    printf("PW3_ENGINE_GUARD_PASS checks=%u observed_fixture=1\n",checks);return 0;}
+    printf("DUET_ENGINE_GUARD_PASS checks=%u observed_fixture=1\n",checks);return 0;}

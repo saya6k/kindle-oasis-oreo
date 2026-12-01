@@ -5,7 +5,7 @@
 `config/android-core.config` says what this port needs of any kernel it runs on;
 `config/models/<model>.config` says what is true of one machine. The split exists
 because the one list silently produced a kernel for another Kindle that called
-itself `-lab126-pw3-android81` and asked for a Wi-Fi chip that board does not
+itself `-lab126-duet-android81` and asked for a Wi-Fi chip that board does not
 have (readom:docs/design/porting-to-other-models.md section 6).
 
 Nothing in a build notices either half going wrong:
@@ -159,7 +159,7 @@ EXPECTED_OVERRIDES = {'smoke': set(), 'loader-stage': {'CONFIG_MODULES'}}
 
 
 def generator():
-    spec = importlib.util.spec_from_file_location('pw3_make_test_kernel_config', GENERATOR)
+    spec = importlib.util.spec_from_file_location('duet_make_test_kernel_config', GENERATOR)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

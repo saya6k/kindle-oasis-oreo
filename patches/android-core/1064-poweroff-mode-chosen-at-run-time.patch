@@ -40,9 +40,9 @@ Not run on the device yet when this patch was written.
 +		max77696_write_masked(me->i2c, GLBLCNFG2_REG,
 +				GLBLCNFG2_RTCAWK_MASK | GLBLCNFG2_WDWK_MASK | GLBLCNFG2_MROWK_MASK, 0);
 +		max77696_read(me->i2c, GLBLCNFG2_REG, &cnfg2);
-+		printk(KERN_CRIT "pw3-poweroff: mode 1, GLBLCNFG2 0x%02x\n", cnfg2);
++		printk(KERN_CRIT "duet-poweroff: mode 1, GLBLCNFG2 0x%02x\n", cnfg2);
 +	} else {
-+		printk(KERN_CRIT "pw3-poweroff: mode %d\n", poweroff_mode);
++		printk(KERN_CRIT "duet-poweroff: mode %d\n", poweroff_mode);
 +	}
  	rc_clear = max77696_write(me->i2c, GLBLCNFG0_REG, 0);
 -	rc_shdn = max77696_write(me->i2c, GLBLCNFG0_REG, GLBLCNFG0_FSHDN | GLBLCNFG0_SFTPDRR);

@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def apply_series(source, patches):
-    ledger_path = source / '.pw3-applied-patches.json'
+    ledger_path = source / '.duet-applied-patches.json'
     expected = [{'name': p.name, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in patches]
     recorded = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
     if recorded != expected[:len(recorded)]:

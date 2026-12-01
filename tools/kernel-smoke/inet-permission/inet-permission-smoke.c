@@ -139,7 +139,7 @@ int main(int argc,char **argv) {
     struct utsname un;struct stat st;struct sg_links after;char cpu[8192];unsigned i;
     int bad=0,status;pid_t child;setvbuf(stdout,NULL,_IONBF,0);
     if(argc!=2 || strcmp(argv[1],"--run-isolated"))return 64;
-    if(geteuid() || uname(&un) || !strstr(un.release,"-pw3-core-smoke") || strncmp(un.machine,"arm",3) ||
+    if(geteuid() || uname(&un) || !strstr(un.release,"-duet-core-smoke") || strncmp(un.machine,"arm",3) ||
        read_file("/proc/cpuinfo",cpu,sizeof(cpu))<0 || !strstr(cpu,"ARM-Versatile Express")) {
         fputs("inet-permission-smoke REFUSED: disposable VExpress smoke kernel required\n",stderr);return 77;
     }

@@ -4,13 +4,13 @@
 On 2026-10-21 V65 installed and then refused to start. The reason, in the kernel
 log:
 
-    pw3-init-check path="/dev/block/dm-3" dev=tmpfs ino=973
-      scontext=u:r:pw3_init_check:s0
-      tcontext=u:object_r:pw3_report_block_device:s0
+    duet-init-check path="/dev/block/dm-3" dev=tmpfs ino=973
+      scontext=u:r:duet_init_check:s0
+      tcontext=u:object_r:duet_report_block_device:s0
       tclass=blk_file permissive=0
 
 The report area's device is labelled apart from the two image devices, so that
-only `pw3_boot_report` may write it (`file_contexts`). `pw3_init_check` holds
+only `duet_boot_report` may write it (`file_contexts`). `duet_init_check` holds
 `allow ... dm_device:blk_file getattr`, which covers dm-0 and dm-1 -- dm-2 carries
 `userdata_block_device` in the same file -- but not that separate label -- and InitCheck.cpp stat()s dm-3. In enforcing mode the
 stat failed, a long `&&` chain went false, and the start was refused with a
@@ -26,7 +26,7 @@ for the label that comes back. That is a static question with a static answer.
 The first version of this checked the named path and nothing else, and the
 device found what it had missed within minutes of V66 starting:
 
-    pw3-boot-report name="block" scontext=u:r:pw3_boot_report:s0
+    duet-boot-report name="block" scontext=u:r:duet_boot_report:s0
       tcontext=u:object_r:block_device:s0 tclass=dir permissive=0
 
 Opening /dev/block/dm-3 walks /dev/block first, and that domain had a rule for
@@ -68,18 +68,18 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-POLICY = ROOT / 'device/amazon/pw3/sepolicy'
+POLICY = ROOT / 'device/amazon/duet/sepolicy'
 
 # The programs that run in a domain of their own, and where their source is.
 # A domain with no entry here is not checked, so adding a program means adding
 # a line -- which is the point: the list is what somebody has looked at.
 DOMAINS = {
-    'pw3_init_check': ['device/amazon/pw3/initcheck/InitCheck.cpp'],
-    'pw3_boot_report': ['device/amazon/pw3/initcheck/BootReport.cpp'],
-    'pw3_system_verify': ['device/amazon/pw3/verify/SystemVerify.cpp'],
-    'pw3_fg_state': ['device/amazon/pw3/fuelgauge/FgState.cpp',
-                     'device/amazon/pw3/fuelgauge/main.cpp'],
-    'pw3_kindle_assets': ['device/amazon/pw3/kindle-assets/kindle_assets.cpp'],
+    'duet_init_check': ['device/amazon/duet/initcheck/InitCheck.cpp'],
+    'duet_boot_report': ['device/amazon/duet/initcheck/BootReport.cpp'],
+    'duet_system_verify': ['device/amazon/duet/verify/SystemVerify.cpp'],
+    'duet_fg_state': ['device/amazon/duet/fuelgauge/FgState.cpp',
+                     'device/amazon/duet/fuelgauge/main.cpp'],
+    'duet_kindle_assets': ['device/amazon/duet/kindle-assets/kindle_assets.cpp'],
 }
 # Paths every domain reaches through libc or the runtime rather than by name,
 # and which the platform policy already covers for coredomain.
@@ -92,7 +92,7 @@ IGNORED = {'/dev/null', '/dev/zero', '/dev/urandom', '/dev/random', '/dev/ptmx'}
 # path that neither table labels is a failure, not a path to skip: before
 # 2026-10-21 they were skipped, and that silently excused every rule this
 # project holds for a platform-labelled node -- deleting
-# `allow pw3_init_check dm_device:blk_file getattr` broke nothing here.
+# `allow duet_init_check dm_device:blk_file getattr` broke nothing here.
 PLATFORM_CONTEXTS = (
     ('/dev/block/dm-[0-9]+', 'dm_device', 'private/file_contexts:72'),
     ('/dev/device-mapper', 'dm_device', 'private/file_contexts:82'),
@@ -106,12 +106,12 @@ PLATFORM_CONTEXTS = (
     # Not file_contexts: this is a mounted filesystem, labelled whole by
     # `genfscon functionfs / u:object_r:functionfs:s0`
     # (private/genfs_contexts:120). Its mount point and everything under it
-    # therefore carry that one type once init.pw3.usb.rc has mounted it.
+    # therefore carry that one type once init.duet.usb.rc has mounted it.
     ('/dev/usb-ffs/adb(/.*)?', 'functionfs', 'private/genfs_contexts:120'),
     # /dev and /dev/usb-ffs are not in file_contexts: init mounts /dev as tmpfs
     # with this context and mkdir inherits it, which is also what the V66 denial
     # reported for the parent it was refused (dev=tmpfs).
-    ('/dev/usb-ffs', 'device', 'init.pw3.usb.rc mkdir, on the /dev tmpfs'),
+    ('/dev/usb-ffs', 'device', 'init.duet.usb.rc mkdir, on the /dev tmpfs'),
     ('/dev', 'device', 'system/core/rootdir/init.rc, mount tmpfs /dev'),
 )
 
@@ -233,8 +233,8 @@ def rules_for(domain):
         # macro `blk_file` and `chr_file`, on the reasoning that a device node
         # of that type is reached the same way. That reasoning was wrong and the
         # consequence was a test that passed on a real regression: replacing
-        # `allow pw3_init_check pw3_report_block_device:blk_file getattr` with
-        # `r_dir_file(pw3_init_check, pw3_report_block_device)` reproduced the
+        # `allow duet_init_check duet_report_block_device:blk_file getattr` with
+        # `r_dir_file(duet_init_check, duet_report_block_device)` reproduced the
         # V65 denial and this file said nothing. Found in an adversarial review
         # on 2026-10-21. Permissions a macro does not grant are not granted.
         for match in re.finditer(r'\b(r_dir_file|rw_dir_file)\s*\(\s*([\w$]+)\s*,\s*([\w$]+)\s*\)', text):
@@ -331,7 +331,7 @@ for _wrapper, _real in WRAPPERS.items():
 # every domain in DOMAINS must appear, even with nothing in it, so that adding a
 # domain makes somebody look at both lists.
 REVIEWED = {
-    'pw3_init_check': {
+    'duet_init_check': {
         'paths': [],
         'ioctls': [
             ('dm_device', 'chr_file', [0xfd07, 0xfd0c],
@@ -341,14 +341,14 @@ REVIEWED = {
              'FBIOGET_VSCREENINFO and the EPDC query on fb0 (epdc/EpdcContract.h)'),
         ],
     },
-    'pw3_boot_report': {
+    'duet_boot_report': {
         'paths': [],
         'ioctls': [
             ('graphics_device', 'chr_file', [0x4600, 0x4602, 0x4680],
              'the fb0 queries BootReport.cpp makes for the panel summary'),
         ],
     },
-    'pw3_system_verify': {
+    'duet_system_verify': {
         'paths': [
             ('dm_device', 'blk_file', {'open', 'read', 'getattr', 'ioctl'},
              'SystemVerify.cpp:100 opens record.device, which the start wrote as '
@@ -356,8 +356,8 @@ REVIEWED = {
             ('block_device', 'dir', {'search'},
              'the directory that same open walks -- missing until 2026-10-21, which '
              'is why the background SHA256 had never run'),
-            ('pw3_system_stamp_file', 'dir', {'open', 'read'},
-             'SystemVerify.cpp:190 opens /data/pw3 to fsync it after unlinking the '
+            ('duet_system_stamp_file', 'dir', {'open', 'read'},
+             'SystemVerify.cpp:190 opens /data/duet to fsync it after unlinking the '
              'record, so that the deletion survives a power loss'),
         ],
         # BLKGETSIZE64 and BLKROGET go to a blk_file, and this policy has no
@@ -366,17 +366,17 @@ REVIEWED = {
         # backport), so `ioctl` in the allow rule is the whole requirement.
         'ioctls': [],
     },
-    'pw3_fg_state': {
+    'duet_fg_state': {
         'paths': [
-            ('sysfs_pw3_fg_snapshot', 'file', {'open', 'read'},
+            ('sysfs_duet_fg_snapshot', 'file', {'open', 'read'},
              'FgState.cpp reads the gauge snapshot, whose sysfs path genfs_contexts '
              'labels at /devices/system/wario_battery/wario_battery0/fg_android_snapshot'),
         ],
         'ioctls': [],
     },
-    # Every path kindle_assets.cpp builds is under /pw3-user (vfat), /data/vendor/pw3-sleep
+    # Every path kindle_assets.cpp builds is under /duet-user (vfat), /data/vendor/duet-sleep
     # or /data/media/0/Fonts; it names no /dev node and makes no ioctl.
-    'pw3_kindle_assets': {
+    'duet_kindle_assets': {
         'paths': [],
         'ioctls': [],
     },
@@ -532,7 +532,7 @@ for domain, sources in DOMAINS.items():
         # An extended permission rule decides *which* commands; the ordinary
         # rule decides whether ioctl is allowed at all, and an xperm without it
         # is dead. Checking only the xperm list missed exactly that: removing
-        # `ioctl` from `allow pw3_init_check dm_device:chr_file { open read
+        # `ioctl` from `allow duet_init_check dm_device:chr_file { open read
         # ioctl }` left this file silent (review, 2026-10-21).
         reviewed += 1
         check('ioctl' in granted.get((target, klass), set()),
@@ -625,11 +625,11 @@ for domain, sources in DOMAINS.items():
 # ever stops reaching it, this test has stopped testing the thing it was written
 # for, and that must fail rather than pass quietly.
 anchor = label_of('/dev/block/dm-3', table)
-check(anchor == 'pw3_report_block_device',
+check(anchor == 'duet_report_block_device',
       f'/dev/block/dm-3 resolves to {anchor!r}; file_contexts no longer labels the report device')
-check(('pw3_report_block_device', 'blk_file') in rules_for('pw3_init_check'),
-      'pw3_init_check has no rule for pw3_report_block_device:blk_file -- this is the V65 failure')
-check('/dev/block/dm-3' in (ROOT / 'device/amazon/pw3/initcheck/InitCheck.cpp').read_text(encoding='utf-8'),
+check(('duet_report_block_device', 'blk_file') in rules_for('duet_init_check'),
+      'duet_init_check has no rule for duet_report_block_device:blk_file -- this is the V65 failure')
+check('/dev/block/dm-3' in (ROOT / 'device/amazon/duet/initcheck/InitCheck.cpp').read_text(encoding='utf-8'),
       'InitCheck.cpp no longer names /dev/block/dm-3; re-aim this test')
 # The types this policy declares for itself. AOSP does not know them, so every
 # rule for one of them is here by necessity -- which makes two things checkable
@@ -647,7 +647,7 @@ for source in POLICY.glob('*.te'):
     allowed_types |= set(re.findall(r'\b(?:r_dir_file|rw_dir_file)\s*\(\s*[\w$]+\s*,\s*([\w$]+)\s*\)', body))
     # A type_transition both uses a type and puts it on something: it is how an
     # inode created in a domain gets a type when no file_contexts entry can
-    # reach it. pw3_storage.te labels pre-init's loop backing nodes that way,
+    # reach it. duet_storage.te labels pre-init's loop backing nodes that way,
     # because AOSP init mounts a new /dev over the inodes they were made on and
     # restorecon never sees them.
     transitions = set(re.findall(r'type_transition\s+[\w]+\s+[\w]+:[\w]+\s+([\w]+)', body))
@@ -679,19 +679,19 @@ for name in sorted(declared):
 # AOSP has never heard of these types, so every rule for one of them is, which
 # is what makes the pairs checkable at all.
 TYPE_USERS = [
-    ('hal_light', 'sysfs_pw3_fl_lot', 'file', {'open', 'read'},
-     'lights.c select_steps() opens PW3_FL_LOT_INPUT and reads it to pick the light table'),
-    ('hal_power', 'sysfs_pw3_bl_power', 'file', {'open', 'write'},
+    ('hal_light', 'sysfs_duet_fl_lot', 'file', {'open', 'read'},
+     'lights.c select_steps() opens DUET_FL_LOT_INPUT and reads it to pick the light table'),
+    ('hal_power', 'sysfs_duet_bl_power', 'file', {'open', 'write'},
      'power.c opens /sys/class/backlight/max77696-bl/bl_power O_WRONLY to blank the frontlight'),
-    ('hal_power', 'sysfs_pw3_cpu_min_freq', 'file', {'open', 'write'},
+    ('hal_power', 'sysfs_duet_cpu_min_freq', 'file', {'open', 'write'},
      'power.c raises the lowest CPU frequency for PowerHint.LAUNCH'),
-    ('system_server', 'sysfs_pw3_power', 'file', {'open', 'read', 'write'},
+    ('system_server', 'sysfs_duet_power', 'file', {'open', 'read', 'write'},
      'libsuspend writes /sys/power/state and reads /sys/power/wakeup_count'),
-    ('ueventd', 'pw3_private_firmware_file', 'file', {'open', 'read'},
+    ('ueventd', 'duet_private_firmware_file', 'file', {'open', 'read'},
      'ueventd is the only reader of the per-device calibration and waveform assets'),
-    ('ueventd', 'pw3_private_firmware_file', 'dir', {'search', 'read'},
+    ('ueventd', 'duet_private_firmware_file', 'dir', {'search', 'read'},
      'and it has to walk and list that tree to find them'),
-    ('pw3_init_check', 'pw3_data_config_file', 'file', {'open', 'read'},
+    ('duet_init_check', 'duet_data_config_file', 'file', {'open', 'read'},
      'InitCheck.cpp reads the pre-init configuration left in the RAM root'),
 ]
 for who, what, klass, perms, why in TYPE_USERS:
@@ -707,8 +707,8 @@ check(sorted(DOMAINS) == OWN_DOMAINS,
       f'this port declares the domains {OWN_DOMAINS} and this test covers {sorted(DOMAINS)}; '
       f'a domain nobody checks is where the next one of these goes')
 # The V66 failure, pinned the same way: the directory, not the node.
-check('search' in rules_for('pw3_boot_report').get(('block_device', 'dir'), set()),
-      'pw3_boot_report has no `block_device:dir search` -- this is the V66 failure: it '
+check('search' in rules_for('duet_boot_report').get(('block_device', 'dir'), set()),
+      'duet_boot_report has no `block_device:dir search` -- this is the V66 failure: it '
       'could not walk /dev/block, so the report area was never written on any start')
 check(parents('/dev/block/dm-3') == ['/dev', '/dev/block'],
       f'parents() no longer walks the path: {parents("/dev/block/dm-3")}')
@@ -718,7 +718,7 @@ check(label_of('/dev/block', table) == 'block_device' and label_of('/dev', table
 # extraction that quietly finds nothing checks nothing while still passing,
 # which is the shape of every defect this file is about.
 report_calls = calls_for('/dev/block/dm-3',
-                         (ROOT / 'device/amazon/pw3/initcheck/BootReport.cpp')
+                         (ROOT / 'device/amazon/duet/initcheck/BootReport.cpp')
                          .read_text(encoding='utf-8').splitlines())[0]
 report_names = sorted({name for name, _ in report_calls})
 check(report_names == ['open', 'stat'],
@@ -732,7 +732,7 @@ for message in failures:
     print('FAIL', message)
 if failures:
     sys.exit(1)
-print(f'PW3_SEPOLICY_DEVICE_PATHS_PASS  {len(DOMAINS)} of this port\'s {len(OWN_DOMAINS)} own '
+print(f'DUET_SEPOLICY_DEVICE_PATHS_PASS  {len(DOMAINS)} of this port\'s {len(OWN_DOMAINS)} own '
       f'domains, {checked} /dev paths all resolved to a label, {reached} calls checked against '
       f'the permissions they need, every parent directory granted search, {reviewed} '
       f'hand-read accesses checked too')

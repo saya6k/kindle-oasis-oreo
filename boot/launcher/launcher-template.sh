@@ -11,7 +11,7 @@ B=/bin/busybox
 SELF=/mnt/us/documents/PW3-First-Kernel.sh
 [ "$#" -le 1 ]
 # Where this run's evidence goes: one folder per tap, named for the time. The
-# helper is compiled with the same prefix (PW3_OUTPUT_PREFIX in helper.c) and
+# helper is compiled with the same prefix (DUET_OUTPUT_PREFIX in helper.c) and
 # refuses anything else, and the release entry's prefix is inside the folder the
 # installer owns, which is why the directory above it is made first. The name is
 # settled here; the folders themselves are made after the traps, below.
@@ -21,7 +21,7 @@ suffix=${OUT#@LOGPREFIX@}
 case "$suffix" in ''|*[!0-9TZ-]*) exit 77;; esac
 [ "${#suffix}" -ge 2 ] && [ "${#suffix}" -le 80 ]
 [ ! -e "$OUT" ] && [ ! -L "$OUT" ]
-TMP=/tmp/pw3-first-kernel-launch-$$
+TMP=/tmp/duet-first-kernel-launch-$$
 tmp_created=0
 helper_verified=0
 stop_asked=0
@@ -85,7 +85,7 @@ unpack_helper() {
     [ -f "$SELF" ] && [ ! -L "$SELF" ] || return 1
     "$B" mkdir "$TMP" || return 1
     tmp_created=1
-    "$B" sed '1,/^__PW3_FIRST_KERNEL_HELPER_BASE64__$/d' "$SELF" | "$B" base64 -d > "$TMP/helper" || return 1
+    "$B" sed '1,/^__DUET_FIRST_KERNEL_HELPER_BASE64__$/d' "$SELF" | "$B" base64 -d > "$TMP/helper" || return 1
     hash=$("$B" sha256sum "$TMP/helper" | "$B" cut -d ' ' -f 1) || return 1
     [ "$hash" = @HELPER_HASH@ ] || return 1
     "$B" chmod 0700 "$TMP/helper" || return 1
@@ -102,7 +102,7 @@ fi
 exec > "$OUT/launcher.log" 2>&1
 # Bring your own device: the Oasis 1 image carries no Amazon artwork or fonts.
 # Its sleep pictures and reading fonts are copied from this Kindle's own system
-# into the store Android reads (device/amazon/pw3/kindle-assets), once each,
+# into the store Android reads (device/amazon/duet/kindle-assets), once each,
 # and a failure here is never a reason not to start.
 # Copied under a temporary name and then renamed: a copy cut short (a full
 # store, a tap that was stopped) leaves no file under the real name, so the
@@ -123,7 +123,7 @@ kindle_assets() {
     [ -f "$A/power/off.png" ] || [ ! -f "$S/bg_shipping.png" ] || asset_copy "$S/bg_shipping.png" "$A/power/off.png" || return 0
     [ -f "$A/power/battery.png" ] || [ ! -f "$S/bg_critbatt.png" ] || asset_copy "$S/bg_critbatt.png" "$A/power/battery.png" || return 0
     # The settings booklet's icons, for the Android reader settings to look like the
-    # Kindle's (aosp-settings 0015); pw3-kindle-assets takes them out of the jar.
+    # Kindle's (aosp-settings 0015); duet-kindle-assets takes them out of the jar.
     U=/opt/amazon/ebook/booklet/settings-assets.jar
     [ -f "$A/kindle-ui/settings-assets.jar" ] || [ ! -f "$U" ] || asset_copy "$U" "$A/kindle-ui/settings-assets.jar" || return 0
     for f in /usr/java/lib/fonts/Bookerly*.ttf /usr/java/lib/fonts/Amazon-Ember-*.ttf \
@@ -141,5 +141,5 @@ set +e
 helper_exit=$?
 set -e
 exit "$helper_exit"
-__PW3_FIRST_KERNEL_HELPER_BASE64__
+__DUET_FIRST_KERNEL_HELPER_BASE64__
 @BASE64@

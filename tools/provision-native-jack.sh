@@ -3,15 +3,15 @@
 # The Jack server, host javac and Doclava/javadoc use this runtime. Other AOSP Java tools retain
 # the bundled x86 JVM and JNI libraries, with interpreted host bytecode.
 set -euo pipefail
-[[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
+[[ "$(uname -s)" == Linux && "$(hostname)" == lima-duet ]] || exit 1
 root=/srv/aosp-x86
 # On an x86-64 Linux host the chroot's own architecture is the host's: AOSP's
 # bundled x86 JDK runs natively there, so there is nothing to lend it and no
 # interpreter-only wrapper to install (host-art/java exists for QEMU). Jack is
 # started on that JDK by start-native-jack.sh.
 if [[ "$(uname -m)" == x86_64 ]]; then
-  sudo rm -rf "$root/opt/pw3-java-tools"
-  sudo mkdir -p "$root/opt/pw3-java-tools"
+  sudo rm -rf "$root/opt/duet-java-tools"
+  sudo mkdir -p "$root/opt/duet-java-tools"
   echo 'x86-64 host: AOSP Java tools run natively; nothing to provision.'
   exit 0
 fi
@@ -52,11 +52,11 @@ dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' \
   openjdk-8-jdk-headless openjdk-8-jre-headless \
   > /mnt/build-share/logs/native-jack-packages.txt
 echo 'ARM64 Java 8 executes inside the build chroot; Jack has not been restarted.'
-sudo mkdir -p "$root/opt/pw3-java-tools"
-if [[ ! -L "$root/opt/pw3-java-tools/javac" ]]; then
-  sudo ln -s "$jdk/bin/javac" "$root/opt/pw3-java-tools/javac"
+sudo mkdir -p "$root/opt/duet-java-tools"
+if [[ ! -L "$root/opt/duet-java-tools/javac" ]]; then
+  sudo ln -s "$jdk/bin/javac" "$root/opt/duet-java-tools/javac"
 fi
-[[ "$(readlink "$root/opt/pw3-java-tools/javac")" == "$jdk/bin/javac" ]]
-sudo install -m 0755 /mnt/port/tools/host-art/java "$root/opt/pw3-java-tools/java"
-sudo install -m 0755 /mnt/port/tools/host-art/jar "$root/opt/pw3-java-tools/jar"
-sudo install -m 0755 /mnt/port/tools/host-art/javadoc "$root/opt/pw3-java-tools/javadoc"
+[[ "$(readlink "$root/opt/duet-java-tools/javac")" == "$jdk/bin/javac" ]]
+sudo install -m 0755 /mnt/port/tools/host-art/java "$root/opt/duet-java-tools/java"
+sudo install -m 0755 /mnt/port/tools/host-art/jar "$root/opt/duet-java-tools/jar"
+sudo install -m 0755 /mnt/port/tools/host-art/javadoc "$root/opt/duet-java-tools/javadoc"

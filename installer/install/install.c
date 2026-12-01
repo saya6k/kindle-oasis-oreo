@@ -426,10 +426,10 @@ static int write_state(struct run *r)
 
 /* ---- unpacking ---- */
 
-static void unpack_progress(void *ctx, enum pw3_unpack_phase phase, uint64_t done, uint64_t total)
+static void unpack_progress(void *ctx, enum duet_unpack_phase phase, uint64_t done, uint64_t total)
 {
 	struct run *r = ctx;
-	enum inst_step step = phase == PW3_UNPACK_VERIFYING ? INST_STEP_VERIFY : r->step;
+	enum inst_step step = phase == DUET_UNPACK_VERIFYING ? INST_STEP_VERIFY : r->step;
 	show(r, step, done, total);
 }
 
@@ -440,9 +440,9 @@ static int system_before_write(void *ctx)
 	return write_state(r);
 }
 
-static enum pw3_unpack_result unpack(struct run *r, const char *input, const struct inst_image *in, const char *output,
+static enum duet_unpack_result unpack(struct run *r, const char *input, const struct inst_image *in, const char *output,
 				     const struct inst_image *out, enum inst_step step, int (*before_write)(void *),
-				     struct pw3_unpack_job *job)
+				     struct duet_unpack_job *job)
 {
 	memset(job, 0, sizeof(*job));
 	job->input = input;
@@ -455,22 +455,22 @@ static enum pw3_unpack_result unpack(struct run *r, const char *input, const str
 	job->progress_ctx = r;
 	job->before_write = before_write;
 	r->step = step;
-	enum pw3_unpack_result e = pw3_unpack(job);
+	enum duet_unpack_result e = duet_unpack(job);
 	say(r, "unpack %s -> %s: %d%s%s%s%s", input, output, (int)e, job->detail ? " " : "", job->detail ? job->detail : "",
 	    job->sys_errno ? ": " : "", job->sys_errno ? strerror(job->sys_errno) : "");
 	return e;
 }
 
-static enum inst_code unpack_failure(struct run *r, enum pw3_unpack_result e, const struct pw3_unpack_job *job,
+static enum inst_code unpack_failure(struct run *r, enum duet_unpack_result e, const struct duet_unpack_job *job,
 				     const char *what)
 {
 	switch (e) {
-	case PW3_UNPACK_NO_SPACE:
+	case DUET_UNPACK_NO_SPACE:
 		r->res->short_bytes = job->space_needed;
 		return stop(r, INST_E_NO_SPACE, job->sys_errno, "%s: %s", what, job->detail);
-	case PW3_UNPACK_PAYLOAD_INVALID:
+	case DUET_UNPACK_PAYLOAD_INVALID:
 		return stop(r, INST_E_RELEASE, 0, "%s: %s", what, job->detail);
-	case PW3_UNPACK_NO_MEMORY:
+	case DUET_UNPACK_NO_MEMORY:
 		return stop(r, INST_E_MEMORY, 0, "%s: %s", what, job->detail);
 	default:
 		return stop(r, INST_E_IO, job->sys_errno, "%s: %s", what, job->detail ? job->detail : "failed");
@@ -828,7 +828,7 @@ static enum inst_code prepare_paths(struct run *r)
 	    path(r->download_payload, r->download_dir, r->rel->payload_name) ||
 	    snprintf(r->part_path, PATH_MAX, "%s.part", r->download_payload) >= PATH_MAX ||
 	    path(r->ca_path, r->paths->work, "ca-bundle.pem") || path(r->template_path, r->paths->work, "data-template.zst") ||
-	    path(r->report_path, r->dir, PW3_REPORT_NAME))
+	    path(r->report_path, r->dir, DUET_REPORT_NAME))
 		return stop(r, INST_E_IO, ENAMETOOLONG, "path too long");
 	if ((mkdir(r->dir, 0755) && errno != EEXIST) || (mkdir(r->download_dir, 0755) && errno != EEXIST))
 		return stop(r, INST_E_IO, errno, "cannot make the android folder");
@@ -837,7 +837,7 @@ static enum inst_code prepare_paths(struct run *r)
 
 /* What Android left in the report area for this side to read: whether there is
  * a report, which Android start wrote it, and the reason PID 1 refused to start
- * when that is what the report is (PW3_REPORT_STOP). The body holds a great
+ * when that is what the report is (DUET_REPORT_STOP). The body holds a great
  * deal more, and all of it is for people -- the launcher has already copied it
  * into the folder a reader can hand on (helper.c) before this runs.
  *
@@ -847,7 +847,7 @@ static enum inst_code prepare_paths(struct run *r)
  * existed: no report, nothing learnt.
  */
 /* The line of the report that names the build that wrote it. Not in
- * ReportArea.h with PW3_REPORT_STOP and PW3_REPORT_BOOT_COMPLETED, although
+ * ReportArea.h with DUET_REPORT_STOP and DUET_REPORT_BOOT_COMPLETED, although
  * that is where the names the two sides must spell alike belong, because this
  * one is not a name this project chose: it is an Android property, and its
  * writer is the list of property names in BootReport.cpp, not a constant. The
@@ -855,7 +855,7 @@ static enum inst_code prepare_paths(struct run *r)
  * changes -- a 194 MB download for everybody, to add a line of text that the
  * Android side would not read. What holds the two spellings together instead is
  * a check in test_install.py over both files. */
-#define PW3_REPORT_BUILD "ro.build.version.incremental="
+#define DUET_REPORT_BUILD "ro.build.version.incremental="
 
 struct report {
 	/* The area answered: it is not there, or it is and this is what it holds.
@@ -870,7 +870,7 @@ struct report {
 	int completed;		/* the start reached sys.boot_completed=1 */
 	int made;		/* the area this installer wrote, with no start in it yet */
 	/* Which build wrote it: ro.build.version.incremental, as the sampler read
-	 * it from the running system (PW3_REPORT_BUILD). This is the whole answer
+	 * it from the running system (DUET_REPORT_BUILD). This is the whole answer
 	 * to the only question the compiling notice asks -- did *the system this
 	 * entry installs* finish compiling -- and it was in the report from the
 	 * first version of it, put there on purpose: "a report reaches whoever
@@ -886,8 +886,8 @@ struct report {
 
 static void read_report(struct run *r, struct report *out)
 {
-	static unsigned char area[PW3_REPORT_BYTES];
-	struct pw3_report parsed;
+	static unsigned char area[DUET_REPORT_BYTES];
+	struct duet_report parsed;
 	size_t got = 0;
 	int why = 0;
 	memset(out, 0, sizeof(*out));
@@ -920,12 +920,12 @@ static void read_report(struct run *r, struct report *out)
 		return;
 	}
 	out->readable = 1;
-	if (!pw3_report_parse(area, got, &parsed))
+	if (!duet_report_parse(area, got, &parsed))
 		/* Read through and not a report: an area of zeros that no start has
 		 * written, or one cut off mid-write. That is an answer too, and it is
 		 * the answer this side had before the area existed. */
 		return;
-	if (pw3_report_is_made(&parsed)) {
+	if (duet_report_is_made(&parsed)) {
 		/* The area this installer made, saying so in its body, and no start has
 		 * written over it yet. Not a report from Android, so nothing to act on
 		 * -- but its count matters: it is the count this installer planted, and
@@ -942,22 +942,22 @@ static void read_report(struct run *r, struct report *out)
 	}
 	out->found = 1;
 	out->boot = parsed.boot;
-	pw3_report_field(parsed.text, parsed.bytes, PW3_REPORT_STOP, out->stopped, sizeof(out->stopped));
+	duet_report_field(parsed.text, parsed.bytes, DUET_REPORT_STOP, out->stopped, sizeof(out->stopped));
 	/* A report is not by itself a completed start: the sampler is started on
 	 * the earliest property that means the storage is up, on purpose, because
 	 * a start that never completes is the start whose report is worth having
-	 * (pw3-boot-report.rc). It samples for two minutes and writes what it has.
+	 * (duet-boot-report.rc). It samples for two minutes and writes what it has.
 	 * So an upgrade whose compiling takes longer than that writes a report
 	 * while it is still compiling, and reading "there is a new report" as
 	 * "compiling is done" would clear the notice in the middle of the work --
 	 * which is the mistake the tap counter made and this replaced. */
 	char value[16];
-	out->completed = pw3_report_field(parsed.text, parsed.bytes, PW3_REPORT_BOOT_COMPLETED,
+	out->completed = duet_report_field(parsed.text, parsed.bytes, DUET_REPORT_BOOT_COMPLETED,
 					  value, sizeof(value)) && !strcmp(value, "1");
-	pw3_report_field(parsed.text, parsed.bytes, PW3_REPORT_BUILD, out->build, sizeof(out->build));
+	duet_report_field(parsed.text, parsed.bytes, DUET_REPORT_BUILD, out->build, sizeof(out->build));
 }
 
-/* The report area (device/amazon/pw3/report/ReportArea.h): 64 KiB that Android
+/* The report area (device/amazon/duet/report/ReportArea.h): 64 KiB that Android
  * writes by sector, so its size and its clusters must already be there and must
  * never change. Made or repaired on every tap, because an installation from
  * before it existed has to gain one, and because a file somebody deleted or
@@ -990,16 +990,16 @@ static void read_report(struct run *r, struct report *out)
  *
  * A file that cannot be read is not ours either: not knowing is the case this
  * exists for. */
-/* Through pw3_report_claim_*, not with a second copy of the rule: the header
+/* Through duet_report_claim_*, not with a second copy of the rule: the header
  * says the two sides have to apply one rule, and this file used to answer it
  * again in its own words. The two then drifted -- a file cut off inside the
  * magic became ours in the header and stayed somebody else's here, which is
  * the report channel dead for good on a device whose area was truncated. */
 static int report_area_is_ours(int fd)
 {
-	struct pw3_report_claim claim;
+	struct duet_report_claim claim;
 	unsigned char chunk[4096];
-	pw3_report_claim_begin(&claim);
+	duet_report_claim_begin(&claim);
 	for (;;) {
 		ssize_t n = read(fd, chunk, sizeof(chunk));
 		if (n < 0 && errno == EINTR)
@@ -1013,10 +1013,10 @@ static int report_area_is_ours(int fd)
 			return 0;
 		if (n == 0)
 			break;
-		pw3_report_claim_feed(&claim, chunk, (size_t)n);
+		duet_report_claim_feed(&claim, chunk, (size_t)n);
 		/* Longer than an area, so not one that was made and never written;
 		 * and a file this long is read no further. */
-		if (claim.seen > PW3_REPORT_BYTES)
+		if (claim.seen > DUET_REPORT_BYTES)
 			return 0;
 		/* The whole magic is the only answer that does not need the rest of
 		 * the file. A prefix of it is an answer about a file *shorter* than
@@ -1024,11 +1024,11 @@ static int report_area_is_ours(int fd)
 		 * that came back short of a longer file would otherwise have its
 		 * first byte taken for one. `blank` is excluded because an area of
 		 * zeros is likewise only known at the end. */
-		if (!claim.blank && claim.seen >= PW3_REPORT_MAGIC_LEN &&
-		    pw3_report_claim_ours(&claim))
+		if (!claim.blank && claim.seen >= DUET_REPORT_MAGIC_LEN &&
+		    duet_report_claim_ours(&claim))
 			return 1;
 	}
-	return pw3_report_claim_ours(&claim);
+	return duet_report_claim_ours(&claim);
 }
 
 /* Free space the store must still have after the area is there. It is not the
@@ -1051,7 +1051,7 @@ static int report_area_has_room(struct run *r, uint64_t reclaim)
 	}
 	const uint64_t unit = vfs.f_frsize ? vfs.f_frsize : vfs.f_bsize;
 	const uint64_t free_bytes = (uint64_t)vfs.f_bavail * unit + reclaim;
-	if (free_bytes < (uint64_t)PW3_REPORT_BYTES + REPORT_AREA_FREE_MIN) {
+	if (free_bytes < (uint64_t)DUET_REPORT_BYTES + REPORT_AREA_FREE_MIN) {
 		say(r, "report area: %llu bytes free, not made", (unsigned long long)free_bytes);
 		return 0;
 	}
@@ -1059,7 +1059,7 @@ static int report_area_has_room(struct run *r, uint64_t reclaim)
 }
 
 /* The count this installer plants in a new area, and so the floor for every
- * report written after it (pw3_report_build_made). The clock, not a random
+ * report written after it (duet_report_build_made). The clock, not a random
  * number: what has to be true is that a report from *before* this install
  * carries a smaller count, and the clock is the one number on this device that
  * only goes forward. Two random plants would be out of order half the time.
@@ -1080,7 +1080,7 @@ static uint32_t plant_count(struct run *r)
 }
 
 /* `plant` is the count the placeholder carries, and so the count the next start
- * writes, plus one (pw3_report_build_made). Returns 1 when it wrote one, so that
+ * writes, plus one (duet_report_build_made). Returns 1 when it wrote one, so that
  * the caller can record that count: the report this side has acted on is no
  * longer anywhere, and the start that follows writes `plant + 1` -- which, left
  * unrecorded against a stale `android=1`, is the number a first refusal usually
@@ -1127,7 +1127,7 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 	}
 	/* A file that is already the area's size still has to be looked at: being
 	 * that size is not being a usable area. PID 1 maps only one that begins
-	 * with the magic or is all zeros (pw3_report_claim_ours in TestFileInit.h),
+	 * with the magic or is all zeros (duet_report_claim_ours in TestFileInit.h),
 	 * so a report that lost one of the thirteen bytes of its magic -- the same
 	 * kind of accident the system image is guarded against -- is a file this
 	 * side used to keep because the size was right and PID 1 refuses. That is
@@ -1137,7 +1137,7 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 	 *
 	 * Such a file is known from the file itself and not from a record that this
 	 * installer made one: its first line still parses and its body still
-	 * checksums to what that line declares (pw3_report_damaged_magic), which
+	 * checksums to what that line declares (duet_report_damaged_magic), which
 	 * somebody else's file would have to carry a parseable header and a CRC32
 	 * over exactly the length it names to imitate. A record of the path would
 	 * have said yes to whatever was put at that name afterwards.
@@ -1150,9 +1150,9 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 	 * questions in one place is the point: they were separate for an hour, and
 	 * the forced path then called a report of ours with a damaged magic
 	 * somebody else's file, which is the one file that most needs replacing. */
-	if (st.st_size == (off_t)PW3_REPORT_BYTES) {
-		static unsigned char area[PW3_REPORT_BYTES];
-		struct pw3_report_claim claim;
+	if (st.st_size == (off_t)DUET_REPORT_BYTES) {
+		static unsigned char area[DUET_REPORT_BYTES];
+		struct duet_report_claim claim;
 		size_t got = 0;
 		int why = 0;
 		while (got < sizeof(area)) {
@@ -1171,11 +1171,11 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 			 * and the count over a fault that may not even repeat. Left as
 			 * it is, like a file that would not open. */
 			say(r, "report area: %u bytes at that name and unreadable after %llu: %s",
-			    PW3_REPORT_BYTES, (unsigned long long)got, strerror(why));
+			    DUET_REPORT_BYTES, (unsigned long long)got, strerror(why));
 			close(fd);
 			return 0;
 		}
-		/* The question is PID 1's: will it map this file (pw3_report_claim_ours
+		/* The question is PID 1's: will it map this file (duet_report_claim_ours
 		 * -- the magic at the front, or nothing but zeros)? Three answers, each
 		 * with its own reason:
 		 *
@@ -1190,22 +1190,22 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 		 *     else would ever fix it -- or it is somebody's file at that name,
 		 *     and is left exactly as it is.
 		 */
-		pw3_report_claim_begin(&claim);
-		pw3_report_claim_feed(&claim, area, got);
-		if (pw3_report_claim_ours(&claim) && !claim.blank) {
+		duet_report_claim_begin(&claim);
+		duet_report_claim_feed(&claim, area, got);
+		if (duet_report_claim_ours(&claim) && !claim.blank) {
 			if (!force) {
 				close(fd);
 				return 0;
 			}
 			say(r, "report area: %u bytes, ours, written again to plant the start count",
-			    PW3_REPORT_BYTES);
+			    DUET_REPORT_BYTES);
 		} else if (claim.blank)
 			say(r, "report area: %u bytes of zeros, from an installer that wrote those; made again",
-			    PW3_REPORT_BYTES);
-		else if (pw3_report_damaged_magic(area, got))
+			    DUET_REPORT_BYTES);
+		else if (duet_report_damaged_magic(area, got))
 			say(r, "report area: a report whose magic is damaged; made again so that it can be written");
 		else {
-			say(r, "report area: %u bytes at that name and not ours, left alone", PW3_REPORT_BYTES);
+			say(r, "report area: %u bytes at that name and not ours, left alone", DUET_REPORT_BYTES);
 			close(fd);
 			return 0;
 		}
@@ -1234,10 +1234,10 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 	 * than 64 KiB of zeros. Zeros say nothing about whose file they are, so one
 	 * byte turned over in them left a file this side would not touch and PID 1
 	 * would not map: the channel dead for good before Android had written to it
-	 * once (PW3_REPORT_MADE). A report of ours is recognisable even with a byte
+	 * once (DUET_REPORT_MADE). A report of ours is recognisable even with a byte
 	 * of its magic lost, which is the one place a byte can be lost and matter. */
-	static unsigned char made[PW3_REPORT_BYTES];
-	int ok = pw3_report_build_made(made, sizeof(made), plant);
+	static unsigned char made[DUET_REPORT_BYTES];
+	int ok = duet_report_build_made(made, sizeof(made), plant);
 	for (size_t written = 0; written < sizeof(made) && ok; ) {
 		const ssize_t n = write(fd, made + written, sizeof(made) - written);
 		if (n < 0 && errno == EINTR)
@@ -1265,7 +1265,7 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
 	}
 	int dfd = open(r->dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	if (dfd >= 0) { fsync(dfd); close(dfd); }
-	say(r, "report area: %u bytes, %s, start count planted at %u", PW3_REPORT_BYTES,
+	say(r, "report area: %u bytes, %s, start count planted at %u", DUET_REPORT_BYTES,
 	    have < 0 ? "made" : "remade", plant);
 	return 1;
 }
@@ -1274,7 +1274,7 @@ static int ensure_report_area(struct run *r, uint32_t plant, int force)
  * before anything is written and of the filesystem that is mounted now.
  *
  * The check this calls is the one the start uses on the images it maps
- * (device/amazon/pw3/preinit/FatCrossLink.h). Until this, it ran only there --
+ * (device/amazon/duet/preinit/FatCrossLink.h). Until this, it ran only there --
  * after the handover, on the other side of the write. It would refuse to start
  * a system whose image shared clusters with a book, which is the right answer
  * and far too late: the installer had already written those clusters, and what
@@ -1295,7 +1295,7 @@ static enum inst_code check_cross_links(struct run *r, int need_system, int need
 
 	/* Every image that is already there, at the length it is there with -- not
 	 * at the length this release gives it. A mapping is a fact about allocated
-	 * clusters, and those are the clusters the write goes through: pw3_unpack
+	 * clusters, and those are the clusters the write goes through: duet_unpack
 	 * opens the image as it is and writes it from the first byte, so one left
 	 * shorter by an earlier install or by a repair tool is written through its
 	 * own chain just the same. Asking only about files that are already the
@@ -1373,10 +1373,10 @@ static enum inst_code install_system(struct run *r)
 		payload = r->download_payload;
 	}
 	say(r, "system payload: %s", payload);
-	struct pw3_unpack_job job;
-	enum pw3_unpack_result e = unpack(r, payload, &rel->payload, r->system_path, &rel->system, INST_STEP_SYSTEM,
+	struct duet_unpack_job job;
+	enum duet_unpack_result e = unpack(r, payload, &rel->payload, r->system_path, &rel->system, INST_STEP_SYSTEM,
 					  system_before_write, &job);
-	if (e == PW3_UNPACK_INPUT_INCOMPLETE || e == PW3_UNPACK_INPUT_CORRUPT) {
+	if (e == DUET_UNPACK_INPUT_INCOMPLETE || e == DUET_UNPACK_INPUT_CORRUPT) {
 		/* Said, not assumed. remove_file() reports why it could not delete,
 		 * and a log that says "deleted" about a file still sitting there
 		 * sends the next look in the wrong direction. */
@@ -1384,7 +1384,7 @@ static enum inst_code install_system(struct run *r)
 		return stop(r, INST_E_PAYLOAD_BAD, 0, "%s: %s; %s", payload, job.detail,
 			    gone ? "deleted" : "and it could not be deleted");
 	}
-	if (e == PW3_UNPACK_ABORTED)
+	if (e == DUET_UNPACK_ABORTED)
 		return stop(r, INST_E_IO, errno, "cannot write the state");
 	if (e)
 		return unpack_failure(r, e, &job, "system image");
@@ -1414,10 +1414,10 @@ static enum inst_code install_data(struct run *r)
 	r->st.data = IMG_WRITING;
 	if (write_state(r))
 		return stop(r, INST_E_IO, errno, "cannot write the state");
-	struct pw3_unpack_job job;
-	enum pw3_unpack_result e = unpack(r, r->template_path, &rel->template_file, r->data_path, &rel->data, INST_STEP_DATA,
+	struct duet_unpack_job job;
+	enum duet_unpack_result e = unpack(r, r->template_path, &rel->template_file, r->data_path, &rel->data, INST_STEP_DATA,
 					  NULL, &job);
-	if (e == PW3_UNPACK_INPUT_INCOMPLETE || e == PW3_UNPACK_INPUT_CORRUPT)
+	if (e == DUET_UNPACK_INPUT_INCOMPLETE || e == DUET_UNPACK_INPUT_CORRUPT)
 		return stop(r, INST_E_RELEASE, 0, "the built-in data template: %s", job.detail);
 	if (e)
 		return unpack_failure(r, e, &job, "data image");
@@ -1529,8 +1529,8 @@ static enum inst_code ensure(struct run *r)
 		 * silent for good. */
 		s->android_boot = rep.boot;
 		accounted = 1;
-		if (!strncmp(rep.stopped, PW3_REPORT_STOP_SYSTEM_IMAGE, strlen(PW3_REPORT_STOP_SYSTEM_IMAGE)) ||
-		    !strncmp(rep.stopped, PW3_REPORT_STOP_SYSTEM_FORMAT, strlen(PW3_REPORT_STOP_SYSTEM_FORMAT))) {
+		if (!strncmp(rep.stopped, DUET_REPORT_STOP_SYSTEM_IMAGE, strlen(DUET_REPORT_STOP_SYSTEM_IMAGE)) ||
+		    !strncmp(rep.stopped, DUET_REPORT_STOP_SYSTEM_FORMAT, strlen(DUET_REPORT_STOP_SYSTEM_FORMAT))) {
 			/* The system image on the store is not the image its recorded
 			 * hash says it is. Nothing here reads 512 MiB on every tap to
 			 * find that out -- some 19 seconds every time, 20.9 s measured

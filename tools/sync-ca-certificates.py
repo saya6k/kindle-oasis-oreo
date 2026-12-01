@@ -34,8 +34,8 @@ UPSTREAM_COMMIT = 'c5434e0a849069a428da76c71b3c13f400b5f8cf'
 FILES_MANIFEST_SHA256 = 'eaae34b2e338657182f10c9399eb54ab89070905d4def0185995f8b2a6656ec7'
 NAME = re.compile(r'^[0-9a-f]{8}\.[0-9]$')
 
-HEADER = """From: PW3 Android port
-Subject: [PW3] ca-certificates: the Android root set of {commit}
+HEADER = """From: Oasis 1 port
+Subject: [duet] ca-certificates: the Android root set of {commit}
 
 Android 8.1 trusts the roots of 2017: {old} files, among them roots
 distrusted since and none of those issued since. This is the list Android
@@ -93,8 +93,8 @@ def main():
     old = {p.name: p.read_bytes() for p in old_dir.iterdir() if p.is_file()}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / 'ca-certificates'
-        shutil.copytree(args.project, work, ignore=shutil.ignore_patterns('.git', '.pw3-applied-patches.json'))
-        git = ['git', '-C', str(work), '-c', 'user.name=pw3', '-c', 'user.email=pw3@localhost']
+        shutil.copytree(args.project, work, ignore=shutil.ignore_patterns('.git', '.duet-applied-patches.json'))
+        git = ['git', '-C', str(work), '-c', 'user.name=duet', '-c', 'user.email=duet@localhost']
         subprocess.run(git + ['init', '-q'], check=True)
         subprocess.run(git + ['add', '-A'], check=True)
         subprocess.run(git + ['commit', '-q', '-m', 'base'], check=True)

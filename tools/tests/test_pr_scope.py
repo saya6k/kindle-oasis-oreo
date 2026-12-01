@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / 'tools/check-pr-scope.py'
 
 BASE = {
-    'device/amazon/pw3/BoardConfig.mk': 'TARGET_ARCH := arm\n',
+    'device/amazon/duet/BoardConfig.mk': 'TARGET_ARCH := arm\n',
     'img/a.png': b'\x89PNG\r\n\x1a\n\0\0',
-    'device/amazon/pw3/apps/dict.dat': b'\0\1\2',
+    'device/amazon/duet/apps/dict.dat': b'\0\1\2',
     'README.md': 'readme\n',
 }
 
@@ -95,26 +95,26 @@ class PullRequestScope(unittest.TestCase):
     # What has to pass.
 
     def test_text_change(self):
-        out = self.passes({'device/amazon/pw3/BoardConfig.mk': 'TARGET_ARCH := arm64\n', 'README.md': 'x\n'})
+        out = self.passes({'device/amazon/duet/BoardConfig.mk': 'TARGET_ARCH := arm64\n', 'README.md': 'x\n'})
         self.assertIn('2 path(s) changed', out)
 
     def test_images_and_deleted_binaries(self):
-        self.passes({'img/b.webp': b'RIFF\0\0\0\0WEBP', 'device/amazon/pw3/apps/dict.dat': None})
+        self.passes({'img/b.webp': b'RIFF\0\0\0\0WEBP', 'device/amazon/duet/apps/dict.dat': None})
 
     # What has to be refused.
 
     def test_binary_in_any_pull_request(self):
-        self.refused({'device/amazon/pw3/modules/x.ko': b'\x7fELF\1\1\1\0'}, '1 binary file(s)', 'x.ko')
+        self.refused({'device/amazon/duet/modules/x.ko': b'\x7fELF\1\1\1\0'}, '1 binary file(s)', 'x.ko')
 
     def test_binary_inside_a_device_directory(self):
-        self.refused({'device/amazon/pw3/waveform.wbf': b'\0\1\2\3'}, '1 binary file(s)', 'waveform.wbf')
+        self.refused({'device/amazon/duet/waveform.wbf': b'\0\1\2\3'}, '1 binary file(s)', 'waveform.wbf')
 
     def test_gitattributes_does_not_make_a_binary_text(self):
         self.refused({'.gitattributes': '*.bin diff\n', 'fw.bin': b'abc\0def'}, '1 binary file(s)', 'fw.bin')
 
     def test_link_turned_into_a_binary(self):
-        self.refused({'device/amazon/pw3/firmware': b'\x7fELF\1\1\1\0'}, '1 binary file(s)', 'firmware',
-                     base_extra={'device/amazon/pw3/firmware': Symlink('BoardConfig.mk')})
+        self.refused({'device/amazon/duet/firmware': b'\x7fELF\1\1\1\0'}, '1 binary file(s)', 'firmware',
+                     base_extra={'device/amazon/duet/firmware': Symlink('BoardConfig.mk')})
 
     def test_submodule(self):
         self.refused({'vendor/blobs': Gitlink('1' * 40)}, '1 binary file(s) or submodule(s)', 'vendor/blobs')
@@ -123,7 +123,7 @@ class PullRequestScope(unittest.TestCase):
         self.refused({'img/c.png': b'\x7fELF\1\1\1\0'}, '1 binary file(s)', 'c.png')
 
     def test_renamed_binary_is_still_binary(self):
-        self.refused({'device/amazon/pw3/apps/dict.dat': None, 'dict.bin': b'\0\1\2'}, '1 binary file(s)', 'dict.bin')
+        self.refused({'device/amazon/duet/apps/dict.dat': None, 'dict.bin': b'\0\1\2'}, '1 binary file(s)', 'dict.bin')
 
 
 if __name__ == '__main__':

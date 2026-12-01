@@ -7,7 +7,7 @@
 # through eips -- and, from the display driver's own log, the waveform that
 # actually reached the panel -- the download through the stock curl with the
 # installer's CA bundle (and two other sites, to tell a TLS problem from a network
-# that cannot reach GitHub), resuming, the lipc readings, and pw3-unpack's speed
+# that cannot reach GitHub), resuming, the lipc readings, and duet-unpack's speed
 # and memory. Writes only in its own folder /mnt/us/android-check-<time>/ and
 # deletes its temporary files; what stays is report.txt and epdc.txt, the display
 # driver's lines for those updates. Records no device identifiers and no network
@@ -37,19 +37,19 @@ say "kernel=$("$B" uname -r)"
 say "user_store_kb=$("$B" df -k /mnt/us | "$B" awk 'NR == 2 { print $2 " total " $4 " free" }')"
 say "eips_sha256=$("$B" sha256sum /usr/sbin/eips | "$B" cut -d ' ' -f 1)"
 ok=1
-for f in UNPACK:pw3-unpack:@UNPACK_SHA@ TESTIMG:test.zst:@TESTIMG_SHA@ CA:ca-bundle.pem:@CA_SHA@ \
+for f in UNPACK:duet-unpack:@UNPACK_SHA@ TESTIMG:test.zst:@TESTIMG_SHA@ CA:ca-bundle.pem:@CA_SHA@ \
 	 SCREENA:screen-a.png:@SCREENA_SHA@ SCREENB:screen-b.png:@SCREENB_SHA@; do
 	name=${f%%:*}; rest=${f#*:}; file=${rest%%:*}; sum=${rest#*:}
 	extract "$name" "$OUT/$file" "$sum" || { say "extract_$file=failed"; ok=0; }
 done
 say "extract_ok=$ok"
 if [ "$ok" != 1 ]; then	# nothing was changed yet; a missing file must not pass as a result
-	"$B" rm -f "$OUT/pw3-unpack" "$OUT/test.zst" "$OUT/ca-bundle.pem" "$OUT/screen-a.png" "$OUT/screen-b.png"
+	"$B" rm -f "$OUT/duet-unpack" "$OUT/test.zst" "$OUT/ca-bundle.pem" "$OUT/screen-a.png" "$OUT/screen-b.png"
 	row 1 "ANDROID INSTALLER CHECK: DAMAGED FILE.       "
 	row 2 "COPY IT AGAIN.                              "
 	exit 1
 fi
-"$B" chmod 0755 "$OUT/pw3-unpack"
+"$B" chmod 0755 "$OUT/duet-unpack"
 
 # lipc: what the installer reads, and holding the screen saver off.
 say "battery=$(/usr/bin/lipc-get-prop com.lab126.powerd battLevel 2>&1) charging=$(/usr/bin/lipc-get-prop com.lab126.powerd isCharging 2>&1)"
@@ -121,16 +121,16 @@ if [ -f "$PART" ]; then
 fi
 "$B" rm -f "$PART" "$OUT/site.txt" "$OUT/site-error.txt" "$OUT/dl.txt" "$OUT/dl-error.txt"
 
-# pw3-unpack: speed and memory on this Kindle's FAT user store.
+# duet-unpack: speed and memory on this Kindle's FAT user store.
 row 1 "ANDROID INSTALLER CHECK: UNPACKING"
 say "mem_before $(mem)"
 t0=$(now_ms)
-"$OUT/pw3-unpack" "$OUT/test.zst" @TESTIMG_BYTES@ @TESTIMG_SHA@ "$OUT/unpack.img" @IMG_BYTES@ @IMG_SHA@ > "$OUT/unpack.txt" 2> "$OUT/unpack-error.txt"
+"$OUT/duet-unpack" "$OUT/test.zst" @TESTIMG_BYTES@ @TESTIMG_SHA@ "$OUT/unpack.img" @IMG_BYTES@ @IMG_SHA@ > "$OUT/unpack.txt" 2> "$OUT/unpack-error.txt"
 rc=$?
 say "unpack rc=$rc ms=$(($(now_ms) - t0)) image_bytes=@IMG_BYTES@ packed_bytes=@TESTIMG_BYTES@ error=$("$B" head -c 200 "$OUT/unpack-error.txt" | "$B" tr '\n' ' ')"
 say "unpack_progress_lines=$("$B" wc -l < "$OUT/unpack.txt")"
 say "mem_after $(mem)"
-"$B" rm -f "$OUT/unpack.img" "$OUT/unpack.txt" "$OUT/unpack-error.txt" "$OUT/test.zst" "$OUT/pw3-unpack" "$OUT/ca-bundle.pem" \
+"$B" rm -f "$OUT/unpack.img" "$OUT/unpack.txt" "$OUT/unpack-error.txt" "$OUT/test.zst" "$OUT/duet-unpack" "$OUT/ca-bundle.pem" \
 	"$OUT/screen-a.png" "$OUT/screen-b.png"
 
 /usr/bin/lipc-set-prop com.lab126.powerd preventScreenSaver "${before:-0}" >/dev/null 2>&1

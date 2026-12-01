@@ -21,11 +21,11 @@
 #include <unistd.h>
 
 static unsigned checks;
-#define CHECK(x) do { ++checks; if (!(x)) { printf("PW3_USERLOG_FAIL line=%u\n", __LINE__); return 1; } } while (0)
+#define CHECK(x) do { ++checks; if (!(x)) { printf("DUET_USERLOG_FAIL line=%u\n", __LINE__); return 1; } } while (0)
 
 static int keep(const char *line)
 {
-	return pw3_klog_keep(line, strlen(line));
+	return duet_klog_keep(line, strlen(line));
 }
 
 static void make_run(const char *root, const char *name, const char *const *files)
@@ -68,63 +68,63 @@ static int test_filter(void)
 	/* What this project prints itself, under Android: the cable and the
 	 * pull-up (patch 1046), the gadget, and whatever a later diagnostic
 	 * prints under the same prefix. */
-	CHECK(keep("<6>[   13.000000] pw3-usb: cable in"));
-	CHECK(keep("<6>[   13.100000] pw3-usb: pull-up on: driver 1 connect 1 vbus 1 session 1"));
-	CHECK(keep("<3>[   14.000000] pw3-init-check: data target differs from configured layout"));
+	CHECK(keep("<6>[   13.000000] duet-usb: cable in"));
+	CHECK(keep("<6>[   13.100000] duet-usb: pull-up on: driver 1 connect 1 vbus 1 session 1"));
+	CHECK(keep("<3>[   14.000000] duet-init-check: data target differs from configured layout"));
 	CHECK(keep("<6>[   16.000000] android_usb gadget: high speed config #1: android_usb"));
 	/* The prefix is not a licence to print an identifier: second gate. */
-	CHECK(!keep("<3>[   17.000000] pw3-usb: iSerial 0123456789abcdef"));
+	CHECK(!keep("<3>[   17.000000] duet-usb: iSerial 0123456789abcdef"));
 	/* And not a licence to print what an application wrote: the diagnostic
 	 * boot report relays logcat, so the prefix does not carry it. */
-	CHECK(!keep("<3>[   15.000000] pw3-boot-report: sys.usb.state=adb"));
-	CHECK(!keep("<3>[   15.100000] pw3-boot-report: android_error ActivityManager: Unable to open /mnt/us/documents/notes.txt"));
+	CHECK(!keep("<3>[   15.000000] duet-boot-report: sys.usb.state=adb"));
+	CHECK(!keep("<3>[   15.100000] duet-boot-report: android_error ActivityManager: Unable to open /mnt/us/documents/notes.txt"));
 	/* But the same program's own reasons for not having written the report
 	 * are fixed text, and they are the reasons a reader hands on. They print
 	 * under a tag of their own because this one is matched by prefix: tagged
-	 * `pw3-boot-report`, the diagnostics added on 2026-10-21 were collected
+	 * `duet-boot-report`, the diagnostics added on 2026-10-21 were collected
 	 * here and then dropped, which is the gap they were added to close
 	 * (BootReport.cpp, KernelLine; tools/tests/test_klog_tags.py). */
-	CHECK(keep("<3>[   15.200000] pw3-report-area: report area cannot be opened for writing: Permission denied"));
-	CHECK(keep("<3>[   15.300000] pw3-report-area: /dev/block/dm-3 unusable: Permission denied"));
-	CHECK(keep("<3>[   15.400000] pw3-report-area: report area not written at=write errno=5"));
+	CHECK(keep("<3>[   15.200000] duet-report-area: report area cannot be opened for writing: Permission denied"));
+	CHECK(keep("<3>[   15.300000] duet-report-area: /dev/block/dm-3 unusable: Permission denied"));
+	CHECK(keep("<3>[   15.400000] duet-report-area: report area not written at=write errno=5"));
 
 	/* A kernel in trouble is written whatever printed it. */
 	CHECK(keep("<0>[   40.000000] Unable to handle kernel paging request at virtual address deadbee0"));
 
 	/* SELinux denials. V65 installed and then refused to start because
-	 * pw3_init_check had no rule for the report area's device label; the kernel
+	 * duet_init_check had no rule for the report area's device label; the kernel
 	 * said so and this filter dropped the line, so the folder handed on said
 	 * nothing. Kept now -- bounded so that none of the user's own names can
 	 * ride along (userlog.c, denial()). */
 	/* The line the device actually printed on 2026-10-21, verbatim. */
 	CHECK(keep("<5>[   31.666703] type=1400 audit(1792543841.720:4): avc:  denied  { getattr } "
-		   "for  pid=1102 comm=\"pw3-init-check\" path=\"/dev/block/dm-3\" dev=tmpfs ino=973 "
-		   "scontext=u:r:pw3_init_check:s0 tcontext=u:object_r:pw3_report_block_device:s0 "
+		   "for  pid=1102 comm=\"duet-init-check\" path=\"/dev/block/dm-3\" dev=tmpfs ino=973 "
+		   "scontext=u:r:duet_init_check:s0 tcontext=u:object_r:duet_report_block_device:s0 "
 		   "tclass=blk_file permissive=0"));
-	CHECK(keep("<5>[    9.200000] avc:  denied  { read } for  pid=200 comm=\"pw3-render\" "
-		   "path=\"/sys/class/graphics/fb0/state\" scontext=u:r:pw3_render:s0 "
+	CHECK(keep("<5>[    9.200000] avc:  denied  { read } for  pid=200 comm=\"duet-render\" "
+		   "path=\"/sys/class/graphics/fb0/state\" scontext=u:r:duet_render:s0 "
 		   "tcontext=u:object_r:sysfs:s0 tclass=file permissive=0"));
 	/* No path and no name: nothing of theirs is in it. */
-	CHECK(keep("<5>[    9.300000] avc:  denied  { sys_admin } for  pid=1102 comm=\"pw3-init-check\" "
-		   "capability=21 scontext=u:r:pw3_init_check:s0 tcontext=u:r:pw3_init_check:s0 "
+	CHECK(keep("<5>[    9.300000] avc:  denied  { sys_admin } for  pid=1102 comm=\"duet-init-check\" "
+		   "capability=21 scontext=u:r:duet_init_check:s0 tcontext=u:r:duet_init_check:s0 "
 		   "tclass=capability permissive=0"));
 	/* A path in the user store is dropped whole rather than rewritten. */
-	CHECK(!keep("<5>[    9.400000] avc:  denied  { read } for  pid=300 comm=\"pw3-private-assets\" "
+	CHECK(!keep("<5>[    9.400000] avc:  denied  { read } for  pid=300 comm=\"duet-private-assets\" "
 		    "path=\"/mnt/us/documents/\345\221\250\346\230\223\344\274\240.azw3\" "
-		    "scontext=u:r:pw3_private_assets:s0 tcontext=u:object_r:vfat:s0 "
+		    "scontext=u:r:duet_private_assets:s0 tcontext=u:object_r:vfat:s0 "
 		    "tclass=file permissive=0"));
 	/* A bare name has nothing bounding it: a book's title looks like this. */
-	CHECK(!keep("<5>[    9.500000] avc:  denied  { search } for  pid=300 comm=\"pw3-storage\" "
-		    "name=\"my-notes\" dev=vfat ino=42 scontext=u:r:pw3_storage:s0 "
+	CHECK(!keep("<5>[    9.500000] avc:  denied  { search } for  pid=300 comm=\"duet-storage\" "
+		    "name=\"my-notes\" dev=vfat ino=42 scontext=u:r:duet_storage:s0 "
 		    "tcontext=u:object_r:vfat:s0 tclass=dir permissive=0"));
 	/* Somebody else's domain is not ours to hand on. */
 	CHECK(!keep("<5>[    9.600000] avc:  denied  { read } for  pid=900 comm=\"Binder:900_2\" "
 		    "path=\"/dev/block/dm-3\" scontext=u:r:system_server:s0 "
-		    "tcontext=u:object_r:pw3_report_block_device:s0 tclass=blk_file permissive=0"));
+		    "tcontext=u:object_r:duet_report_block_device:s0 tclass=blk_file permissive=0"));
 	/* And the identifier gate still has the last word. */
-	CHECK(!keep("<5>[    9.700000] avc:  denied  { read } for  pid=400 comm=\"pw3-wifi\" "
+	CHECK(!keep("<5>[    9.700000] avc:  denied  { read } for  pid=400 comm=\"duet-wifi\" "
 		    "path=\"/sys/class/net/wlan0/address\" mac=01:23:45:67:89:ab "
-		    "scontext=u:r:pw3_wifi:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0"));
+		    "scontext=u:r:duet_wifi:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0"));
 	CHECK(keep("<4>[   41.000000] page allocation failure: order:9, mode:0xd0"));
 	CHECK(keep("<4>[   42.000000] Out of memory: Kill process 1 (init) score 0"));
 	CHECK(keep("<4>[   43.000000] BUG: scheduling while atomic"));
@@ -136,7 +136,7 @@ static int test_filter(void)
 	 * lines were the only record of where it died and they were gone. */
 	CHECK(keep("<1>[10225.645855] Unable to handle kernel NULL pointer dereference at virtual address 00000088"));
 	CHECK(keep("<1>[10225.645900] pgd = c0004000"));
-	CHECK(keep("<4>[10225.646100] CPU: 0    Not tainted  (3.0.35-lab126-pw3-android81 #1)"));
+	CHECK(keep("<4>[10225.646100] CPU: 0    Not tainted  (3.0.35-lab126-duet-android81 #1)"));
 	CHECK(keep("<4>[10225.646120] Modules linked in: mxc_epdc_fb ath6kl_sdio"));
 	CHECK(keep("<4>[10225.646150] PC is at mxcfb_resume+0x18/0x74"));
 	CHECK(keep("<4>[10225.646160] LR is at dpm_run_callback+0x34/0x78"));
@@ -180,8 +180,8 @@ static int test_filter(void)
 	CHECK(!keep(""));
 	CHECK(!keep("<6>[   32.000000] "));
 	/* A truncated line cannot read past its length. */
-	CHECK(!pw3_klog_keep("<6>[   32.0", 11));
-	CHECK(!pw3_klog_keep("PM", 2));
+	CHECK(!duet_klog_keep("<6>[   32.0", 11));
+	CHECK(!duet_klog_keep("PM", 2));
 	return 0;
 }
 
@@ -190,23 +190,23 @@ static int test_filter(void)
 static int test_stream(void)
 {
 	char text[4096];
-	struct pw3_klog_out out;
+	struct duet_klog_out out;
 	FILE *f = fmemopen(text, sizeof(text), "w");
 	CHECK(f != NULL);
-	pw3_klog_begin(&out, f, "test");
-	pw3_klog_feed(&out, "<6>[    1.0] PM: suspend ent", 28);
-	pw3_klog_feed(&out, "ry\n<6>[    2.0] mmc1: noise\n<6>[    3.0] mmc0: kept\n", 52);
+	duet_klog_begin(&out, f, "test");
+	duet_klog_feed(&out, "<6>[    1.0] PM: suspend ent", 28);
+	duet_klog_feed(&out, "ry\n<6>[    2.0] mmc1: noise\n<6>[    3.0] mmc0: kept\n", 52);
 	/* A ring's unused tail is zeros, and each zero ends a line. */
-	pw3_klog_feed(&out, "<6>[    4.0] sdhci: last\0\0\0\0", 28);
-	CHECK(pw3_klog_end(&out) == 0);
+	duet_klog_feed(&out, "<6>[    4.0] sdhci: last\0\0\0\0", 28);
+	CHECK(duet_klog_end(&out) == 0);
 	CHECK(fclose(f) == 0);
 	CHECK(out.kept == 3 && out.left_out == 1);
-	CHECK(strstr(text, "pw3-kernel-log-filtered-v1 source=test\n") == text);
+	CHECK(strstr(text, "duet-kernel-log-filtered-v1 source=test\n") == text);
 	CHECK(strstr(text, "PM: suspend entry\n") != NULL);
 	CHECK(strstr(text, "mmc0: kept\n") != NULL);
 	CHECK(strstr(text, "sdhci: last\n") != NULL);
 	CHECK(!strstr(text, "mmc1"));
-	CHECK(strstr(text, "\npw3-kernel-log-filtered-v1 kept=3 left_out=1\n") != NULL);
+	CHECK(strstr(text, "\nduet-kernel-log-filtered-v1 kept=3 left_out=1\n") != NULL);
 
 	/* A line longer than the carry is cut, and both halves are judged on
 	 * their own: the first keeps its tag, the remainder has none. */
@@ -215,9 +215,9 @@ static int test_stream(void)
 	memcpy(longer, "<6>[    5.0] mmc0: ", 19);
 	f = fmemopen(text, sizeof(text), "w");
 	CHECK(f != NULL);
-	pw3_klog_begin(&out, f, "cut");
-	pw3_klog_feed(&out, longer, sizeof(longer));
-	CHECK(pw3_klog_end(&out) == 0);
+	duet_klog_begin(&out, f, "cut");
+	duet_klog_feed(&out, longer, sizeof(longer));
+	CHECK(duet_klog_end(&out) == 0);
 	CHECK(fclose(f) == 0);
 	CHECK(out.kept == 1 && out.left_out == 2);
 
@@ -225,14 +225,14 @@ static int test_stream(void)
 	char tiny[64];
 	f = fmemopen(tiny, sizeof(tiny), "w");
 	CHECK(f != NULL);
-	pw3_klog_begin(&out, f, "a source name long enough to fill this stream by itself");
-	pw3_klog_feed(&out, "<6>[    6.0] mmc0: and a line after it\n", 39);
-	CHECK(pw3_klog_end(&out) == -1);
+	duet_klog_begin(&out, f, "a source name long enough to fill this stream by itself");
+	duet_klog_feed(&out, "<6>[    6.0] mmc0: and a line after it\n", 39);
+	CHECK(duet_klog_end(&out) == -1);
 	fclose(f);
 	return 0;
 }
 
-/* The report area's lines on their way to the same folder (pw3_report_write).
+/* The report area's lines on their way to the same folder (duet_report_write).
  * The allow-list has nothing to say about them, so what is tested is the gate
  * that does: the identifier check, and the line arithmetic around it. */
 static int test_report(void)
@@ -250,24 +250,24 @@ static int test_report(void)
 		"epdc.full=19 epdc.partial=562";	/* no newline at the end */
 	FILE *f = fmemopen(text, sizeof(text), "w");
 	CHECK(f != NULL);
-	CHECK(pw3_report_write(f, body, strlen(body), 7, &kept, &left_out) == 0);
+	CHECK(duet_report_write(f, body, strlen(body), 7, &kept, &left_out) == 0);
 	CHECK(fclose(f) == 0);
 	CHECK(kept == 3 && left_out == 4);
-	CHECK(strstr(text, "pw3-android-report-v1 boot=7 bytes=") == text);
+	CHECK(strstr(text, "duet-android-report-v1 boot=7 bytes=") == text);
 	CHECK(strstr(text, "\nboot=7 uptime_ms=41230\n") != NULL);
 	CHECK(strstr(text, "\nsys.usb.config=adb\n") != NULL);
 	CHECK(strstr(text, "\nepdc.full=19 epdc.partial=562\n") != NULL);
 	CHECK(!strstr(text, "the-cafe") && !strstr(text, "9a:bc") && !strstr(text, "9a-bc") &&
 	      !strstr(text, "0123456789abcdef"));
-	CHECK(strstr(text, "\npw3-android-report-v1 kept=3 left_out=4\n") != NULL);
+	CHECK(strstr(text, "\nduet-android-report-v1 kept=3 left_out=4\n") != NULL);
 
 	/* A report of nothing: the two lines that say so, and no third. */
 	f = fmemopen(text, sizeof(text), "w");
 	CHECK(f != NULL);
-	CHECK(pw3_report_write(f, "", 0, 0, &kept, &left_out) == 0);
+	CHECK(duet_report_write(f, "", 0, 0, &kept, &left_out) == 0);
 	CHECK(fclose(f) == 0);
 	CHECK(kept == 0 && left_out == 0);
-	CHECK(strstr(text, "bytes=0\npw3-android-report-v1 kept=0 left_out=0\n") != NULL);
+	CHECK(strstr(text, "bytes=0\nduet-android-report-v1 kept=0 left_out=0\n") != NULL);
 
 	/* Judged line by line, not as a whole: one bad line does not take the
 	 * others with it. The body is on the heap and exactly `bytes` long, with
@@ -281,7 +281,7 @@ static int test_report(void)
 		memcpy(body16, whole, 16);
 		f = fmemopen(text, sizeof(text), "w");
 		CHECK(f != NULL);
-		CHECK(pw3_report_write(f, body16, 16, 9, &kept, &left_out) == 0);
+		CHECK(duet_report_write(f, body16, 16, 9, &kept, &left_out) == 0);
 		CHECK(fclose(f) == 0);
 		CHECK(kept == 2 && left_out == 1);
 		CHECK(strstr(text, "\nb=2\n") != NULL && !strstr(text, "serial"));
@@ -292,7 +292,7 @@ static int test_report(void)
 	char tiny[32];
 	f = fmemopen(tiny, sizeof(tiny), "w");
 	CHECK(f != NULL);
-	CHECK(pw3_report_write(f, "a=1\nb=2\n", 8, 4294967295u, &kept, &left_out) == -1);
+	CHECK(duet_report_write(f, "a=1\nb=2\n", 8, 4294967295u, &kept, &left_out) == -1);
 	fclose(f);
 	return 0;
 }
@@ -303,12 +303,12 @@ static int test_report(void)
 static int test_room(void)
 {
 	uint64_t free_bytes = 0;
-	CHECK(pw3_store_has_room(".", 0, &free_bytes) == 1);
+	CHECK(duet_store_has_room(".", 0, &free_bytes) == 1);
 	CHECK(free_bytes > 0 && free_bytes != UINT64_MAX);
-	CHECK(pw3_store_has_room(".", (uint64_t)1 << 62, &free_bytes) == 0);
+	CHECK(duet_store_has_room(".", (uint64_t)1 << 62, &free_bytes) == 0);
 	/* A store that cannot be asked counts as one with no room, and says so
 	 * with a number no store can have. */
-	CHECK(pw3_store_has_room("no-such-directory", 0, &free_bytes) == 0);
+	CHECK(duet_store_has_room("no-such-directory", 0, &free_bytes) == 0);
 	CHECK(free_bytes == UINT64_MAX);
 	return 0;
 }
@@ -324,18 +324,18 @@ static int test_rotate(const char *root)
 		make_run(root, names[i], files);
 
 	/* Six runs, five kept: the oldest goes, with what was inside it. */
-	CHECK(pw3_logs_rotate(root, names[5], 5) == 1);
+	CHECK(duet_logs_rotate(root, names[5], 5) == 1);
 	CHECK(!present(root, names[0]));
 	for (unsigned i = 1; i < 6; i++)
 		CHECK(present(root, names[i]));
 	/* Again with nothing to do. */
-	CHECK(pw3_logs_rotate(root, names[5], 5) == 0);
+	CHECK(duet_logs_rotate(root, names[5], 5) == 0);
 
 	/* The run writing now is kept whatever its name sorts as: a clock that
 	 * went backwards must not delete the folder being written. Two kept of
 	 * six means this one and the newest of the others. */
 	make_run(root, "20250101T000000-1", files);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 2) == 4);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 2) == 4);
 	CHECK(present(root, "20250101T000000-1"));
 	CHECK(present(root, names[5]));
 	CHECK(!present(root, names[4]) && !present(root, names[1]));
@@ -366,7 +366,7 @@ static int test_rotate(const char *root)
 	const unsigned safe_count = sizeof(safe) / sizeof(safe[0]);
 	for (unsigned i = 0; i < safe_count; i++)
 		make_run(root, safe[i], files);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 1);
 	for (unsigned i = 0; i < safe_count; i++)
 		CHECK(present(root, safe[i]));
 	/* And what was inside them, which is the part that was lost. */
@@ -383,14 +383,14 @@ static int test_rotate(const char *root)
 	make_run(root, "20261009T100000-900", files);
 	snprintf(path, sizeof(path), "%s/%s/inside", root, "20261009T100000-900");
 	mkdir(path, 0700);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 0);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 0);
 	CHECK(present(root, "20261009T100000-900"));
 	rmdir(path);
 
 	/* A symbolic link where a run folder would be is left alone. */
 	snprintf(path, sizeof(path), "%s/20261010T100000-999", root);
 	CHECK(symlink("/", path) == 0 || errno == EEXIST);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 1);
 	CHECK(!present(root, "20261009T100000-900"));
 	struct stat st;
 	CHECK(!lstat(path, &st) && S_ISLNK(st.st_mode));
@@ -405,14 +405,14 @@ static int test_rotate(const char *root)
 	snprintf(path, sizeof(path), "%s/20200101T000000-1", root);
 	int held = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	CHECK(held >= 0);
-	CHECK(pw3_logs_hold(held, path) == 1);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 0);
+	CHECK(duet_logs_hold(held, path) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 0);
 	CHECK(present(root, "20200101T000000-1"));
 	/* And once that run is gone -- the kernel takes the lock back when the
 	 * file description closes, which is what happens to a run the OOM killer
 	 * takes -- the folder is reclaimed as any other. */
 	CHECK(close(held) == 0);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 1);
 	CHECK(!present(root, "20200101T000000-1"));
 
 	/* Holding the folder is not the whole answer: a rotation can have taken
@@ -424,9 +424,9 @@ static int test_rotate(const char *root)
 	snprintf(path, sizeof(path), "%s/20200102T000000-1", root);
 	held = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	CHECK(held >= 0);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 1);
 	CHECK(!present(root, "20200102T000000-1"));
-	CHECK(pw3_logs_hold(held, path) == -1);
+	CHECK(duet_logs_hold(held, path) == -1);
 	CHECK(close(held) == 0);
 
 	/* And a name that leads somewhere else is the same answer: the folder this
@@ -435,18 +435,18 @@ static int test_rotate(const char *root)
 	snprintf(path, sizeof(path), "%s/20200103T000000-1", root);
 	held = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	CHECK(held >= 0);
-	CHECK(pw3_logs_hold(held, root) == -1);
-	CHECK(pw3_logs_hold(held, path) == 1);
+	CHECK(duet_logs_hold(held, root) == -1);
+	CHECK(duet_logs_hold(held, path) == 1);
 	CHECK(close(held) == 0);
-	CHECK(pw3_logs_rotate(root, "20250101T000000-1", 1) == 1);
+	CHECK(duet_logs_rotate(root, "20250101T000000-1", 1) == 1);
 
 	/* A directory that is not there at all. */
-	CHECK(pw3_logs_rotate("no-such-directory", "x", 5) == -1);
+	CHECK(duet_logs_rotate("no-such-directory", "x", 5) == -1);
 	return 0;
 }
 
 /* A folder with a report in it whose header says `boot`, written the way
- * pw3_report_write writes one. `tail` is appended after the counter so that a
+ * duet_report_write writes one. `tail` is appended after the counter so that a
  * header cut short can be built as well as a whole one. */
 static void make_report(const char *root, const char *name, const char *tail)
 {
@@ -496,20 +496,20 @@ static int test_report_max(const char *parent)
 	/* Nothing to compare with yet, and a folder of ours with no report in it
 	 * is still nothing to compare with. */
 	make_run(root, "20261101T100000-100", files);
-	CHECK(pw3_logs_report_max(root, "20261101T100000-100", "android-report.txt", &boot) == 0);
+	CHECK(duet_logs_report_max(root, "20261101T100000-100", "android-report.txt", &boot) == 0);
 	make_run(root, "20261102T100000-200", files);
-	CHECK(pw3_logs_report_max(root, "20261101T100000-100", "android-report.txt", &boot) == 0);
+	CHECK(duet_logs_report_max(root, "20261101T100000-100", "android-report.txt", &boot) == 0);
 
 	/* The greatest counter, not the counter of the greatest name. A clock
 	 * that went back puts the newer run under the smaller name, and taking
 	 * the newest name read the older run's smaller counter -- which made a
 	 * start that had failed look like one that worked. */
-	make_report(root, "20261103T100000-300", "pw3-android-report-v1 boot=7 bytes=10\nbody\n");
-	make_report(root, "20250101T000000-1", "pw3-android-report-v1 boot=9 bytes=10\nbody\n");
-	CHECK(pw3_logs_report_max(root, "20261104T100000-400", "android-report.txt", &boot) == 1);
+	make_report(root, "20261103T100000-300", "duet-android-report-v1 boot=7 bytes=10\nbody\n");
+	make_report(root, "20250101T000000-1", "duet-android-report-v1 boot=9 bytes=10\nbody\n");
+	CHECK(duet_logs_report_max(root, "20261104T100000-400", "android-report.txt", &boot) == 1);
 	CHECK(boot == 9);
 	/* The folder being written is never counted, whatever its name sorts as. */
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
 
 	/* A header cut short is no counter at all. `boot=1` of `boot=12` parsed
@@ -517,28 +517,28 @@ static int test_report_max(const char *parent)
 	 * then compared 1 against 12 and read as one that worked. The number here
 	 * is larger than any whole one on the drive, so that accepting it changes
 	 * the answer -- with a smaller number this check passed either way. */
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=99");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=99");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
 	/* Nor is a header whose second field is cut off, or whose line never ends --
 	 * and the two are separate cases. With only the newline required, both of
 	 * the cases below were refused for the missing newline and the `bytes`
 	 * field was never pinned, so a parse that ignored it entirely passed. */
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=99 bytes=\nbody\n");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=99 bytes=\nbody\n");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=99\nbody\n");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=99\nbody\n");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=99 bytes=");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=99 bytes=");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=99 bytes=10");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=99 bytes=10");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 7);
 	/* And a whole one is taken. */
-	make_report(root, "20261105T100000-500", "pw3-android-report-v1 boot=12 bytes=10\nbody\n");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	make_report(root, "20261105T100000-500", "duet-android-report-v1 boot=12 bytes=10\nbody\n");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 12);
 
 	/* Nothing else on the drive is counted, however close the name, and a
@@ -546,8 +546,8 @@ static int test_report_max(const char *parent)
 	static const char *const safe[] = {"documents", "20261106T100000-600x", "2026",
 					   "20261107T100000", "20261108T100000-", NULL};
 	for (unsigned i = 0; safe[i]; i++)
-		make_report(root, safe[i], "pw3-android-report-v1 boot=4000 bytes=10\nbody\n");
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+		make_report(root, safe[i], "duet-android-report-v1 boot=4000 bytes=10\nbody\n");
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 12);
 
 	/* A plain file with one of our names is not a folder. */
@@ -557,7 +557,7 @@ static int test_report_max(const char *parent)
 	CHECK(f != NULL);
 	if (f)
 		fclose(f);
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 12);
 	CHECK(unlink(path) == 0);
 
@@ -566,10 +566,10 @@ static int test_report_max(const char *parent)
 	 * `<file>/android-report.txt` fails anyway, so skipping the directory check
 	 * entirely still gave the right answer and this test still passed. A link
 	 * is followed by that open, so only the check keeps it out. */
-	make_report(root, "20261110T100000-910", "pw3-android-report-v1 boot=5000 bytes=10\nbody\n");
+	make_report(root, "20261110T100000-910", "duet-android-report-v1 boot=5000 bytes=10\nbody\n");
 	snprintf(path, sizeof(path), "%s/20261111T100000-920", root);
 	CHECK(symlink("20261110T100000-910", path) == 0 || errno == EEXIST);
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	/* 5000 because the folder it points at is itself one of ours and counts;
 	 * the link must not make it count twice, and must not count when the
 	 * folder it names is not ours. */
@@ -578,15 +578,15 @@ static int test_report_max(const char *parent)
 	remove_report(root, "20261110T100000-910");
 	snprintf(path, sizeof(path), "%s/20261112T100000-930", root);
 	CHECK(symlink("documents", path) == 0 || errno == EEXIST);
-	CHECK(pw3_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
+	CHECK(duet_logs_report_max(root, "20250101T000000-1", "android-report.txt", &boot) == 1);
 	CHECK(boot == 12);
 	CHECK(unlink(path) == 0);
 
 	/* A directory that is not there is not an empty one: the caller has to
 	 * be able to tell "no counter" from "could not look". */
-	CHECK(pw3_logs_report_max("no-such-directory", "x", "android-report.txt", &boot) == -1);
-	CHECK(pw3_logs_report_max(root, "x", "a/b", &boot) == -1);
-	CHECK(pw3_logs_report_max(root, "x", "android-report.txt", NULL) == -1);
+	CHECK(duet_logs_report_max("no-such-directory", "x", "android-report.txt", &boot) == -1);
+	CHECK(duet_logs_report_max(root, "x", "a/b", &boot) == -1);
+	CHECK(duet_logs_report_max(root, "x", "android-report.txt", NULL) == -1);
 
 	/* The shape ours() accepts is the shape the launcher writes, and the two
 	 * are held together here rather than by both having been read once.
@@ -608,38 +608,38 @@ static int test_report_max(const char *parent)
 			CHECK(strftime(stamp, sizeof(stamp), "%Y%m%dT%H%M%S", &parts) == 15);
 			for (unsigned p = 0; p < sizeof(pids) / sizeof(pids[0]); p++) {
 				snprintf(built, sizeof(built), "%s-%ld", stamp, pids[p]);
-				make_report(root, built, "pw3-android-report-v1 boot=3 bytes=10\nbody\n");
-				CHECK(pw3_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
+				make_report(root, built, "duet-android-report-v1 boot=3 bytes=10\nbody\n");
+				CHECK(duet_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
 				CHECK(boot == 12);
 				/* Counted, which is what being ours means here: without the
 				 * folder the answer would still be 12, so the folder is given
 				 * the greatest counter on the drive and has to win. */
-				make_report(root, built, "pw3-android-report-v1 boot=4001 bytes=10\nbody\n");
-				CHECK(pw3_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
+				make_report(root, built, "duet-android-report-v1 boot=4001 bytes=10\nbody\n");
+				CHECK(duet_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
 				CHECK(boot == 4001);
 				remove_report(root, built);
 			}
 		}
-		CHECK(pw3_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
+		CHECK(duet_logs_report_max(root, "x", "android-report.txt", &boot) == 1);
 		CHECK(boot == 12);
 	}
 
 	/* And the judgement itself, all four of its answers. */
-	CHECK(!strcmp(pw3_logs_start_word(1, 7, 8), "reported"));
-	CHECK(!strcmp(pw3_logs_start_word(1, 8, 8), "no_new_report"));
-	CHECK(!strcmp(pw3_logs_start_word(1, 9, 8), "no_new_report"));
-	CHECK(!strcmp(pw3_logs_start_word(0, 0, 8), "no_previous_report"));
-	CHECK(!strcmp(pw3_logs_start_word(-1, 0, 8), "unknown"));
+	CHECK(!strcmp(duet_logs_start_word(1, 7, 8), "reported"));
+	CHECK(!strcmp(duet_logs_start_word(1, 8, 8), "no_new_report"));
+	CHECK(!strcmp(duet_logs_start_word(1, 9, 8), "no_new_report"));
+	CHECK(!strcmp(duet_logs_start_word(0, 0, 8), "no_previous_report"));
+	CHECK(!strcmp(duet_logs_start_word(-1, 0, 8), "unknown"));
 	/* Neither word claims the framework came up, and neither claims nothing
 	 * ran: the counter settles neither (userlog.h). */
-	CHECK(!strstr(pw3_logs_start_word(1, 7, 8), "started"));
-	CHECK(!strstr(pw3_logs_start_word(1, 8, 8), "started"));
+	CHECK(!strstr(duet_logs_start_word(1, 7, 8), "started"));
+	CHECK(!strstr(duet_logs_start_word(1, 8, 8), "started"));
 	return 0;
 }
 
 int main(void)
 {
-	char root[] = "pw3-userlog-test";
+	char root[] = "duet-userlog-test";
 	if (test_filter())
 		return 1;
 	if (test_stream())
@@ -652,6 +652,6 @@ int main(void)
 		return 1;
 	if (test_report_max(root))
 		return 1;
-	printf("PW3_USERLOG_OK checks=%u\n", checks);
+	printf("DUET_USERLOG_OK checks=%u\n", checks);
 	return 0;
 }

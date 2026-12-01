@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_CONTROLLED_HANDOFF
+#ifndef DUET_CONTROLLED_HANDOFF
 #error "Controlled candidate only"
 #endif
 .syntax unified

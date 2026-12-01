@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] ART: use checked low-4GB allocation for Linux x86_64 hosts
 
 The ARM64 build VM runs x86_64 dex2oat through QEMU linux-user. A real

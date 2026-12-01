@@ -115,6 +115,6 @@ public final class ArtSmoke {
         done.await();
         if (failure.get() != null) throw new AssertionError(failure.get());
         check(true, "four-thread-allocation-and-gc");
-        System.out.println("PW3_AOSP_ART_SMOKE_PASS checks=" + checks);
+        System.out.println("DUET_AOSP_ART_SMOKE_PASS checks=" + checks);
     }
 }

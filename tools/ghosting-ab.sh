@@ -10,7 +10,7 @@
 #
 # 屏幕上会有动作（打开浏览器、连续翻页），每个阈值约 40 秒，期间请不要碰设备。
 # 只改一个 debug 属性，不写 /data、不重启任何服务：gralloc 每 16 帧重读
-# debug.pw3.epdc.*（framebuffer.cpp 的 readPolicy），所以改完翻一页就生效。
+# debug.duet.epdc.*（framebuffer.cpp 的 readPolicy），所以改完翻一页就生效。
 #
 # 用法：ADB=…/adb bash ghosting-ab.sh [阈值…]      默认 30 20 12
 #   ADB_PORT=  adb 服务端口，设备被另一个 adb 服务占着时用（verify-device.sh 同名变量）
@@ -29,7 +29,7 @@ field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p"; }
 [ -n "$(adb_ devices | sed -n '2p')" ] || { echo "设备不在，先确认 adb 能看到它"; exit 1; }
 
 # 一页密排中文正文：翻页时整屏都在变，和看书一样，这才问得出重影
-page=$(mktemp /tmp/pw3-ghost.XXXX.html)
+page=$(mktemp /tmp/duet-ghost.XXXX.html)
 python3 - "$page" <<'PY'
 import sys
 para = ("墨水屏的残影来自上一幅画面没有被完全清除的那一部分，"
@@ -42,13 +42,13 @@ with open(sys.argv[1], 'w', encoding='utf-8') as f:
         f.write('<p>%d. %s</p>' % (i, para * 2))
     f.write('</body>')
 PY
-adb_ push "$page" /sdcard/pw3-ghost.html >/dev/null 2>&1
+adb_ push "$page" /sdcard/duet-ghost.html >/dev/null 2>&1
 rm -f "$page"
 
 echo "屏幕上要有动作了：打开浏览器、翻 $PAGES 页，每个阈值约 40 秒。期间请不要碰设备。"
 sleep 2
-adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/pw3-ghost.html -n $BROWSER/.WebViewBrowserActivity" >/dev/null 2>&1 \
-  || adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/pw3-ghost.html" >/dev/null 2>&1
+adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/duet-ghost.html -n $BROWSER/.WebViewBrowserActivity" >/dev/null 2>&1 \
+  || adb_ shell "am start -a android.intent.action.VIEW -d file:///sdcard/duet-ghost.html" >/dev/null 2>&1
 sleep 6
 
 # "${@:-30 20 12}" 会在没有参数时展开成一个词，循环只跑一轮；用数组。
@@ -57,9 +57,9 @@ if [ "$#" -gt 0 ]; then THRESHOLDS=("$@"); else THRESHOLDS=(30 20 12); fi
 # not a number written here. The build default moved from 30 to 20 (Panel.h)
 # while this line still wrote 30 back, which left the device one A/B run away
 # from the shipped behaviour (2026-11-04).
-was=$(adb_ shell getprop debug.pw3.epdc.full_every 2>/dev/null | tr -d '\r')
+was=$(adb_ shell getprop debug.duet.epdc.full_every 2>/dev/null | tr -d '\r')
 for every in "${THRESHOLDS[@]}"; do
-	root "setprop debug.pw3.epdc.full_every $every"
+	root "setprop debug.duet.epdc.full_every $every"
 	# 先翻两页让新阈值被读到（16 帧一次），再从这里开始计数
 	for _ in 1 2; do adb_ shell input swipe 536 1200 536 300 120 >/dev/null 2>&1; sleep 1; done
 	before=$(counters)
@@ -76,8 +76,8 @@ for every in "${THRESHOLDS[@]}"; do
 	[ -n "$note" ] && echo "  >> $every: $note" >> ghosting-ab-notes.txt
 done
 
-root "setprop debug.pw3.epdc.full_every ${was:-\"\"}"
-adb_ shell rm -f /sdcard/pw3-ghost.html >/dev/null 2>&1
+root "setprop debug.duet.epdc.full_every ${was:-\"\"}"
+adb_ shell rm -f /sdcard/duet-ghost.html >/dev/null 2>&1
 echo
 echo "阈值已恢复成测试前的值（${was:-空，即构建默认}）。"
 [ -f ghosting-ab-notes.txt ] && { echo "记下的："; cat ghosting-ab-notes.txt; }

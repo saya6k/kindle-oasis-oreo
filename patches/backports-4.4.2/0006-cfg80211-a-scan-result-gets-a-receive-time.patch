@@ -18,7 +18,7 @@ brcmfmac passes as 0. Use the time the result reaches cfg80211 instead.
 + * NL80211_BSS_LAST_SEEN_BOOTTIME. Android's wificond falls back to the TSF,
 + * which brcmfmac gives as 0, and the framework drops every result as older
 + * than its scan. Now is close enough: the result has just arrived. */
-+static u64 pw3_boottime_ns(void)
++static u64 duet_boottime_ns(void)
 +{
 +	struct timespec ts;
 +
@@ -34,7 +34,7 @@ brcmfmac passes as 0. Use the time the result reaches cfg80211 instead.
  	tmp.pub.beacon_interval = beacon_interval;
  	tmp.pub.capability = capability;
 -	tmp.ts_boottime = data->boottime_ns;
-+	tmp.ts_boottime = data->boottime_ns ? : pw3_boottime_ns();
++	tmp.ts_boottime = data->boottime_ns ? : duet_boottime_ns();
  
  	/*
  	 * If we do not know here whether the IEs are from a Beacon or Probe
@@ -43,7 +43,7 @@ brcmfmac passes as 0. Use the time the result reaches cfg80211 instead.
  	tmp.pub.beacon_interval = le16_to_cpu(mgmt->u.probe_resp.beacon_int);
  	tmp.pub.capability = le16_to_cpu(mgmt->u.probe_resp.capab_info);
 -	tmp.ts_boottime = data->boottime_ns;
-+	tmp.ts_boottime = data->boottime_ns ? : pw3_boottime_ns();
++	tmp.ts_boottime = data->boottime_ns ? : duet_boottime_ns();
  
  	signal_valid = abs(data->chan->center_freq - channel->center_freq) <=
  		wiphy->max_adj_channel_rssi_comp;

@@ -33,7 +33,7 @@ def generate(report):
     for source, kind in classes.items():
         lines.append(f"genfscon sysfs {observed[source][4:]} u:object_r:{kind}:s0")
     lines.append("genfscon sysfs " + observed["/sys/class/backlight/max77696-bl"][4:] +
-                 "/bl_power u:object_r:sysfs_pw3_bl_power:s0")
+                 "/bl_power u:object_r:sysfs_duet_bl_power:s0")
     return "\n".join(lines) + "\n"
 
 

@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] tcp: register Lab126's /proc/tcpreset once
 
 The stock kernel's own defect, and it lands in the diagnostic this project

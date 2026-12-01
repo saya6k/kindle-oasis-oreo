@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Use software Canvas for the PW3 Launcher main window. -->
-    <bool name="config_enableLauncherHardwareAcceleration">false</bool>
-    <!-- Its own home screen layout (xml/default_workspace_pw3.xml here) is a
-         layout edit, so the version the PW3 image had (2) moves on, and the
-         reader settings' entry reaches a home screen that already exists. -->
-    <integer name="pw3_workspace_layout_version">3</integer>
-</resources>

@@ -39,11 +39,11 @@ Not run on the device yet when this patch was written.
 +	 * reached the PMIC is what these lines tell, kept across the reboot by the
 +	 * printk ring (1043). */
 +	rc_read = max77696_read(me->i2c, GLBLCNFG0_REG, &cnfg0);
-+	printk(KERN_CRIT "pw3-poweroff: full shutdown written (rc %d, %d); GLBLCNFG0 0x%02x (rc %d)\n",
++	printk(KERN_CRIT "duet-poweroff: full shutdown written (rc %d, %d); GLBLCNFG0 0x%02x (rc %d)\n",
 +	       rc_clear, rc_shdn, cnfg0, rc_read);
 +	mdelay(1000);
 +	rc_read = max77696_bulk_read(me->i2c, ERCFLAG0_REG, erc, 2);
-+	printk(KERN_CRIT "pw3-poweroff: still on 1 s later; ERCFLAG1:0 0x%02x%02x (rc %d)\n",
++	printk(KERN_CRIT "duet-poweroff: still on 1 s later; ERCFLAG1:0 0x%02x%02x (rc %d)\n",
 +	       erc[1], erc[0], rc_read);
  }
  

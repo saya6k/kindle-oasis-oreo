@@ -90,8 +90,8 @@
  
  #ifdef CONFIG_LAB126_ANDROID_EPDC
  	/* A fixed relative name is resolved by Android ueventd under /vendor/firmware. */
--	strcpy(fb_data->fw_str, "epdc/pw3/waveform.wbf.gz");
-+	strcpy(fb_data->fw_str, "epdc/pw3/waveform.pw3.gz");
+-	strcpy(fb_data->fw_str, "epdc/duet/waveform.wbf.gz");
++	strcpy(fb_data->fw_str, "epdc/duet/waveform.duet.gz");
  	wfm_using_builtin = false;
  	ret = request_firmware(&fw, fb_data->fw_str, fb_data->dev);
  	if (ret)

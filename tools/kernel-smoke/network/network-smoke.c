@@ -465,9 +465,9 @@ int main(int argc, char **argv)
     if (argc != 2 || strcmp(argv[1], "--run-isolated")) {
         fprintf(stderr, "Usage: network-smoke --run-isolated (disposable PW3 VExpress smoke initramfs only)\n"); return 64;
     }
-    if (geteuid() || uname(&u) || !strstr(u.release, "-pw3-core-smoke") || strncmp(u.machine, "arm", 3) ||
+    if (geteuid() || uname(&u) || !strstr(u.release, "-duet-core-smoke") || strncmp(u.machine, "arm", 3) ||
         read_file("/proc/cpuinfo", cpu, sizeof(cpu)) < 0 || !strstr(cpu, "ARM-Versatile Express")) {
-        fprintf(stderr, "network-smoke REFUSED: requires root in the disposable VExpress -pw3-core-smoke kernel\n"); return 77;
+        fprintf(stderr, "network-smoke REFUSED: requires root in the disposable VExpress -duet-core-smoke kernel\n"); return 77;
     }
     /* The parent VExpress config disables MODULES. Revision queries must not
      * trigger a successful global module load outside our net namespace. */

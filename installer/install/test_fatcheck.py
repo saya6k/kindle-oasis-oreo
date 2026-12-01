@@ -4,7 +4,7 @@
 
 What this file exists for is the three seams nothing else can reach. The shared
 algorithm has its own test against a FAT built byte by byte in memory
-(device/amazon/pw3/preinit/tests/fat_crosslink_test.c); what is not tested there
+(device/amazon/duet/preinit/tests/fat_crosslink_test.c); what is not tested there
 is the part that only a mounted filesystem and a running kernel can answer:
 
   which volume   the images are reached through a proxy on the device -- /mnt/us
@@ -40,9 +40,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-PREINIT = ROOT / 'device/amazon/pw3/preinit'
+PREINIT = ROOT / 'device/amazon/duet/preinit'
 
-# enum pw3_fat_cross, for the one value a test asserts on (FatCrossLink.h).
+# enum duet_fat_cross, for the one value a test asserts on (FatCrossLink.h).
 CROSS_SHARED = 6
 # The images, at a length that is a whole number of the volume's clusters and
 # small enough to write in a moment. The release's own lengths are 512 MiB and
@@ -205,7 +205,7 @@ def main():
         view.mkdir()
         bound = False
         try:
-            fat = Volume(tmp, 'fat32', FAT32_BYTES, ['-F', '32', '-s', '16', '-n', 'PW3TEST'])
+            fat = Volume(tmp, 'fat32', FAT32_BYTES, ['-F', '32', '-s', '16', '-n', 'DUETTEST'])
             store = fat.mount
             (store / 'android').mkdir()
             # 8.3 names, so that the directory walk this test does itself needs
@@ -278,7 +278,7 @@ def main():
             # that Kindle. The walk stops at the first thing it cannot do, so
             # this is put on a volume with no cross-link of its own.
             fat.unmount()
-            deep = Volume(tmp, 'deep', FAT32_BYTES, ['-F', '32', '-s', '16', '-n', 'PW3DEEP'])
+            deep = Volume(tmp, 'deep', FAT32_BYTES, ['-F', '32', '-s', '16', '-n', 'DUETDEEP'])
             (deep.mount / 'android').mkdir()
             with open(deep.mount / 'android/SYS.IMG', 'wb') as f:
                 f.write(b'\xa5' * IMAGE_BYTES)
@@ -334,13 +334,13 @@ def main():
                      run(store, None, short, data_bytes=1), 'OK')
 
             # The other FAT width the shared check reads. The stock volume is
-            # FAT32; this is the branch of pw3_fat_geometry nothing else here
+            # FAT32; this is the branch of duet_fat_geometry nothing else here
             # walks, and a volume whose root directory is not a cluster chain.
             # It is made while the first one is still mounted, holding the same
             # path at the same length, which is the one real ambiguity: two
             # filesystems that both answer to the name, and nothing to choose
             # between them.
-            fat16 = Volume(tmp, 'fat16', FAT16_BYTES, ['-F', '16', '-s', '4', '-n', 'PW3TEST16'])
+            fat16 = Volume(tmp, 'fat16', FAT16_BYTES, ['-F', '16', '-s', '4', '-n', 'DUETTEST16'])
             (fat16.mount / 'android').mkdir()
             with open(fat16.mount / 'android/SYS.IMG', 'wb') as f:
                 f.write(b'\x5a' * IMAGE_BYTES)

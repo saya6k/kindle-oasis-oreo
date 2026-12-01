@@ -6,7 +6,7 @@ jumps to a second Linux whose initramfs is the public archive with a device
 archive appended, as on the Kindle.
 
 The second Linux is the RAM-only observer (build-share/minimal-linux-observer-
-qemu-v2). Its 4 MiB FAT image /pw3/report.fat is moved from the public archive
+qemu-v2). Its 4 MiB FAT image /duet/report.fat is moved from the public archive
 into the device archive: the observer reports only if the kernel unpacked the
 appended archive. No device, disk or network is involved.
 
@@ -41,7 +41,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--output', type=Path, required=True)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     if subprocess.run(['pgrep', '-x', 'qemu-system-arm'], stdout=subprocess.DEVNULL).returncode == 0:
         sys.exit('Another qemu-system-arm is running.')
@@ -53,9 +53,9 @@ def main():
     # Payloads: the build's kernel and public initramfs; the device's archive and ATAGs.
     kernel = (SHARE / 'loader-stage-kernel/zImage').read_bytes()
     observer = pack.read_ramdisk(SHARE / 'minimal-linux-observer-qemu-v2/initramfs.cpio.gz')
-    moved = [e for e in observer if e.name == 'pw3/report.fat']
+    moved = [e for e in observer if e.name == 'duet/report.fat']
     assert len(moved) == 1 and len(moved[0].data) == 4 << 20
-    public = gzip.compress(pack.cpio_bytes([e for e in observer if e.name != 'pw3/report.fat']), mtime=0)
+    public = gzip.compress(pack.cpio_bytes([e for e in observer if e.name != 'duet/report.fat']), mtime=0)
     device = pack.cpio_bytes(moved)
     assert device[:6] == b'070701' and b'TRAILER!!!' in device[-640:]
     slot = (len(public) + 3) & ~3
@@ -81,14 +81,14 @@ def main():
                         ('test-allocation-ranges.c', 'pws_allocation_ranges_test')]:
         subprocess.run(flags + ['-Dmain=' + entry, '-c', str(HERE / name), '-o', str(out / (name + '.o'))], check=True)
     subprocess.run([MUSL, '-std=gnu99', '-static', '-O2', '-Wall', '-Wextra', '-Werror', '-I', str(HERE.parent),
-                    str(HERE / 'test-init.c'), str(HERE.parent / 'sha256.c'), str(HERE.parent / 'pw3_plan.c')] +
+                    str(HERE / 'test-init.c'), str(HERE.parent / 'sha256.c'), str(HERE.parent / 'duet_plan.c')] +
                    [str(out / (n + '.o')) for n in ['test-engine-guard.c', 'test-identity-attrs.c', 'test-allocation-ranges.c']] +
                    ['-o', str(out / 'init')], check=True)
     entries = [pack.Entry('.', stat.S_IFDIR | 0o755), pack.Entry('dev', stat.S_IFDIR | 0o755),
                pack.Entry('dev/console', stat.S_IFCHR | 0o600, rdevmajor=5, rdevminor=1),
                pack.Entry('proc', stat.S_IFDIR | 0o555), pack.Entry('sys', stat.S_IFDIR | 0o555),
                pack.Entry('init', stat.S_IFREG | 0o755, data=(out / 'init').read_bytes())]
-    for name in ['pw3_first_kernel.ko', 'pw3_qemu_pm.ko']:
+    for name in ['duet_first_kernel.ko', 'duet_qemu_pm.ko']:
         entries.append(pack.Entry(name, stat.S_IFREG | 0o600, data=(out / 'module' / name).read_bytes()))
     for name, data in files.items():
         entries.append(pack.Entry(name, stat.S_IFREG | 0o600, data=data))
@@ -98,17 +98,17 @@ def main():
     command = ['timeout', '-k', '3s', '120s', 'qemu-system-arm', '-machine', 'vexpress-a9', '-cpu', 'cortex-a9', '-m', '512',
                '-smp', '1', '-nodefaults', '-display', 'none', '-monitor', 'none', '-serial', 'stdio', '-nic', 'none',
                '-no-reboot', '-kernel', str(SHARE / 'loader-stage-kernel/zImage'), '-initrd', str(first),
-               '-append', 'console=ttyAMA0 rdinit=/init panic=1 loglevel=7 pw3_virtual_stage=first']
+               '-append', 'console=ttyAMA0 rdinit=/init panic=1 loglevel=7 duet_virtual_stage=first']
     with (out / 'console.log').open('wb') as log:
         done = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, 'QEMU_AUDIO_DRV': 'none'})
     text = (out / 'console.log').read_text(errors='replace')
-    first_ok = re.search(r'PW3_FIRST_KERNEL_READY checks=(\d+) native_core_roundtrips=4 rejection_checks=8', text)
-    second_ok = re.search(r'PW3_MINIMAL_BOOT_RAM_REPORT_CREATED checks=(\d+)', text)
-    boots = text.count('Linux version 3.0.35-pw3-core-smoke ')
+    first_ok = re.search(r'DUET_FIRST_KERNEL_READY checks=(\d+) native_core_roundtrips=4 rejection_checks=8', text)
+    second_ok = re.search(r'DUET_MINIMAL_BOOT_RAM_REPORT_CREATED checks=(\d+)', text)
+    boots = text.count('Linux version 3.0.35-duet-core-smoke ')
     passed = (done.returncode == 0 and bool(first_ok and second_ok) and boots == 2 and
-              'PW3_ENGINE_GUARD_PASS checks=73 observed_fixture=1' in text and 'PW3_IDENTITY_ATTRS_PASS checks=14' in text and
-              'PW3_ALLOCATION_RANGES_PASS checks=' in text and 'Initramfs unpacking failed' not in text and
-              not re.search(r'FAIL|Kernel panic|Oops:|PW3_HANDOFF_RETURN', text))
+              'DUET_ENGINE_GUARD_PASS checks=73 observed_fixture=1' in text and 'DUET_IDENTITY_ATTRS_PASS checks=14' in text and
+              'DUET_ALLOCATION_RANGES_PASS checks=' in text and 'Initramfs unpacking failed' not in text and
+              not re.search(r'FAIL|Kernel panic|Oops:|DUET_HANDOFF_RETURN', text))
     result = {'schema': 1, 'passed': passed, 'qemu_exit': done.returncode, 'kernel_boots': boots,
               'first_kernel_checks': int(first_ok[1]) if first_ok else None,
               'second_kernel_checks': int(second_ok[1]) if second_ok else None,

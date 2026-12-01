@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] SwiftShader: use native integer division helpers on Cortex-A9
 
 Cortex-A9 lacks the ARM SDIV/UDIV instructions unconditionally selected
@@ -16,7 +16,7 @@ The target-specific define leaves other product CPU variants unchanged.
  
 +# PW3's Cortex-A9 implements NEON, but no ARM SDIV/UDIV instructions.
 +ifeq ($(TARGET_ARCH):$(TARGET_CPU_VARIANT),arm:cortex-a9)
-+COMMON_CFLAGS += -DPW3_CORTEX_A9_NO_HW_DIV=1
++COMMON_CFLAGS += -DDUET_CORTEX_A9_NO_HW_DIV=1
 +endif
 +
  # Subzero target
@@ -29,27 +29,27 @@ The target-specific define leaves other product CPU variants unchanged.
  		}
  	};
 +
-+	#if defined(__arm__) && defined(PW3_CORTEX_A9_NO_HW_DIV)
++	#if defined(__arm__) && defined(DUET_CORTEX_A9_NO_HW_DIV)
 +	// Native helpers are compiled for the selected Cortex-A9 target. Bind their
 +	// addresses directly; this ELF loader does not resolve external libgcc names.
-+	static int32_t pw3SignedDivide(int32_t a, int32_t b)
++	static int32_t duetSignedDivide(int32_t a, int32_t b)
 +	{
 +		if(b == 0) __builtin_trap();
 +		if(a == INT32_MIN && b == -1) return INT32_MIN;
 +		return a / b;
 +	}
-+	static uint32_t pw3UnsignedDivide(uint32_t a, uint32_t b)
++	static uint32_t duetUnsignedDivide(uint32_t a, uint32_t b)
 +	{
 +		if(b == 0) __builtin_trap();
 +		return a / b;
 +	}
-+	static int32_t pw3SignedRemainder(int32_t a, int32_t b)
++	static int32_t duetSignedRemainder(int32_t a, int32_t b)
 +	{
 +		if(b == 0) __builtin_trap();
 +		if(a == INT32_MIN && b == -1) return 0;
 +		return a % b;
 +	}
-+	static uint32_t pw3UnsignedRemainder(uint32_t a, uint32_t b)
++	static uint32_t duetUnsignedRemainder(uint32_t a, uint32_t b)
 +	{
 +		if(b == 0) __builtin_trap();
 +		return a % b;
@@ -62,7 +62,7 @@ The target-specific define leaves other product CPU variants unchanged.
  
  		#if defined(__arm__)
  			Flags.setTargetArch(Ice::Target_ARM32);
-+			#if defined(PW3_CORTEX_A9_NO_HW_DIV)
++			#if defined(DUET_CORTEX_A9_NO_HW_DIV)
 +				Flags.setTargetInstructionSet(Ice::ARM32InstructionSet_Neon);
 +			#else
  			Flags.setTargetInstructionSet(Ice::ARM32InstructionSet_HWDivArm);
@@ -74,15 +74,15 @@ The target-specific define leaves other product CPU variants unchanged.
  			::context = new Ice::GlobalContext(&cout, &cout, &cerr, elfMemory);
  			::routine = elfMemory;
  		}
-+		#if defined(__arm__) && defined(PW3_CORTEX_A9_NO_HW_DIV)
++		#if defined(__arm__) && defined(DUET_CORTEX_A9_NO_HW_DIV)
 +		::context->setRuntimeHelperFunc(Ice::RuntimeHelper::H_sdiv_i32,
-+			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&pw3SignedDivide))));
++			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&duetSignedDivide))));
 +		::context->setRuntimeHelperFunc(Ice::RuntimeHelper::H_udiv_i32,
-+			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&pw3UnsignedDivide))));
++			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&duetUnsignedDivide))));
 +		::context->setRuntimeHelperFunc(Ice::RuntimeHelper::H_srem_i32,
-+			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&pw3SignedRemainder))));
++			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&duetSignedRemainder))));
 +		::context->setRuntimeHelperFunc(Ice::RuntimeHelper::H_urem_i32,
-+			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&pw3UnsignedRemainder))));
++			::context->getConstantInt32(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&duetUnsignedRemainder))));
 +		#endif
  	}
  

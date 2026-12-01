@@ -5,8 +5,8 @@
 `tools/verify-device.sh` is what gets run on the device after an install, and it
 works by looking for particular kernel-log tags and properties. When one of
 those is renamed in the C and not here, a device that is working is reported as
-broken: that happened once already -- the tag `pw3-boot-report` became
-`pw3-report-area` and the script kept grepping the old one.
+broken: that happened once already -- the tag `duet-boot-report` became
+`duet-report-area` and the script kept grepping the old one.
 
 The other direction is worse and is the reason this file exists at all: a check
 that looks for something nothing writes any more passes quietly as "not
@@ -14,7 +14,7 @@ applicable" and the thing it was watching goes unwatched. On V66 the background
 image verification never ran, and nothing in the script asked, so a run of it
 reported a clean device.
 
-So every `sys.pw3.*` property and every `pw3-*` tag the script looks for must be
+So every `sys.duet.*` property and every `duet-*` tag the script looks for must be
 written by something in the tree. Section numbers are checked too, because they
 are renumbered by hand whenever a section is inserted.
 """
@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPT = ROOT / 'tools/verify-device.sh'
 # Where a name the script asks about can legitimately come from.
-SOURCES = ['boot', 'device/amazon/pw3', 'installer', 'patches']
+SOURCES = ['boot', 'device/amazon/duet', 'installer', 'patches']
 DIGITS = '一二三四五六七八九'
 
 
@@ -78,12 +78,12 @@ def main():
           'only %d characters of sources were read; the reader is probably wrong'
           % len(sources))
 
-    properties = sorted(set(re.findall(r'\bsys\.pw3\.[a-z_0-9.]+', text)))
+    properties = sorted(set(re.findall(r'\bsys\.duet\.[a-z_0-9.]+', text)))
     # Anchored on a name that is in the script today rather than on a count:
     # the script asks about one property, so "at least one" would not show that
     # the reader had stopped matching.
-    check('sys.pw3.system_verified' in properties,
-          'sys.pw3.system_verified is not among the properties read out of the '
+    check('sys.duet.system_verified' in properties,
+          'sys.duet.system_verified is not among the properties read out of the '
           'script (%s); either the check for the background image verification '
           'is gone or this reader is wrong' % properties)
     for name in properties:
@@ -95,12 +95,12 @@ def main():
 
     # Whole tokens first, then split by whether the script writes a colon after
     # one: a pattern that classified while matching produced the fragment
-    # "pw3-report-" out of "pw3-report-area:".
-    tokens = set(re.findall(r'\bpw3-[a-z0-9]+(?:-[a-z0-9]+)*', text))
+    # "duet-report-" out of "duet-report-area:".
+    tokens = set(re.findall(r'\bduet-[a-z0-9]+(?:-[a-z0-9]+)*', text))
     tags = sorted(t for t in tokens if t + ':' in text)
     names = sorted(tokens - set(tags))
-    check('pw3-report-area' in tags,
-          'pw3-report-area is not among the tags read out of the script (%s); '
+    check('duet-report-area' in tags,
+          'duet-report-area is not among the tags read out of the script (%s); '
           'either the check for the report area is gone or this reader is wrong'
           % tags)
     for tag in tags:

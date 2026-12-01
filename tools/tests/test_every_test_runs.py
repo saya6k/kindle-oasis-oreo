@@ -5,12 +5,12 @@
 A test nobody runs is worse than no test: it is a green suite with a hole in
 it. This repository had five of them at once on 2026-10-23.
 
-  * device/amazon/pw3/epdc/tests/panel_test.cpp and six others beside it were
-    built only as device modules (device/amazon/pw3/tests/paneltest), so they
+  * device/amazon/duet/epdc/tests/panel_test.cpp and six others beside it were
+    built only as device modules (device/amazon/duet/tests/paneltest), so they
     ran when somebody asked and otherwise never. panel_test.cpp had been
     asserting the shipped refresh policy's fullEvery == 30 since the reader
     chose 20 on 2026-10-22, and the suite was green the whole time.
-  * device/amazon/pw3/health/tests/low_battery_test.cpp says in its own header
+  * device/amazon/duet/health/tests/low_battery_test.cpp says in its own header
     how to build it by hand, and nothing in the repository did.
   * tools/kernel-hardware/tests/gate_test.cpp was built only by that
     directory's own run_tests.py, which needs macOS (`xcrun`) and a kernel

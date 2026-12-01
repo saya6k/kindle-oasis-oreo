@@ -96,7 +96,7 @@ class TreeMatchesSeriesTests(unittest.TestCase):
     def test_the_ledger_is_not_a_source_file(self):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(self.world(directory, WHOLE, APPLIED,
-                                        extra='.pw3-applied-patches.json'), [])
+                                        extra='.duet-applied-patches.json'), [])
 
     def test_a_patch_named_relative_to_the_caller(self):
         # The series is applied in a directory of the check's own.

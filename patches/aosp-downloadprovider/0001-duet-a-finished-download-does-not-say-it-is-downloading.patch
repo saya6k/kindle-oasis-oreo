@@ -1,0 +1,31 @@
+From: Oasis 1 port
+Subject: [duet] a finished download does not say it is downloading
+
+In Files, a finished download shows its request's description as its summary,
+and DownloadManager fills that with "Downloading from <host>" when the caller
+gives none -- which reads as a download still running. RIDI PAPER PRO's port
+drops it (INO-33/ridi-paper-pro-android-patches,
+packages/providers/DownloadProvider.patch). Here it is gated by
+ro.duet.download_description_summary, default true; the Oasis 1 test image sets
+it to false. Paused, pending and failed downloads keep their summaries.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/src/com/android/providers/downloads/DownloadStorageProvider.java b/src/com/android/providers/downloads/DownloadStorageProvider.java
+index 92f4c02..eaccff7 100644
+--- a/src/com/android/providers/downloads/DownloadStorageProvider.java
++++ b/src/com/android/providers/downloads/DownloadStorageProvider.java
+@@ -468,6 +468,13 @@ public class DownloadStorageProvider extends FileSystemProvider {
+                     return;
+                 }
+                 extraFlags = Document.FLAG_SUPPORTS_RENAME;  // only successful is non-partial
++                // PW3, after RIDI PAPER PRO's port: the summary of a finished download
++                // is its request's description, which DownloadManager fills with
++                // "Downloading from <host>"; that reads as a download still running.
++                if (!android.os.SystemProperties.getBoolean(
++                        "ro.duet.download_description_summary", true)) {
++                    summary = null;
++                }
+                 break;
+             case DownloadManager.STATUS_PAUSED:
+                 summary = getContext().getString(R.string.download_queued);

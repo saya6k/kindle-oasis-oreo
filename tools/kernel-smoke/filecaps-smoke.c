@@ -336,7 +336,7 @@ int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
     if (argc > 1 && !strcmp(argv[1], "--helper")) return helper_main(argc, argv);
     if (argc != 2 || strcmp(argv[1], "--run-isolated")) return 64;
-    if (geteuid() || uname(&un) || !strstr(un.release, "-pw3-core-smoke") ||
+    if (geteuid() || uname(&un) || !strstr(un.release, "-duet-core-smoke") ||
         strncmp(un.machine, "arm", 3) || read_text("/proc/cpuinfo", cpu, sizeof(cpu)) < 0 ||
         !strstr(cpu, "ARM-Versatile Express") || statfs("/", &root) || !ram_type(root.f_type) ||
         !diskless_surface() || lstat("/tmp", &tmp_before) || !S_ISDIR(tmp_before.st_mode) ||

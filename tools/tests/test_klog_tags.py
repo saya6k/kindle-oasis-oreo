@@ -3,7 +3,7 @@
 
 The installer copies the previous Android kernel log into a folder on the Kindle
 drive that the person is expected to hand on, filtered by an allow-list in
-`boot/launcher/userlog.c`. That list keeps `pw3-`, the prefix this project's own
+`boot/launcher/userlog.c`. That list keeps `duet-`, the prefix this project's own
 patches and programs print under, so that a diagnostic added later is in the log
 that gets read rather than dropped by a list nobody extended.
 
@@ -24,31 +24,31 @@ USERLOG = ROOT / 'boot/launcher/userlog.c'
 # the entry: a tag arrives here when somebody adds a printk, and the question to
 # answer then is whether its text can only ever come from this project.
 KEEP = {
-    'pw3-usb': 'the cable, VBUS and the pull-up decision: flags and numbers (patch 1046)',
-    'pw3-usb-diag': 'bounded UDC software state: counters and register values (patch 1022)',
-    'pw3-preinit': "the pre-init stage's own failure reasons, fixed strings",
-    'pw3-init-check': 'storage, USB and interface readiness, fixed strings',
-    'pw3-handoff': "the handover's own init: rails, temperature, the display driver"
+    'duet-usb': 'the cable, VBUS and the pull-up decision: flags and numbers (patch 1046)',
+    'duet-usb-diag': 'bounded UDC software state: counters and register values (patch 1022)',
+    'duet-preinit': "the pre-init stage's own failure reasons, fixed strings",
+    'duet-init-check': 'storage, USB and interface readiness, fixed strings',
+    'duet-handoff': "the handover's own init: rails, temperature, the display driver"
                    ' and the start screen, fixed strings with errno and sizes'
-                   ' (boot/handoff-init/pw3-handoff-init.c, P())',
-    'pw3-report-area': 'whether the report area was written and, when it was not, why:'
+                   ' (boot/handoff-init/duet-handoff-init.c, P())',
+    'duet-report-area': 'whether the report area was written and, when it was not, why:'
                        ' fixed strings, a path of ours and strerror()'
                        ' (BootReport.cpp, KernelLine())',
-    'pw3-poweroff': 'the MAX77696 power-off: the mode, register values and return codes'
+    'duet-poweroff': 'the MAX77696 power-off: the mode, register values and return codes'
                     ' (patches 1063, 1064)',
 }
 FREE_TEXT = {
-    'pw3-boot-report': 'not named in the whitelist, and since 2026-10-29 it reaches no kernel log '
-                       'at all: its sink went with androidboot.pw3.diag (BootReport.cpp, Errors() '
+    'duet-boot-report': 'not named in the whitelist, and since 2026-10-29 it reaches no kernel log '
+                       'at all: its sink went with androidboot.duet.diag (BootReport.cpp, Errors() '
                        'now counts per tag from a fixed list)',
 }
 # The two tags above are deliberately not one, and the second is deliberately not
 # a name beginning with the first: DENY is matched by prefix, so a tag called
-# `pw3-boot-report-area` would be dropped with the logcat relay. The check below
+# `duet-boot-report-area` would be dropped with the logcat relay. The check below
 # that a KEEP tag is not denied is what holds them apart.
 
 SOURCES = ('*.c', '*.cpp', '*.h', '*.patch')
-TAG = re.compile(r'pw3-[a-z0-9]+(?:-[a-z0-9]+)*:')
+TAG = re.compile(r'duet-[a-z0-9]+(?:-[a-z0-9]+)*:')
 
 
 def arrays(text):
@@ -117,11 +117,11 @@ def main():
                             ' remove the entry or the code that was meant to print it.')
 
     if problems:
-        print('PW3_KLOG_TAGS_FAIL')
+        print('DUET_KLOG_TAGS_FAIL')
         for problem in problems:
             print('  ' + problem)
         return 1
-    print('PW3_KLOG_TAGS_OK tags=%d kept=%d denied=%d' % (len(found), len(KEEP), len(FREE_TEXT)))
+    print('DUET_KLOG_TAGS_OK tags=%d kept=%d denied=%d' % (len(found), len(KEEP), len(FREE_TEXT)))
     return 0
 
 

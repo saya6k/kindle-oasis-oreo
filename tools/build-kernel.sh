@@ -1,8 +1,8 @@
 #!/bin/bash
 # Compile a named kernel profile for the Kindle Oasis 1 (duet) on Linux. Never flash.
 set -euo pipefail
-if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-pw3 ]]; then
-  echo 'Run inside the lima-pw3 build VM.' >&2
+if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-duet ]]; then
+  echo 'Run inside the lima-duet build VM.' >&2
   exit 1
 fi
 PROFILE="${1:-stock}"
@@ -17,7 +17,7 @@ case "$MODEL" in
   duet) DEFCONFIG=imx60_duet_defconfig; suffix="-$MODEL" ;;
 esac
 MODEL_CONFIG="/mnt/port/config/models/$MODEL.config"
-BUILD_ROOT=/home/builder/pw3-build
+BUILD_ROOT=/home/builder/duet-build
 SOURCE_ROOT="$BUILD_ROOT/linux-$PROFILE"
 OUTPUT_ROOT="$BUILD_ROOT/out-$PROFILE$suffix"
 ARTIFACT_ROOT="/mnt/build-share/$PROFILE-kernel$suffix"
@@ -41,14 +41,14 @@ for filename, expected in [
     if h.hexdigest() != expected:
         raise SystemExit('Source checksum mismatch: ' + filename)
 PY
-if [[ ! -e "$SOURCE_ROOT/.pw3-source-verified" ]]; then
+if [[ ! -e "$SOURCE_ROOT/.duet-source-verified" ]]; then
   if [[ -d "$SOURCE_ROOT" ]]; then
     echo 'Refusing to overwrite an unverified existing kernel source tree.' >&2
     exit 1
   fi
   mkdir "$SOURCE_ROOT"
   tar --no-same-owner -xzf "$KERNEL_ARCHIVE" -C "$SOURCE_ROOT"
-  touch "$SOURCE_ROOT/.pw3-source-verified"
+  touch "$SOURCE_ROOT/.duet-source-verified"
 fi
 patch_files=(/mnt/port/patches/*.patch)
 if [[ "$PROFILE" == android-core ]]; then
@@ -60,7 +60,7 @@ python3 /mnt/port/tools/ensure-toolchain.py "$COMPILER_ARCHIVE" "$TOOLCHAIN"
 export ARCH=arm
 export CROSS_COMPILE="$TOOLCHAIN/bin/arm-linux-androidkernel-"
 export KBUILD_BUILD_USER=builder
-export KBUILD_BUILD_HOST=pw3-build
+export KBUILD_BUILD_HOST=duet-build
 export KBUILD_BUILD_VERSION=1
 # Fixed for reproducible builds, in the form of date(1) that uname -v has
 # everywhere: Android's Settings reads the kernel's build date from
@@ -81,15 +81,15 @@ if [[ "$PROFILE" == android-core ]]; then
   signature_files=(/mnt/port/config/android-core.config "$MODEL_CONFIG" \
                    /mnt/port/tools/merge-kconfig.py "$OUTPUT_ROOT/.config")
   signature=$(python3 /mnt/port/tools/config-signature.py "$SOURCE_ROOT" "${signature_files[@]}")
-  if [[ ! -f "$OUTPUT_ROOT/.pw3-config-signature" ]] || \
-     [[ "$signature" != "$(cat "$OUTPUT_ROOT/.pw3-config-signature")" ]]; then
+  if [[ ! -f "$OUTPUT_ROOT/.duet-config-signature" ]] || \
+     [[ "$signature" != "$(cat "$OUTPUT_ROOT/.duet-config-signature")" ]]; then
     python3 /mnt/port/tools/merge-kconfig.py "$OUTPUT_ROOT/.config" \
         /mnt/port/config/android-core.config "$MODEL_CONFIG"
     make -C "$SOURCE_ROOT" O="$OUTPUT_ROOT" oldnoconfig \
       2>&1 | tee "/mnt/build-share/logs/$PROFILE-oldconfig.log"
     python3 /mnt/port/tools/merge-kconfig.py --check "$OUTPUT_ROOT/.config" \
         /mnt/port/config/android-core.config "$MODEL_CONFIG"
-    python3 /mnt/port/tools/config-signature.py "$SOURCE_ROOT" "${signature_files[@]}" > "$OUTPUT_ROOT/.pw3-config-signature"
+    python3 /mnt/port/tools/config-signature.py "$SOURCE_ROOT" "${signature_files[@]}" > "$OUTPUT_ROOT/.duet-config-signature"
   fi
   python3 /mnt/port/tools/merge-kconfig.py --check "$OUTPUT_ROOT/.config" \
       /mnt/port/config/android-core.config "$MODEL_CONFIG"

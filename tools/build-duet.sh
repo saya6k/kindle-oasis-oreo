@@ -14,10 +14,10 @@ cd /home/builder
 bash /mnt/port/tools/build-kernel.sh android-core > /mnt/build-share/logs/full-kernel.out 2>&1 || { tail -20 /mnt/build-share/logs/full-kernel.out; exit 1; }
 echo kernel-ok
 if [[ $variant == user ]]; then
-  PW3_BUILD_VERSION=$V PW3_BUILD_VARIANT=user PW3_RELEASE_KEY_DIR=/release-keys PW3_AOSP_INSTALLCLEAN=1 \
+  DUET_BUILD_VERSION=$V DUET_BUILD_VARIANT=user DUET_RELEASE_KEY_DIR=/release-keys DUET_AOSP_INSTALLCLEAN=1 \
     bash /mnt/port/tools/run-aosp-build-job.sh > /mnt/build-share/logs/full-aosp.out 2>&1 || { tail -20 /mnt/build-share/logs/aosp-system-build.log; exit 1; }
 else
-  PW3_BUILD_VERSION=$V PW3_AOSP_INSTALLCLEAN=1 \
+  DUET_BUILD_VERSION=$V DUET_AOSP_INSTALLCLEAN=1 \
     bash /mnt/port/tools/run-aosp-build-job.sh > /mnt/build-share/logs/full-aosp.out 2>&1 || { tail -20 /mnt/build-share/logs/aosp-system-build.log; exit 1; }
 fi
 echo aosp-ok

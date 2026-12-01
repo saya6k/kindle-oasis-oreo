@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_TRANSITION_ABI_H
-#define PW3_TRANSITION_ABI_H
+#ifndef DUET_TRANSITION_ABI_H
+#define DUET_TRANSITION_ABI_H
 #define PT_LIST 0
 #define PT_ENTRY 4
 #define PT_MACHINE 8
@@ -29,7 +29,7 @@ typedef char tr_abi_size[(sizeof(struct tr_parameters) == PT_BYTES) ? 1 : -1];
 /* The private table is built by prepare() in stage.c, not by anything declared
  * here: it needs the store's own allocations and this file is shared with
  * transition.S, which runs after the table is already installed. */
-void pw3_enter_private_mapping(tr_u32 physical_control, tr_u32 private_ttbr0);
-extern unsigned char pw3_transition_start[], pw3_transition_end[], pw3_transition_params[];
+void duet_enter_private_mapping(tr_u32 physical_control, tr_u32 private_ttbr0);
+extern unsigned char duet_transition_start[], duet_transition_end[], duet_transition_params[];
 #endif
 #endif

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_ENGINE_GUARD_H
-#define PW3_ENGINE_GUARD_H
+#ifndef DUET_ENGINE_GUARD_H
+#define DUET_ENGINE_GUARD_H
 /* Fixed observed PW3 controller revision and roles. Read-only predicates;
  * no clock, reset, queue or register mutation is provided here. */
 static int pws_usb_idle(const struct pws_native_report *r)

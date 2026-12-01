@@ -1,5 +1,5 @@
-#ifndef PW3_NETLINK_WIRE_H
-#define PW3_NETLINK_WIRE_H
+#ifndef DUET_NETLINK_WIRE_H
+#define DUET_NETLINK_WIRE_H
 #include <stddef.h>
 #include <stdint.h>
 /* Deliberately small, pinned Linux UAPI subset. No kernel-internal headers. */

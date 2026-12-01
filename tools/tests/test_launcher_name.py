@@ -74,13 +74,13 @@ def main():
 
     if problems:
         return fail(problems)
-    print('PW3_LAUNCHER_NAME_OK format=%s-<pid>, checked against ours() and the C test'
+    print('DUET_LAUNCHER_NAME_OK format=%s-<pid>, checked against ours() and the C test'
           % shell_format)
     return 0
 
 
 def fail(problems):
-    print('PW3_LAUNCHER_NAME_FAIL')
+    print('DUET_LAUNCHER_NAME_FAIL')
     for problem in problems:
         print('  ' + problem)
     return 1

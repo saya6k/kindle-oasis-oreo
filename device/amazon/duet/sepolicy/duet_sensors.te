@@ -1,0 +1,12 @@
+type sysfs_duet_accel, fs_type, sysfs_type;
+
+# The sensors HAL (sensors.duet) switches the accelerometer on and off, sets its
+# rate and reads its samples, its chip ID and its range.
+allow hal_sensors_default sysfs_duet_accel:file rw_file_perms;
+
+# The battery cover's gauge directory is sysfs_batteryinfo now (genfs_contexts);
+# the health HAL reads the cover's charge from it (health/healthd.cpp).
+allow hal_health_default sysfs_batteryinfo:dir r_dir_perms;
+allow hal_health_default sysfs_batteryinfo:file r_file_perms;
+allow healthd sysfs_batteryinfo:dir r_dir_perms;
+allow healthd sysfs_batteryinfo:file r_file_perms;

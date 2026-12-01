@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Build pw3-unpack (unpack/: README.md "解包工具"), a static ARM program, in the build VM.
+"""Build duet-unpack (unpack/: README.md "解包工具"), a static ARM program, in the build VM.
 
 It links zstd's decompression library (source-lock.json "installer_zstd", BSD-3-Clause
 OR GPL-2.0-only) and the SHA-256 of boot/handoff/.
@@ -28,7 +28,7 @@ def main():
     ap.add_argument('--zstd-archive', type=Path, required=True)
     ap.add_argument('--output', type=Path, required=True)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     lock = json.loads((ROOT / 'source-lock.json').read_text())['installer_zstd']
     if sha(a.zstd_archive) != lock['archive_sha256']:
@@ -45,14 +45,14 @@ def main():
         subprocess.run([MUSL, '-std=gnu11', '-O2', '-c', *ZSTD_FLAGS, '-I', str(zstd), '-I', str(zstd / 'common'),
                         str(c), '-o', str(o)], check=True)
         objects.append(str(o))
-    binary = out / 'pw3-unpack'
+    binary = out / 'duet-unpack'
     subprocess.run([MUSL, '-std=gnu11', '-static', '-O2', '-Wall', '-Wextra', '-Werror',
                     '-I', str(zstd), '-I', str(ROOT / 'boot/handoff'),
                     str(HERE / 'unpack/unpack.c'), str(HERE / 'unpack/main.c'), str(ROOT / 'boot/handoff/sha256.c'),
                     *objects, '-o', str(binary)], check=True)
     elf = subprocess.check_output([READELF, '-h', '-lW', str(binary)], text=True)
     if 'INTERP' in elf or 'ARM' not in elf:
-        sys.exit('pw3-unpack is not a static ARM executable')
+        sys.exit('duet-unpack is not a static ARM executable')
     result = {'schema': 1, 'binary': binary.name, 'bytes': binary.stat().st_size, 'sha256': sha(binary),
               'zstd_version': lock['version'], 'zstd_archive_sha256': lock['archive_sha256'],
               'sources_sha256': {p: sha(ROOT / p) for p in

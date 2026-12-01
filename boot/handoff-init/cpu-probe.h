@@ -1,10 +1,10 @@
 /* CPU clock state of the i.MX6SL: what the clock registers say, and how fast
  * code really runs.  Read by the handoff restore program (PID 1, before
- * Android).  It had a second reader, pw3-peek, which ran later from the Android
+ * Android).  It had a second reader, duet-peek, which ran later from the Android
  * test script so the two readings could be compared; both went with the test
  * scaffolding on 2026-10-29.  Read-only. */
-#ifndef PW3_CPU_PROBE_H
-#define PW3_CPU_PROBE_H
+#ifndef DUET_CPU_PROBE_H
+#define DUET_CPU_PROBE_H
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>

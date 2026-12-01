@@ -4,7 +4,7 @@
  * produced and that each inconsistency stops the start. */
 #define _GNU_SOURCE
 #include "../devicedata.h"
-#include "../../handoff/pw3_plan.h"
+#include "../../handoff/duet_plan.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +31,7 @@ static void set32(unsigned char *p, uint32_t v) { for (int i = 0; i < 4; ++i) p[
 #define STOCK "no_console_suspend log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M"
 #define RELEASE "3.0.35-lab126"
 #define VERSION "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023"
-#define CMDLINE STOCK " rdinit=/pw3-testfile-init androidboot.hardware=pw3"
+#define CMDLINE STOCK " rdinit=/duet-testfile-init androidboot.hardware=duet"
 
 static unsigned char wbf[4096], wrf[20000];
 static void make_device(void) {
@@ -176,7 +176,7 @@ static void test_envelope_and_gzip(void) {
     struct dd_buf e = {0}, g = {0};
     struct dd_why why = {{0}, 0};
     CHECK(dd_envelope(wbf, sizeof(wbf), wrf, sizeof(wrf), &e, &why) == 0);
-    CHECK(!memcmp(e.data, "PW3WFP1", 8) && get32(e.data + 8) == 1 && get32(e.data + 12) == 64);
+    CHECK(!memcmp(e.data, "DUETWFP1", 8) && get32(e.data + 8) == 1 && get32(e.data + 12) == 64);
     CHECK(get32(e.data + 16) == sizeof(wbf) && get32(e.data + 20) == sizeof(wrf) && get32(e.data + 24) == 64 + sizeof(wbf));
     CHECK(get32(e.data + 28) == dd_crc32(0, wbf, sizeof(wbf)) && get32(e.data + 32) == dd_crc32(0, wrf, sizeof(wrf)));
     unsigned char head[64]; memcpy(head, e.data, 64); set32(head + 36, 0);
@@ -236,9 +236,9 @@ static void test_archive(void) {
     struct entry e[32];
     unsigned n = parse(&a, e, 32);
     CHECK(n == 10);
-    const struct entry *conf = find(e, n, "pw3-preinit.conf"), *data = find(e, n, "pw3-testdata.conf");
+    const struct entry *conf = find(e, n, "duet-preinit.conf"), *data = find(e, n, "duet-testdata.conf");
     const struct entry *board = find(e, n, "firmware/image/brcm/brcmfmac43430-sdio.txt");
-    const struct entry *wave = find(e, n, "firmware/image/epdc/pw3/waveform.pw3.gz");
+    const struct entry *wave = find(e, n, "firmware/image/epdc/duet/waveform.duet.gz");
     CHECK(conf && data && board && wave && find(e, n, "firmware/image/brcm/brcmfmac43430-sdio.bin"));
     CHECK(find(e, n, "firmware") && find(e, n, "firmware")->mode == 040700);
     if (conf) {
@@ -275,7 +275,7 @@ static void test_archive(void) {
     }
     build.data_size = 4096;   /* not the size of the data image */
     CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == -1);
-    build.data_path = NULL;   /* without one: no pw3-testdata.conf */
+    build.data_path = NULL;   /* without one: no duet-testdata.conf */
     CHECK(dd_archive(root, &dd_duet_5_16_2_1_1, &build, &a, &why) == 0 && parse(&a, e, 32) == 9);
     dd_free(&a);
 }

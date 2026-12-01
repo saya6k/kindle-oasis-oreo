@@ -52,7 +52,7 @@ expected = json.loads(Path('/mnt/port/source-lock.json').read_text())['cross_com
 with tarfile.open(archive) as tar:
     if digest(tar_entries(tar)) != expected:
         raise SystemExit('Compiler archive content does not match the pinned revision')
-marker = target / '.pw3-toolchain-content-sha256'
+marker = target / '.duet-toolchain-content-sha256'
 if marker.exists():
     if marker.read_text().strip() != expected:
         raise SystemExit('Existing compiler pin differs; choose a new toolchain directory.')

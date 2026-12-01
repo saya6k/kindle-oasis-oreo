@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] serial: a modem-status change with no tty open
 
 This is the suspend/resume panic. Measured on the device on 2026-10-23 with

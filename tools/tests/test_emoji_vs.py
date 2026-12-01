@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-TOOL = ROOT / 'device/amazon/pw3/emoji/add-emoji-variation-sequences.py'
+TOOL = ROOT / 'device/amazon/duet/emoji/add-emoji-variation-sequences.py'
 VS16 = 0xFE0F
 
 checks = 0

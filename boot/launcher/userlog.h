@@ -16,8 +16,8 @@
  * written only if it comes from one of the parts this project drives, and even
  * then not if it still looks like an identifier.
  */
-#ifndef PW3_USERLOG_H
-#define PW3_USERLOG_H
+#ifndef DUET_USERLOG_H
+#define DUET_USERLOG_H
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -25,9 +25,9 @@
 /* Whether this kernel log line may be written to the user store. `line` is one
  * line without its newline, as klogctl(3) gives it ("<6>[   32.6] mmc0: ...");
  * the level and timestamp are ignored. */
-int pw3_klog_keep(const char *line, size_t len);
+int duet_klog_keep(const char *line, size_t len);
 
-/* Whether this line of the report area (device/amazon/pw3/report/ReportArea.h)
+/* Whether this line of the report area (device/amazon/duet/report/ReportArea.h)
  * may be written to the user store. Same destination, same stranger, and the
  * same second gate -- but not the same first one: the allow-list above exists
  * to decide whose line it is, and every line of a report is this project's own
@@ -35,10 +35,10 @@ int pw3_klog_keep(const char *line, size_t len);
  * identifier check, and it remains for the reason it was written: the report
  * names properties and counts today, and the line nobody anticipated is the
  * one it has to catch. */
-int pw3_report_keep(const char *line, size_t len);
+int duet_report_keep(const char *line, size_t len);
 
-/* One report, written to the user store as `pw3-android-report-v1 boot=... `,
- * the lines pw3_report_keep allows, and the same name again with the two
+/* One report, written to the user store as `duet-android-report-v1 boot=... `,
+ * the lines duet_report_keep allows, and the same name again with the two
  * counts -- the same shape as a filtered kernel log, for the same reason:
  * whoever opens the file is told it is filtered and by how much. `text` is the
  * report's body (ReportArea.h), which is not terminated and whose last line
@@ -47,25 +47,25 @@ int pw3_report_keep(const char *line, size_t len);
  * Returns -1 if any of it failed to reach the stream. The counts are written
  * through whatever happens, so a caller that reports them is reporting what
  * was filtered rather than what was stored. */
-int pw3_report_write(FILE *stream, const char *text, size_t bytes, unsigned boot,
+int duet_report_write(FILE *stream, const char *text, size_t bytes, unsigned boot,
 		     unsigned *kept, unsigned *left_out);
 
 /* One filtered kernel log, written as its source is read: the source can be a
  * 256 KB ring and only one line of it is held at a time. The file begins with
- * `pw3-kernel-log-filtered-v1 source=...` and ends with the same name and the
+ * `duet-kernel-log-filtered-v1 source=...` and ends with the same name and the
  * two counts, so whoever reads it knows it is filtered and by how much. A line
  * longer than the carry is cut, and the remainder faces the allow-list as the
  * next line; a newline and a zero byte both end a line, because the unused part
  * of a raw ring is zeros.
  *
- * `pw3_klog_end` returns -1 if any of it failed to reach the stream, so that
+ * `duet_klog_end` returns -1 if any of it failed to reach the stream, so that
  * the caller decides what that means: a log the preflight owes its folder is
  * worth stopping for, and last session's log -- which is a courtesy and may
  * meet a user store with kilobytes left -- is not. */
-struct pw3_klog_out { FILE *stream; unsigned kept, left_out; size_t held; char line[1024]; };
-void pw3_klog_begin(struct pw3_klog_out *out, FILE *stream, const char *source);
-void pw3_klog_feed(struct pw3_klog_out *out, const char *text, size_t len);
-int pw3_klog_end(struct pw3_klog_out *out);
+struct duet_klog_out { FILE *stream; unsigned kept, left_out; size_t held; char line[1024]; };
+void duet_klog_begin(struct duet_klog_out *out, FILE *stream, const char *source);
+void duet_klog_feed(struct duet_klog_out *out, const char *text, size_t len);
+int duet_klog_end(struct duet_klog_out *out);
 
 /* Whether `dir`'s store can take `wanted` bytes and still have a megabyte left.
  *
@@ -83,7 +83,7 @@ int pw3_klog_end(struct pw3_klog_out *out);
  * the store said, or to UINT64_MAX when it could not say, so that the run's log
  * records which of the two it was -- a file that is missing from a folder
  * someone sends on should say why it is missing. */
-int pw3_store_has_room(const char *dir, uint64_t wanted, uint64_t *free);
+int duet_store_has_room(const char *dir, uint64_t wanted, uint64_t *free);
 
 /* Hold this run's folder for as long as the run lives, so that no other run's
  * rotation removes it. `fd` is the folder, open for the life of the process;
@@ -115,8 +115,8 @@ int pw3_store_has_room(const char *dir, uint64_t wanted, uint64_t *free);
  *     cannot read -- so it is the caller that decides what to do with it.
  *
  * Returns 1 on this port's own kernel; measured on the device in the run log
- * line `PW3_LOGS_HOLD`. */
-int pw3_logs_hold(int fd, const char *path);
+ * line `DUET_LOGS_HOLD`. */
+int duet_logs_hold(int fd, const char *path);
 
 /* Keep at most `keep` run folders in `dir` -- counting `current`, the one being
  * written now -- and remove the rest, oldest first. `current` is kept whatever
@@ -124,7 +124,7 @@ int pw3_logs_hold(int fd, const char *path);
  * progress; `keep` 0 means the same as 1.
  *
  * A folder goes only when rotation holds the exclusive lock on it, so a folder
- * another run holds (pw3_logs_hold) is never removed, whatever its name sorts
+ * another run holds (duet_logs_hold) is never removed, whatever its name sorts
  * as, and neither is one whose lock could not be taken for any other reason --
  * this kernel can refuse a held folder with ENOMEM, so "not EWOULDBLOCK" is no
  * evidence that nobody holds it. Keeping one costs a folder until the next tap
@@ -139,7 +139,7 @@ int pw3_logs_hold(int fd, const char *path);
  * Returns the number of folders removed, or -1 if `dir` could not be read.
  * A folder that cannot be removed is not an error: this is housekeeping, and
  * it must never be the reason a start stops. */
-int pw3_logs_rotate(const char *dir, const char *current, unsigned keep);
+int duet_logs_rotate(const char *dir, const char *current, unsigned keep);
 
 /* The greatest boot counter carried by any report this launcher has already
  * written under `dir`, in a folder other than `current`, reading the file called
@@ -162,15 +162,15 @@ int pw3_logs_rotate(const char *dir, const char *current, unsigned keep);
  * worked. What the caller wants is only the highest number seen so far.
  *
  * What that number can and cannot settle is in readom:docs/known-issues.md: it rises
- * when Android reached pw3-boot-report and wrote, which is neither the same as
+ * when Android reached duet-boot-report and wrote, which is neither the same as
  * the framework coming up nor, when it has not risen, proof that nothing ran. */
-int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, unsigned *boot);
+int duet_logs_report_max(const char *dir, const char *current, const char *leaf, unsigned *boot);
 
 /* The one word the entry prints about that comparison, given what
- * pw3_logs_report_max returned and the counter read this time:
+ * duet_logs_report_max returned and the counter read this time:
  *
  *   "reported"            a report newer than any before it. Android got as far
- *                         as pw3-boot-report and its write succeeded.
+ *                         as duet-boot-report and its write succeeded.
  *   "no_new_report"       the same counter as before. Either nothing ran, or
  *                         something ran and did not get to write -- the counter
  *                         cannot tell those apart (readom:docs/known-issues.md).
@@ -182,6 +182,6 @@ int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, 
  * It is a function rather than four printfs because it is the judgement, and the
  * first version of it printed "started" and "not_started" -- asserting the two
  * things the counter does not settle -- with no test able to reach it. */
-const char *pw3_logs_start_word(int found, unsigned before, unsigned now);
+const char *duet_logs_start_word(int found, unsigned before, unsigned now);
 
 #endif

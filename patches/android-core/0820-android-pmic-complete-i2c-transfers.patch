@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] Reject incomplete PMIC I2C transfers in Android profile
 
 The stock helpers return zero after a zero-message transfer. A positive short

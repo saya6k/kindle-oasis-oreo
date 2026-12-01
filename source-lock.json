@@ -63,7 +63,7 @@
     "source_url": "https://musl.libc.org/releases/musl-1.2.5.tar.gz",
     "archive_sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
     "release_announcement": "https://www.openwall.com/lists/musl/2024/03/01/2",
-    "scope": "Static ARM programs that run on the stock Kindle system or before Android: the entry's helper with the installer (boot/build_launcher.py), pw3-unpack (installer/build_unpack.py), the boot programs (boot/build_entry.py) and kernel test utilities. Android itself uses AOSP Bionic."
+    "scope": "Static ARM programs that run on the stock Kindle system or before Android: the entry's helper with the installer (boot/build_launcher.py), duet-unpack (installer/build_unpack.py), the boot programs (boot/build_entry.py) and kernel test utilities. Android itself uses AOSP Bionic."
   },
   "host_jack_jvm": {
     "publisher": "Ubuntu OpenJDK",
@@ -247,7 +247,7 @@
       "AArch64"
     ],
     "original_aosp_prebuilts_preserved": true,
-    "activation": "PW3_NATIVE_CLANG_BIN overrides only host executable paths after four actual-command code/dependency comparisons; AOSP target runtime and libFuzzer paths are preserved",
+    "activation": "DUET_NATIVE_CLANG_BIN overrides only host executable paths after four actual-command code/dependency comparisons; AOSP target runtime and libFuzzer paths are preserved",
     "test_scope": "ARM C and C++, i386 and x86_64 C++ normalized objects; debug/version metadata excluded; not all possible compiler inputs"
   },
   "mmap_aslr": {
@@ -264,7 +264,7 @@
       "completed_exec_samples": 66,
       "all_prior_interface_suites_passed": true,
       "result_sha256": "049eff1c037a7660d9aa9b6d9fcc4e2bec5c3f674bcfc6c7bbb357b4d86b7038",
-      "pw3_hardware_verified": false,
+      "duet_hardware_verified": false,
       "statistical_full_entropy_proven": false
     }
   },
@@ -313,7 +313,7 @@
     },
     "full_build_regression": {
       "passed": true,
-      "scope": "First complete pw3-userdebug systemimage+ramdisk build before separate inode-bitmap producer correction",
+      "scope": "First complete duet-userdebug systemimage+ramdisk build before separate inode-bitmap producer correction",
       "log_sha256": "c4fec1ac13464839009673bab144151093d81199f37bb2dff2a61c8db75d372d"
     },
     "native_javadoc_candidate": {
@@ -439,8 +439,8 @@
     "surfaceflinger_execmem_reason": "SwiftShader generates code then protects it read/execute; no GPU exists on the selected SoC",
     "healthd_wake_alarm_reason": "Actual CLOCK_BOOTTIME_ALARM battery polling under the capability2-aware kernel",
     "files_sha256": {
-      "pw3_render.te": "ea245b53aeeea8184752ee4d0ce9e9aa5315c3f9b9f955e2a007b9501d3ac591",
-      "pw3_healthd.te": "dbceb5d7cfdcd646f037be214f9c01ae63db5ff5591b5ed461f798884c576dee"
+      "duet_render.te": "ea245b53aeeea8184752ee4d0ce9e9aa5315c3f9b9f955e2a007b9501d3ac591",
+      "duet_healthd.te": "dbceb5d7cfdcd646f037be214f9c01ae63db5ff5591b5ed461f798884c576dee"
     },
     "enforcing_preserved": true,
     "scope": "Narrow domain permissions observed in real ARM startup; not a release security audit"
@@ -499,7 +499,7 @@
   },
   "silent_audio_compatibility": {
     "scope": "Mandatory Android framework service interfaces backed by AOSP silence sink; no physical playback or capture",
-    "configuration": "device/amazon/pw3/audio/audio_policy_configuration.xml",
+    "configuration": "device/amazon/duet/audio/audio_policy_configuration.xml",
     "configuration_sha256": "e021bff64fa5791448ba512e3222b207b8cefe4ea00552306b3b94d60fe1c21d",
     "aosp_modules": [
       "audio.primary.default",
@@ -522,7 +522,7 @@
     ],
     "baseline_apk_bytes": 57966,
     "patch_sha256": {
-      "patches/aosp-launcher3/0001-pw3-unused-product-packages.patch": "eced64437009730ecb35a31741da3b9db2ea1bf0e082e6e5eb233f66c1a97055",
+      "patches/aosp-launcher3/0001-duet-unused-product-packages.patch": "eced64437009730ecb35a31741da3b9db2ea1bf0e082e6e5eb233f66c1a97055",
       "patches/aosp-frameworks-base/0002-global-animation-defaults.patch": "36e0270203f234d34fe2ac5ae7deba9ca3e6e82a7dda896e1ebe12ef9e880ae3"
     },
     "baseline_runtime_globals": [
@@ -560,7 +560,7 @@
   },
   "mediaextractor_time_compatibility": {
     "implementation": "Device vendor supplement through standard AOSP minijail merge; base filter unchanged",
-    "policy": "device/amazon/pw3/seccomp/mediaextractor.policy",
+    "policy": "device/amazon/duet/seccomp/mediaextractor.policy",
     "policy_sha256": "1a4370c6cab79f522430b2d0e654e4df2ce15b1e2cf328fe0d87c2ef2bf0a0ce",
     "added_call": "gettimeofday, ARM EABI 78",
     "test_binary_sha256": "a0e1ae13f8b4e29bb7931599c9cee31fcb811acadd6542c7d86e79a0774df926",
@@ -578,7 +578,7 @@
       "avc_log_lines": 5,
       "scope": "Actual ARM native executable under enforcing shell domain, RAM data and read-only system image",
       "android_framework_tested": false,
-      "pw3_hardware_tested": false
+      "duet_hardware_tested": false
     },
     "after": {
       "schema": 1,
@@ -594,7 +594,7 @@
       "avc_log_lines": 5,
       "scope": "Actual ARM native executable under enforcing shell domain, RAM data and read-only system image",
       "android_framework_tested": false,
-      "pw3_hardware_tested": false
+      "duet_hardware_tested": false
     },
     "seccomp_mode": 2,
     "no_new_privileges": 1,
@@ -628,7 +628,7 @@
     "physical_transition_executed": false
   },
   "allocator_owned_preparation": {
-    "stock_module": "work/android-port/build-share/loader-stage-stock-v2/pw3_ram_stage.ko",
+    "stock_module": "work/android-port/build-share/loader-stage-stock-v2/duet_ram_stage.ko",
     "stock_module_sha256": "722acf26043bcd788e22f1e66e2252b87f5c54270fed0331adb30d05d9fd3c12",
     "stock_imports_verified": 27,
     "runtime_receipt_sha256": "30d30219251b6e5ac59e503f6ad600b8290ed56c0597154dcba1cc3726679627",
@@ -664,7 +664,7 @@
     "execute_allowed": false
   },
   "private_device_component_assembly": {
-    "schema": "pw3-private-component-plan-v1",
+    "schema": "duet-private-component-plan-v1",
     "real_c_validator_passed": true,
     "actual_acquired_memory_map_bound_offline": true,
     "exact_component_bytes_bound_offline": true,
@@ -719,7 +719,7 @@
     "first_invocation_expected": "archive confirmed orphan only; no pause; another invocation required for a new test",
     "helper_sha256": "b35e2a0b997a15318fc2e364a5f76a3eb3b8285f24208dff929aa12b279368fd",
     "module_unchanged": "42a2b029a1eaaf05cf0571918fc931e69e619f1fd2cb3c8b2de5c00fb020f75f",
-    "internal_directory": "/var/local/root/pw3-irq-check-*",
+    "internal_directory": "/var/local/root/duet-irq-check-*",
     "requires_internal_ext_filesystem": true,
     "physical_inspection_import_sha256": "221fb9e11550e818eaf7a33d82523a68c1ed7c3377313085ca3c5375d0b4d2f9",
     "sequence_fix_review_receipt_sha256": "b99f911e00a111f11ead6cc976247ba3d38b810a387ec59c870847f1ff9f505a",
@@ -744,12 +744,12 @@
     "new_sched_eacces_count": 0,
     "foreground_nice_verified": true,
     "response_acceptance_passed": false,
-    "main_pw3_kernel_rebuilt": true,
+    "main_duet_kernel_rebuilt": true,
     "physical_device_tested": false,
-    "main_pw3_kernel_patch_count": 51,
-    "main_pw3_kernel_receipt_sha256": "eba6eb67c3a76f9bce9c407bbfb8b278532ce1260150cbbbdd7234af784ccb17",
-    "main_pw3_kernel_uimage_sha256": "37dc18c8814afef2d29a86aeea9610d58549809691e2652295dd0812ee0f7113",
-    "main_pw3_module_relocation_compatibility_checked": 36,
+    "main_duet_kernel_patch_count": 51,
+    "main_duet_kernel_receipt_sha256": "eba6eb67c3a76f9bce9c407bbfb8b278532ce1260150cbbbdd7234af784ccb17",
+    "main_duet_kernel_uimage_sha256": "37dc18c8814afef2d29a86aeea9610d58549809691e2652295dd0812ee0f7113",
+    "main_duet_module_relocation_compatibility_checked": 36,
     "matching_system_module_export_verified": true,
     "matching_system_selected_modules": 9,
     "matching_system_export": "work/android-port/build-share/aosp-images-mainline-launcher-v1"
@@ -797,7 +797,7 @@
     "same_source_allocator_comparison_passed": true,
     "comparison_sha256": "4aee10fbdd12bcf19cbe4bf8b7b4ad1a3e7f54f9061bf230496e1a79ad25610f",
     "test_kernel_has_compaction_and_order11": true,
-    "test_has_pw3_dma_zone": false,
+    "test_has_duet_dma_zone": false,
     "physical_display_verified": false,
     "extra_retry_flag_added": false
   },
@@ -845,7 +845,7 @@
     "comparison_sha256": "f0f02c6410c05ae11fa28c65b8d823d5fa4a8f7b7ce69d790790e3cb5f968fca",
     "scope": "MUSL-based production-function harness reproduced actual order11 failure after nested loop/FAT complete image scan; same binary with image-only discard passed. Actual AOSP Bionic/libcrypto discard path passed separately; Bionic baseline not claimed as red. 512MiB ARM virtual hardware only.",
     "physical_fix_verified": false,
-    "public_and_private_ramdisk_only_changed_member": "pw3-preinit",
+    "public_and_private_ramdisk_only_changed_member": "duet-preinit",
     "physical_image_reused_after_file_equivalence_and_fresh_uncached_readback": true,
     "new_full_build_export": "work/android-port/build-share/aosp-images-preinit-cache-v1",
     "chosen_component_set": "work/android-port/build-share/aosp-components-preinit-cache-v1",
@@ -857,8 +857,8 @@
   },
   "functionfs_checker_access": {
     "current_production_source_change": [
-      "rootdir/init.pw3.rc: checker supplementary shell group",
-      "rootdir/init.pw3.usb.rc: FunctionFS rmode=0550"
+      "rootdir/init.duet.rc: checker supplementary shell group",
+      "rootdir/init.duet.usb.rc: FunctionFS rmode=0550"
     ],
     "endpoint_mode_remains_owner_only_0600": true,
     "selinux_policy_unchanged": true,
@@ -877,7 +877,7 @@
     "source_url": "https://github.com/facebook/zstd/releases/download/v1.5.6/zstd-1.5.6.tar.gz",
     "archive_sha256": "8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1",
     "license": "BSD-3-Clause OR GPL-2.0-only",
-    "scope": "Decompression library only (lib/common, lib/decompress), linked statically into the installer's pw3-unpack (installer/build_unpack.py) and the entry's helper (boot/build_launcher.py --installer)."
+    "scope": "Decompression library only (lib/common, lib/decompress), linked statically into the installer's duet-unpack (installer/build_unpack.py) and the entry's helper (boot/build_launcher.py --installer)."
   },
   "installer_ca_bundle": {
     "name": "Mozilla CA certificate store, as extracted by curl (cacert.pem)",

@@ -56,14 +56,14 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--timeout', type=int, default=120)
     args = parser.parse_args()
-    assert platform.node() == 'lima-pw3' and os.geteuid() != 0
+    assert platform.node() == 'lima-duet' and os.geteuid() != 0
     assert args.system_image.is_file() and not args.system_image.is_symlink()
     assert 30 <= args.timeout <= 600
     args.output.mkdir(exist_ok=False)
     args.output = args.output.resolve()
     here = Path(__file__).resolve().parent
     shutil.copyfile(Path(__file__), args.output / 'harness.py')
-    spec = importlib.util.spec_from_file_location('pw3_pack', here.parent / 'preinit-pack/pack.py')
+    spec = importlib.util.spec_from_file_location('duet_pack', here.parent / 'preinit-pack/pack.py')
     pack = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = pack
     spec.loader.exec_module(pack)
@@ -73,7 +73,7 @@ def main():
     assert image_record['files'][args.system_image.name]['sha256'] == image_info['sha256']
     original_ramdisk = export / 'ramdisk.img'
     assert sha(original_ramdisk) == image_record['files']['ramdisk.img']['sha256']
-    product = Path('/home/builder/android-src/out/target/product/pw3')
+    product = Path('/home/builder/android-src/out/target/product/duet')
     kernel_root = Path('/mnt/build-share/aosp-runtime-kernel')
     record = json.loads((kernel_root / 'build-result.json').read_text())
     for name, digest in record['sha256'].items():
@@ -100,7 +100,7 @@ sleep 1
 /system/bin/logcat -b all -v brief &
 logger=$!
 trap 'kill "$logger" 2>/dev/null; wait "$logger" 2>/dev/null' EXIT
-/system/bin/log -p i -t PW3_LOGGER_READY ready || exit 93
+/system/bin/log -p i -t DUET_LOGGER_READY ready || exit 93
 echo SERVICE_SELINUX_ENFORCING=$(cat /sys/fs/selinux/enforce)
 case "$(ls -Z /sys/devices/system/cpu/online)" in
     *u:object_r:sysfs_devices_system_cpu:s0*) echo SERVICE_CPU_GENFS_LABEL=1 ;;
@@ -177,16 +177,16 @@ on post-fs-data
     restorecon_recursive /sys
 
 on boot
-    # The actual product init.pw3-main.rc applies this standard Android setting.
+    # The actual product init.duet-main.rc applies this standard Android setting.
     write /proc/sys/vm/overcommit_memory 1
-    write /dev/kmsg PW3_AOSP_SERVICE_SMOKE_START
+    write /dev/kmsg DUET_AOSP_SERVICE_SMOKE_START
     start logd
     start servicemanager
     start hwservicemanager
     start keymaster-3-0
     start gatekeeperd
     start keystore
-    setprop pw3.qemu.art_started 1
+    setprop duet.qemu.art_started 1
     start service-smoke
 
 service service-smoke /system/bin/sh /data/nativetest/service-smoke.sh
@@ -197,7 +197,7 @@ service service-smoke /system/bin/sh /data/nativetest/service-smoke.sh
     disabled
     oneshot
 
-on property:init.svc.service-smoke=stopped && property:pw3.qemu.art_started=1
+on property:init.svc.service-smoke=stopped && property:duet.qemu.art_started=1
     setprop sys.powerctl shutdown
 '''
     inspection = json.loads((export / 'filesystem-inspection.json').read_text())
@@ -238,19 +238,19 @@ on property:init.svc.service-smoke=stopped && property:pw3.qemu.art_started=1
                '-monitor', 'none', '-serial', 'stdio', '-nic', 'none', '-no-reboot',
                '-kernel', str(kernel_root / 'zImage'), '-initrd', str(ramdisk),
                '-drive', 'file=' + str(sd_overlay(args.system_image, args.output)) + ',if=sd,format=qcow2',
-               '-append', 'console=ttyAMA0 rdinit=/init androidboot.hardware=pw3 '
+               '-append', 'console=ttyAMA0 rdinit=/init androidboot.hardware=duet '
                           'androidboot.init_rc=/init.qemu-art.rc panic=1 loglevel=7']
     (args.output / 'qemu-command.json').write_text(json.dumps(command, indent=2) + '\n')
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             env={**os.environ, 'QEMU_AUDIO_DRV': 'none'})
     log = result.stdout.decode(errors='replace')
     (args.output / 'console.log').write_bytes(result.stdout)
-    java_checks_passed = 'PW3_AOSP_SERVICE_SMOKE_PASS checks=7' in log and 'SERVICE_SMOKE_EXIT=0' in log
+    java_checks_passed = 'DUET_AOSP_SERVICE_SMOKE_PASS checks=7' in log and 'SERVICE_SMOKE_EXIT=0' in log
     child_crash = 'Fatal signal' in log or 'Runtime aborting' in log or 'FATAL EXCEPTION' in log or re.search(r'(?:^|[\r\n])F/[^\r\n]*\(\s*\d+\):', log) is not None
     image_fallback = 'Attempting to fall back to imageless running' in log
-    logs_captured = re.search(r'I/PW3_LOGGER_READY\s*\(\s*\d+\): ready', log) is not None
+    logs_captured = re.search(r'I/DUET_LOGGER_READY\s*\(\s*\d+\): ready', log) is not None
     passed = result.returncode == 0 and all(marker in log for marker in
-        ('PW3_AOSP_SERVICE_SMOKE_PASS checks=7', 'SERVICE_SELINUX_ENFORCING=1',
+        ('DUET_AOSP_SERVICE_SMOKE_PASS checks=7', 'SERVICE_SELINUX_ENFORCING=1',
          'SERVICE_CPU_GENFS_LABEL=1', 'SERVICE_SYSTEM_READONLY=1', 'SERVICE_SMOKE_EXIT=0'))
     passed = passed and not any(marker in log for marker in ('Kernel panic', 'Oops:', 'BUG:'))
     passed = passed and not child_crash
@@ -266,7 +266,7 @@ on property:init.svc.service-smoke=stopped && property:pw3.qemu.art_started=1
                'console_sha256': sha(args.output / 'console.log'),
                'avc_log_lines': sum(bool(re.search(r'avc:\s+denied', line)) for line in log.splitlines()),
                'scope': 'Actual Binder/HwBinder/keystore/software Keymaster with test Java client and RAM data',
-               'android_framework_tested': False, 'selected_services_tested': True, 'pw3_hardware_tested': False}
+               'android_framework_tested': False, 'selected_services_tested': True, 'duet_hardware_tested': False}
     (args.output / 'result.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(log[-18000:])
     print(json.dumps(summary, indent=2))

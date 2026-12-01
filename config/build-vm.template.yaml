@@ -11,13 +11,13 @@ images:
     digest: sha256:04f2ca6af841918df1fa1aaba485f2b5f3d451f90459e48c066bbd70ebed174f
 mountType: virtiofs
 mounts:
-  - location: @PW3_PORT_ROOT@
+  - location: @DUET_PORT_ROOT@
     mountPoint: /mnt/port
     writable: false
-  - location: @PW3_KERNEL_INPUTS@
+  - location: @DUET_KERNEL_INPUTS@
     mountPoint: /mnt/kernel-inputs
     writable: false
-  - location: @PW3_BUILD_SHARE@
+  - location: @DUET_BUILD_SHARE@
     mountPoint: /mnt/build-share
     writable: true
 user:

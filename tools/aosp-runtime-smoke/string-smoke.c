@@ -30,7 +30,7 @@ static void test(unsigned which, unsigned char *dest, unsigned char *src,
 }
 int main(void){
     struct utsname uts;
-    if(uname(&uts)||strcmp(uts.machine,"armv7l")||!strstr(uts.release,"-pw3-core-smoke"))return 77;
+    if(uname(&uts)||strcmp(uts.machine,"armv7l")||!strstr(uts.release,"-duet-core-smoke"))return 77;
     setbuf(stdout,NULL);
     unsigned char s[1152] __attribute__((aligned(16))), d[1184] __attribute__((aligned(16)));
     size_t page=(size_t)sysconf(_SC_PAGESIZE);
@@ -56,6 +56,6 @@ int main(void){
         printf("STRING_PASS %s\n",names[f]);
     }
     munmap(source,page*3);munmap(dest,page*3);
-    printf("PW3_STRING_SMOKE_PASS cases=%u\n",cases);
+    printf("DUET_STRING_SMOKE_PASS cases=%u\n",cases);
     return 0;
 }

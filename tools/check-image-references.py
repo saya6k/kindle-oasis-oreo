@@ -29,7 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VM_PRODUCT = Path('/home/builder/android-src/out/target/product/pw3')
+VM_PRODUCT = Path('/home/builder/android-src/out/target/product/duet')
 VM_READELF = Path('/home/builder/android-src/prebuilts/gcc/linux-x86/arm/'
                   'arm-linux-androideabi-4.9/bin/arm-linux-androideabi-readelf')
 # "service <name> <path>", and the two forms of exec init accepts.
@@ -126,10 +126,10 @@ def libraries(product, readelf):
 # Modules this device asks for that are deliberately not in a release. Each
 # one has to be named here, because the alternative -- letting
 # PRODUCT_PACKAGES_DEBUG mean "we meant it" -- is what hid the bug this check
-# was written for: pw3-boot-report sat in that variable from the first import,
+# was written for: duet-boot-report sat in that variable from the first import,
 # so the one channel a release's reader can send anything through was in every
 # build that already had adb and root and in none of the builds it was for.
-# Empty since 2026-10-29: the one entry was pw3-reset-observer, and it went
+# Empty since 2026-10-29: the one entry was duet-reset-observer, and it went
 # with the rest of the debug chain. A module put in PRODUCT_PACKAGES_DEBUG
 # from now on has to be justified here, which is the whole point of the check.
 DEBUG_ONLY = {}
@@ -143,7 +143,7 @@ def wanted_modules(port):
     does not expand and is left out rather than guessed at.
     """
     release, debug = set(), set()
-    for makefile in sorted((port / 'device/amazon/pw3').rglob('*.mk')):
+    for makefile in sorted((port / 'device/amazon/duet').rglob('*.mk')):
         lines = makefile.read_text().splitlines()
         i = 0
         while i < len(lines):
@@ -163,7 +163,7 @@ def wanted_modules(port):
         # makefiles were not found -- a wrong --port, a moved directory -- and
         # the two callers would each print a confident "0 ... 0" and exit 0
         # (Codex 2026-10-31).
-        sys.exit('no PRODUCT_PACKAGES line under %s/device/amazon/pw3: the check did not run'
+        sys.exit('no PRODUCT_PACKAGES line under %s/device/amazon/duet: the check did not run'
                  % port)
     return release, debug
 
@@ -179,7 +179,7 @@ def modules(product, port):
     release, debug = wanted_modules(port)
     missing, unexplained = [], []
     # Said first, and without the image: this is the half that would have
-    # caught pw3-boot-report on the day the line was written rather than on a
+    # caught duet-boot-report on the day the line was written rather than on a
     # device four months later. Nobody could have written a reason for it.
     for name in sorted(debug - release):
         if name not in DEBUG_ONLY:
@@ -197,7 +197,7 @@ def modules(product, port):
         return len(release), [], unexplained + ['no module-info.json in %s' % product]
     info = json.loads(info_path.read_text())
     # module-info.json writes every path from the source root
-    # ("out/target/product/pw3/system/bin/..."); the product directory given
+    # ("out/target/product/duet/system/bin/..."); the product directory given
     # here is that same directory by whatever route, so the tail after it is
     # what to join on. Anchoring on the directory's own name keeps this right
     # when the tree is reached through a different mount.

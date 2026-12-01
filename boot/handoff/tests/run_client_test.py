@@ -75,7 +75,7 @@ def build_inputs(out):
     public.write_bytes(OBSERVER.read_bytes())
     cmdline = out / 'cmdline.txt'
     cmdline.write_text(CMDLINE + '\n')
-    conf = out / 'pw3-preinit.conf'
+    conf = out / 'duet-preinit.conf'
     conf.write_text(''.join('%s=%s\n' % pair for pair in [
         ('schema', 1), ('system_path', 'android/system.img'), ('system_size', 4096),
         ('system_sha256', sha(b'')), ('init_sha256', sha(b'')),
@@ -103,7 +103,7 @@ def main():
     ap.add_argument('--module', type=Path)
     ap.add_argument('--output', type=Path, required=True)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     if subprocess.run(['pgrep', '-x', 'qemu-system-arm'], stdout=subprocess.DEVNULL).returncode == 0:
         sys.exit('Another qemu-system-arm is running.')
@@ -194,12 +194,12 @@ def main():
         done = subprocess.run(qemu, stdout=log, stderr=subprocess.STDOUT,
                               env={**os.environ, 'QEMU_AUDIO_DRV': 'none'})
     text = (out / 'console.log').read_text(errors='replace')
-    passed_line = 'PW3_FIRST_KERNEL_CLIENT_TEST_PASS checks='
+    passed_line = 'DUET_FIRST_KERNEL_CLIENT_TEST_PASS checks='
     found = [line for line in text.splitlines() if line.startswith(passed_line)]
     unchanged = sha(disk.read_bytes()) == inputs['disk_sha256']
     passed = (done.returncode == 0 and len(found) == 1 and unchanged and
               not any(mark in text for mark in
-                      ['PW3_FIRST_KERNEL_CLIENT_TEST_FAIL', 'Kernel panic', 'Oops:', 'BUG:']))
+                      ['DUET_FIRST_KERNEL_CLIENT_TEST_FAIL', 'Kernel panic', 'Oops:', 'BUG:']))
     result = {'schema': 2, 'passed': passed, 'qemu_exit': done.returncode,
               'checks': int(found[0][len(passed_line):]) if found else None,
               'source_disk_unchanged': unchanged, 'console_sha256': sha(text.encode()),

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_STAGE_ABI_H
-#define PW3_STAGE_ABI_H
+#ifndef DUET_STAGE_ABI_H
+#define DUET_STAGE_ABI_H
 #ifdef __KERNEL__
 #include <linux/ioctl.h>
 #else

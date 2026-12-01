@@ -5,7 +5,7 @@
 The README says `reuse lint` passes. That tool is installed on neither machine
 this project builds on, so the claim was last true whenever someone ran it
 somewhere, and nothing noticed when a file was added. One had already gone
-wrong: `device/amazon/pw3/fonts/fonts.xml` is AOSP's file with 101 families
+wrong: `device/amazon/duet/fonts/fonts.xml` is AOSP's file with 101 families
 deleted, and with no entry of its own it fell to the catch-all at the top of
 REUSE.toml -- so the repository would have published Google's file under this
 project's copyright.

@@ -15,20 +15,20 @@ ZSTD_FLAGS = ['-DZSTD_LEGACY_SUPPORT=0', '-DZSTD_TRACE=0', '-DZSTD_DISABLE_ASM',
 BUILT = 1_800_000_000
 E = {'ready': 0, 'battery': 102, 'download': 201, 'offline': 202, 'clock': 203, 'payload': 302, 'release': 303,
      'format': 304, 'space': 401, 'io': 402}
-REPORT_HEADER = (ROOT / 'device/amazon/pw3/report/ReportArea.h').read_text()
+REPORT_HEADER = (ROOT / 'device/amazon/duet/report/ReportArea.h').read_text()
 # The report area's size and the two names the installer matches in a report, all
 # from the header both sides compile, so this test cannot drift from them.
-REPORT_BYTES = int(re.search(r'define PW3_REPORT_BYTES (\d+)', REPORT_HEADER).group(1))
-REPORT_STOP = re.search(r'define PW3_REPORT_STOP "([^"]*)"', REPORT_HEADER).group(1)
-REPORT_STOP_SYSTEM = re.search(r'define PW3_REPORT_STOP_SYSTEM_IMAGE "([^"]*)"', REPORT_HEADER).group(1)
-REPORT_STOP_FORMAT = re.search(r'define PW3_REPORT_STOP_SYSTEM_FORMAT "([^"]*)"', REPORT_HEADER).group(1)
-REPORT_COMPLETED = re.search(r'define PW3_REPORT_BOOT_COMPLETED "([^"]*)"', REPORT_HEADER).group(1)
-REPORT_MADE = re.search(r'define PW3_REPORT_MADE "([^"]*)"', REPORT_HEADER).group(1).replace('\\n', '\n')
+REPORT_BYTES = int(re.search(r'define DUET_REPORT_BYTES (\d+)', REPORT_HEADER).group(1))
+REPORT_STOP = re.search(r'define DUET_REPORT_STOP "([^"]*)"', REPORT_HEADER).group(1)
+REPORT_STOP_SYSTEM = re.search(r'define DUET_REPORT_STOP_SYSTEM_IMAGE "([^"]*)"', REPORT_HEADER).group(1)
+REPORT_STOP_FORMAT = re.search(r'define DUET_REPORT_STOP_SYSTEM_FORMAT "([^"]*)"', REPORT_HEADER).group(1)
+REPORT_COMPLETED = re.search(r'define DUET_REPORT_BOOT_COMPLETED "([^"]*)"', REPORT_HEADER).group(1)
+REPORT_MADE = re.search(r'define DUET_REPORT_MADE "([^"]*)"', REPORT_HEADER).group(1).replace('\\n', '\n')
 # The line that names the build a report came from. This one is the installer's
 # own, not the shared header's, because its writer is the sampler's list of
 # Android property names; the two spellings are held together by a check below.
 INSTALL_C = (HERE / 'install.c').read_text()
-REPORT_BUILD = re.search(r'define PW3_REPORT_BUILD "([^"]*)"', INSTALL_C).group(1)
+REPORT_BUILD = re.search(r'define DUET_REPORT_BUILD "([^"]*)"', INSTALL_C).group(1)
 
 
 def sha(data):
@@ -39,7 +39,7 @@ def report_area(body, boot):
     """A report area as Android leaves it: the first line, the body, zeros to the end.
 
     Built here from the format's own rules rather than by calling the C, so that a
-    change to pw3_report_build which the installer still accepts is caught by this
+    change to duet_report_build which the installer still accepts is caught by this
     side refusing it (ReportArea.h).
     """
     text = body.encode()
@@ -86,7 +86,7 @@ def made_area(plant=PLANT):
 
     Not zeros. An area has to be recognisable as ours from its own bytes, which
     is what lets a damaged one be repaired rather than left for dead, and 64 KiB
-    of zeros is recognisable as nothing (ReportArea.h, PW3_REPORT_MADE).
+    of zeros is recognisable as nothing (ReportArea.h, DUET_REPORT_MADE).
     """
     return report_area(REPORT_MADE, plant)
 
@@ -114,8 +114,8 @@ def build(tmp, archive):
         objects.append(str(o))
     subprocess.run(['gcc', '-std=gnu11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
                     '-I', str(HERE), '-I', str(HERE.parent / 'unpack'), '-I', str(ROOT / 'boot/handoff'),
-                    '-I', str(ROOT / 'device/amazon/pw3/report'),
-                    '-I', str(ROOT / 'device/amazon/pw3/preinit'), '-I', str(lib),
+                    '-I', str(ROOT / 'device/amazon/duet/report'),
+                    '-I', str(ROOT / 'device/amazon/duet/preinit'), '-I', str(lib),
                     str(HERE / 'install.c'), str(HERE / 'test_driver.c'), str(HERE.parent / 'unpack/unpack.c'),
                     str(HERE / 'fatcheck.c'), str(ROOT / 'boot/handoff/sha256.c'), *objects,
                     '-o', str(binary)], check=True)
@@ -125,14 +125,14 @@ def build(tmp, archive):
 def store_shim(tmp):
     """A library that makes the user store behave in two ways this host cannot.
 
-    `PW3_TEST_UNREADABLE` makes lstat fail with EIO for one named path. The
+    `DUET_TEST_UNREADABLE` makes lstat fail with EIO for one named path. The
     installer has to tell "the store says there is no image" from "the store
     could not say", because it makes a new data image for the first and that
     would write over everything the user has read. No filesystem here can be
     made to fail lstat on one file while open still works, so the failure is
     injected around the real call instead of in the installer.
 
-    `PW3_TEST_UNOPENABLE` makes open and fopen fail with EIO for one named path,
+    `DUET_TEST_UNOPENABLE` makes open and fopen fail with EIO for one named path,
     while everything else about it -- its size, its contents -- stays as it is.
     That is the one way the installer can be shown the difference between "this
     file says X" and "I was not allowed to read this file", and both answers it
@@ -140,18 +140,18 @@ def store_shim(tmp):
     (installer/unpack/unpack.c), and a state file it could not open was taken for
     there being no state file (read_state).
 
-    `PW3_TEST_UNDELETABLE` makes unlink fail with EROFS for one named path, so
+    `DUET_TEST_UNDELETABLE` makes unlink fail with EROFS for one named path, so
     that the installer can be caught saying a file was deleted when it was not.
 
-    `PW3_TEST_FAIL_NTH` is `call:path:n`, and fails the nth call of `call` on
+    `DUET_TEST_FAIL_NTH` is `call:path:n`, and fails the nth call of `call` on
     `path` while every call before it goes through. Failing from the first call,
     which is all the switches above can do, never reaches the branches that come
     after a successful open: the `fstat` of the input, the *second* open of it in
-    pw3_unpack, and a read that stops part way. Those were the three places the
+    duet_unpack, and a read that stops part way. Those were the three places the
     review of 2026-10-21 could not reach, and the three that classified an
     operation failure as a damaged package and deleted it.
 
-    `PW3_TEST_FREE_BYTES` makes the store report that much free space. A store
+    `DUET_TEST_FREE_BYTES` makes the store report that much free space. A store
     down to its last kilobytes is what the report area has to give way to, and
     filling a real filesystem to prove it would take as long as the store is
     large.
@@ -171,10 +171,10 @@ def store_shim(tmp):
 #include <sys/types.h>
 #include <unistd.h>
 static int shut(const char *path) {
-    const char *fail = getenv("PW3_TEST_UNOPENABLE");
+    const char *fail = getenv("DUET_TEST_UNOPENABLE");
     return fail && *fail && path && !strcmp(path, fail);
 }
-/* PW3_TEST_FAIL_NTH=call:path:n -- the nth call of `call` on `path` fails, the
+/* DUET_TEST_FAIL_NTH=call:path:n -- the nth call of `call` on `path` fails, the
  * ones before it do not. One counter per call name is enough: no test here needs
  * two different calls counted at once. `path` is compared only when the caller
  * has one; a read or an fstat is matched by the descriptor it was opened on. */
@@ -185,7 +185,7 @@ static int nth_hit(const char *call, const char *path, int fd) {
     static long seen;
     static int parsed;
     if (!parsed) {
-        const char *spec = getenv("PW3_TEST_FAIL_NTH");
+        const char *spec = getenv("DUET_TEST_FAIL_NTH");
         parsed = 1;
         if (spec && *spec) {
             const char *colon = strrchr(spec, ':');
@@ -218,7 +218,7 @@ static int nth_hit(const char *call, const char *path, int fd) {
  * on it can be matched without a path of its own. */
 static int watched_descriptor = -1;
 /* Which open of the watched path that descriptor came from, so that a read can
- * be aimed at the reader that comes after a chosen open. pw3_unpack() opens the
+ * be aimed at the reader that comes after a chosen open. duet_unpack() opens the
  * input a second time to unpack from, and its first read is a different branch
  * from verify_input()'s -- failing "the first read" only ever reaches the first
  * of the two. */
@@ -226,7 +226,7 @@ static long open_sequence;
 static long watched_open_sequence = -1;
 static const char *watched_name(void) {
     static char path[512];
-    const char *spec = getenv("PW3_TEST_FAIL_NTH");
+    const char *spec = getenv("DUET_TEST_FAIL_NTH");
     const char *first = spec ? strchr(spec, ':') : NULL;
     const char *colon = spec ? strrchr(spec, ':') : NULL;
     if (!first || !colon || colon == first) return NULL;
@@ -258,7 +258,7 @@ int open(const char *path, int flags, ...) {
 /* glibc has exported fstat itself since 2.33 (2.35 here), so there is one symbol
  * to interpose and no __fxstat chain to get wrong. If a host ever has only the
  * old symbol this returns from dlsym as NULL and the test says so rather than
- * passing: PW3_SHIM_CHECK below proves the interposition on every run. */
+ * passing: DUET_SHIM_CHECK below proves the interposition on every run. */
 int fstat(int fd, struct stat *out) {
     static int (*real)(int, struct stat *);
     if (!real) real = dlsym(RTLD_NEXT, "fstat");
@@ -273,7 +273,7 @@ int fstat(int fd, struct stat *out) {
  * that path returned. One counter, so it fires once. */
 static int read_after_open(int fd) {
     static int fired;
-    const char *spec = getenv("PW3_TEST_FAIL_NTH");
+    const char *spec = getenv("DUET_TEST_FAIL_NTH");
     if (fired || fd != watched_descriptor || !spec || strncmp(spec, "read-after-open:", 16))
         return 0;
     const char *colon = strrchr(spec, ':');
@@ -304,21 +304,21 @@ FILE *fopen(const char *path, const char *mode) {
 }
 int unlink(const char *path) {
     static int (*real)(const char *);
-    const char *fail = getenv("PW3_TEST_UNDELETABLE");
+    const char *fail = getenv("DUET_TEST_UNDELETABLE");
     if (!real) real = dlsym(RTLD_NEXT, "unlink");
     if (fail && *fail && path && !strcmp(path, fail)) { errno = EROFS; return -1; }
     return real(path);
 }
 int lstat(const char *path, struct stat *out) {
     static int (*real)(const char *, struct stat *);
-    const char *fail = getenv("PW3_TEST_UNREADABLE");
+    const char *fail = getenv("DUET_TEST_UNREADABLE");
     if (!real) real = dlsym(RTLD_NEXT, "lstat");
     if (fail && *fail && !strcmp(path, fail)) { errno = EIO; return -1; }
     return real(path, out);
 }
 int statvfs(const char *path, struct statvfs *out) {
     static int (*real)(const char *, struct statvfs *);
-    const char *free_bytes = getenv("PW3_TEST_FREE_BYTES");
+    const char *free_bytes = getenv("DUET_TEST_FREE_BYTES");
     if (!real) real = dlsym(RTLD_NEXT, "statvfs");
     int got = real(path, out);
     if (!got && free_bytes && *free_bytes) {
@@ -419,7 +419,7 @@ def main():
     ap.add_argument('--zstd-archive', type=Path, required=True)
     a = ap.parse_args()
     rnd = random.Random(11)
-    with tempfile.TemporaryDirectory(prefix='pw3-install-test-') as t:
+    with tempfile.TemporaryDirectory(prefix='duet-install-test-') as t:
         tmp = Path(t)
         (tmp / 'build').mkdir()
         binary = build(tmp / 'build', a.zstd_archive)
@@ -501,16 +501,16 @@ def main():
         T.check('an area truncated shorter than its own first line: remade',
                 r['code'] == 0 and report.read_bytes() == made_area(), r)
         report.unlink()
-        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(report)})
+        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(report)})
         T.check('an area the store cannot say anything about: not made, the tap still ready',
                 r['code'] == 0 and not report.exists() and 'cannot say what is at that name' in r['out'], r)
         # And it never takes the last of the store: this run's own log is
         # written after it and may not be the write that fails.
-        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'PW3_TEST_FREE_BYTES': '%d' % (1 << 16)})
+        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'DUET_TEST_FREE_BYTES': '%d' % (1 << 16)})
         T.check('a store down to its last bytes: no area, the tap still ready',
                 r['code'] == 0 and not report.exists() and 'report area: 65536 bytes free, not made' in r['out'], r)
         report.write_bytes(b'')
-        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'PW3_TEST_FREE_BYTES': '%d' % (1 << 16)})
+        r = T.run(v1, u, w, 'online=0', env={'LD_PRELOAD': str(shim), 'DUET_TEST_FREE_BYTES': '%d' % (1 << 16)})
         T.check('an empty area and a store down to its last bytes: not filled',
                 r['code'] == 0 and report.read_bytes() == b'' and 'report area: 65536 bytes free, not made' in r['out'], r)
         r = T.run(v1, u, w, 'online=0')
@@ -526,7 +526,7 @@ def main():
         # beginning of it. So the agreement is checked here, where it matters --
         # a sentence reworded on one side and not the other brings the loop back
         # and nothing would fail.
-        preinit = (ROOT / 'device/amazon/pw3/preinit/TestFileInit.h').read_text()
+        preinit = (ROOT / 'device/amazon/duet/preinit/TestFileInit.h').read_text()
         installer = (HERE / 'install.c').read_text()
         # The sentence as a quoted literal, not the whole stop() call: PID 1
         # chooses between this one and "could not be read through" on whether
@@ -537,7 +537,7 @@ def main():
         # A quoted literal, not a mention: a comment that names the line is how
         # the next reader of install.c finds out what it is matching.
         T.check('and the installer takes it from the shared header, not a copy of its own',
-                '"%s"' % REPORT_STOP_SYSTEM not in installer and 'PW3_REPORT_STOP_SYSTEM_IMAGE' in installer)
+                '"%s"' % REPORT_STOP_SYSTEM not in installer and 'DUET_REPORT_STOP_SYSTEM_IMAGE' in installer)
         # The second sentence that asks for the same repair. It is judged after
         # the hash and not before the report area, which is where it used to be:
         # a stop there wrote nowhere, and it pre-empted the hash, so a damaged
@@ -546,7 +546,7 @@ def main():
         T.check('PID 1 stops with the format sentence the installer also looks for',
                 '"%s"' % REPORT_STOP_FORMAT in preinit)
         T.check('and the installer takes that one from the shared header too',
-                '"%s"' % REPORT_STOP_FORMAT not in installer and 'PW3_REPORT_STOP_SYSTEM_FORMAT' in installer)
+                '"%s"' % REPORT_STOP_FORMAT not in installer and 'DUET_REPORT_STOP_SYSTEM_FORMAT' in installer)
         # Where it sits in PID 1 is the whole point of the change, so it is
         # checked and not left to the comment: after the SHA256 sentence, which
         # is after the report area is mapped.
@@ -574,7 +574,7 @@ def main():
         # order is the fix, so the order is what is checked.
         launcher = (ROOT / 'boot/launcher/helper.c').read_text()
         T.check('the launcher takes the install lock before it rotates the log folders',
-                launcher.index('install_prepare();') < launcher.index('pw3_logs_rotate('))
+                launcher.index('install_prepare();') < launcher.index('duet_logs_rotate('))
         # And settles its own folder in between. Before the install lock a run
         # that was not given the shared lock -- this kernel allocates a lock
         # before it looks for a conflicting one, and that allocation can fail
@@ -585,7 +585,7 @@ def main():
         T.check('and settles that its own folder is still there in between',
                 launcher.index('install_prepare();')
                 < launcher.index('"output_directory_gone"')
-                < launcher.index('pw3_logs_rotate('))
+                < launcher.index('duet_logs_rotate('))
         # Whose file is at the area's name has to be one rule, not one per
         # reader: this file answered it again in its own words once, the two
         # drifted, and a file cut off inside the magic then became ours in the
@@ -599,17 +599,17 @@ def main():
             # ask how many bytes the magic has without deciding for itself what
             # they are.
             T.check('%s asks whose file it is through the shared rule' % name,
-                    not re.search(r'PW3_REPORT_MAGIC(?!_LEN)', text))
+                    not re.search(r'DUET_REPORT_MAGIC(?!_LEN)', text))
 
         # The same for the line that says the start completed: the sampler
         # decides which properties go into a report, and if it stopped putting
         # this one in, every tap would go on showing the compiling notice with
         # nothing failing anywhere.
-        sampler = (ROOT / 'device/amazon/pw3/initcheck/BootReport.cpp').read_text()
+        sampler = (ROOT / 'device/amazon/duet/initcheck/BootReport.cpp').read_text()
         T.check('the sampler records the property the installer reads completion from',
                 '"%s"' % REPORT_COMPLETED.rstrip('=') in sampler)
         T.check('and the installer reads it through the shared header too',
-                '"%s"' % REPORT_COMPLETED not in installer and 'PW3_REPORT_BOOT_COMPLETED' in installer)
+                '"%s"' % REPORT_COMPLETED not in installer and 'DUET_REPORT_BOOT_COMPLETED' in installer)
         # The build that wrote a report is the other line read from the body, and
         # the one the compiling notice now rests on. Its name is not in the shared
         # header: it is an Android property, its writer is the sampler's own list
@@ -621,7 +621,7 @@ def main():
                 '"%s"' % REPORT_BUILD.rstrip('=') in sampler)
         T.check('and the installer matches it through one name of its own',
                 installer.count('"%s"' % REPORT_BUILD) == 1 and
-                installer.count('PW3_REPORT_BUILD') > 1)
+                installer.count('DUET_REPORT_BUILD') > 1)
         ru, rw = T.store()
         (ru / 'documents' / v1.payload_name).write_bytes(p1)
         r = T.run(v1, ru, rw, 'online=0')
@@ -820,7 +820,7 @@ def main():
         # first is read_report's, at the top of the same tap.
         rrep.write_bytes(bytes([made[0] ^ 0xff]) + made[1:])
         r = T.run(v1, ru, rw, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_FAIL_NTH': 'read:%s:2' % rrep})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_FAIL_NTH': 'read:%s:2' % rrep})
         T.check('a damaged area the store will not read through: left alone',
                 r['code'] == 0 and rrep.read_bytes()[0] == made[0] ^ 0xff and
                 'unreadable after' in r['out'], r)
@@ -837,7 +837,7 @@ def main():
         rrep.write_bytes(done_report(30, v1))
         (ru / 'android/state').write_text(state_before)
         r = T.run(v1, ru, rw, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(rrep)})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(rrep)})
         T.check('an area the store will not open: no count recorded, tap still ready',
                 r['code'] == 0 and r['repaired'] == 0 and 'android=' not in state(ru) and
                 'did not answer' in r['out'], r)
@@ -956,7 +956,7 @@ def main():
             ''.join(line + '\n' for line in kept_lines) + 'compiling=1\n' + counts(50))
         rrep.write_bytes(done_report(2, v2))
         r = T.run(v1, ru, rw, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(rrep)})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(rrep)})
         T.check('a tap that could not read the area: no count recorded',
                 r['code'] == 0 and 'android=' not in state(ru), r)
         r = T.run(v1, ru, rw, 'online=0')
@@ -1398,7 +1398,7 @@ def main():
         r = T.run(v1, u, w, 'online=0')
         mine = b'what the user read' + data[18:]
         (u / 'android/data.img').write_bytes(mine)
-        blind = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(u / 'android/data.img')}
+        blind = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(u / 'android/data.img')}
         r = T.run(v1, u, w, 'online=0', env=blind)
         T.check('an image the store cannot stat: E402, nothing written',
                 r['code'] == E['io'] and img(u, 'data.img') == mine, r)
@@ -1418,7 +1418,7 @@ def main():
         T.check('an install, to have a state file and an image to cut short', r['code'] == 0, r)
         with (u / 'android/data.img').open('r+b') as f:
             f.truncate(8 << 20)
-        deaf = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(u / 'android/state')}
+        deaf = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(u / 'android/state')}
         r = T.run(v1, u, w, 'online=0', env=deaf)
         T.check('a state file the store cannot open, over a half-made image: E402, not E304',
                 r['code'] == E['io'] and img(u, 'data.img') is not None, r)
@@ -1433,7 +1433,7 @@ def main():
         u, w = T.store()
         payload = u / 'documents' / v1.payload_name
         payload.write_bytes(p1)
-        closed = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(payload)}
+        closed = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(payload)}
         r = T.run(v1, u, w, 'online=0', env=closed)
         T.check('a payload the store cannot open: E402, and the payload is still there',
                 r['code'] == E['io'] and payload.exists() and payload.read_bytes() == p1, r)
@@ -1448,7 +1448,7 @@ def main():
         u, w = T.store()
         payload = u / 'documents' / v1.payload_name
         payload.write_bytes(p1)
-        unseen = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(payload)}
+        unseen = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(payload)}
         r = T.run(v1, u, w, 'online=0', env=unseen)
         T.check('a payload the store cannot stat: E402, not E202, and it is still there',
                 r['code'] == E['io'] and payload.exists() and payload.read_bytes() == p1, r)
@@ -1458,7 +1458,7 @@ def main():
         (u / 'android/download').mkdir(parents=True, exist_ok=True)
         leftover = u / 'android/download' / v1.payload_name
         leftover.write_bytes(p1)
-        blind_leftover = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(leftover)}
+        blind_leftover = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(leftover)}
         r = T.run(v1, u, w, 'online=0', env=blind_leftover)
         T.check('an unreadable leftover in android/download/ while documents/ has the payload: installed',
                 r['code'] == 0 and r['downloads'] == 0, r)
@@ -1473,7 +1473,7 @@ def main():
         blind = u / 'android/download' / (v1.payload_name + '.part')
         blind.parent.mkdir(parents=True, exist_ok=True)
         blind.write_bytes(p1[:100000])
-        r = T.run(v1, u, w, env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(blind)})
+        r = T.run(v1, u, w, env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(blind)})
         T.check('a part the store cannot stat: E402, not a download or a release fault',
                 r['code'] == E['io'] and r['downloads'] == 0, r)
         # The space check counts what is already on the store as room it does
@@ -1487,7 +1487,7 @@ def main():
         u_system.parent.mkdir(parents=True, exist_ok=True)
         u_system.write_bytes(b'\0' * 4096)
         r = T.run(v1, u, w, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(u_system)})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(u_system)})
         T.check('a system image the store cannot stat: E402, not a space fault',
                 r['code'] == E['io'], r)
         # A leftover part is only this run's business when this run may have to
@@ -1501,19 +1501,19 @@ def main():
         stale.parent.mkdir(parents=True, exist_ok=True)
         stale.write_bytes(p1[:100000])
         r = T.run(v1, u, w, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNREADABLE': str(stale)})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNREADABLE': str(stale)})
         T.check('an unreadable leftover part while documents/ has the payload: installed',
                 r['code'] == 0 and r['downloads'] == 0, r)
 
         # The three branches that come after a successful open, which a switch
         # that fails from the first call cannot reach. Each used to be
-        # PW3_UNPACK_INPUT_INCOMPLETE, which is the caller's instruction to
+        # DUET_UNPACK_INPUT_INCOMPLETE, which is the caller's instruction to
         # delete the payload and blame it.
         #
         # verify_input() opens the input, fstats it, then reads it through;
-        # pw3_unpack() opens it a second time to unpack from. So on the watched
+        # duet_unpack() opens it a second time to unpack from. So on the watched
         # path: fstat #1 is verify_input's, read #1 is its first read, and
-        # open #2 is the one pw3_unpack does.
+        # open #2 is the one duet_unpack does.
         # The fourth branch of that group, "the input is not a plain file", is
         # not here: install_system() only reaches unpack() through file_size(),
         # which requires S_ISREG, so the payload path cannot be a directory. It
@@ -1526,7 +1526,7 @@ def main():
             u, w = T.store()
             payload = u / 'documents' / v1.payload_name
             payload.write_bytes(p1)
-            env = {'LD_PRELOAD': str(shim), 'PW3_TEST_FAIL_NTH': nth % payload}
+            env = {'LD_PRELOAD': str(shim), 'DUET_TEST_FAIL_NTH': nth % payload}
             r = T.run(v1, u, w, 'online=0', env=env)
             T.check('%s: E402, and the payload is still there' % what,
                     r['code'] == E['io'] and payload.exists() and payload.read_bytes() == p1, r)
@@ -1540,7 +1540,7 @@ def main():
         u, w = T.store()
         payload = u / 'documents' / v1.payload_name
         payload.write_bytes(p1[:-1] + bytes([p1[-1] ^ 0xff]))
-        stuck = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNDELETABLE': str(payload)}
+        stuck = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNDELETABLE': str(payload)}
         r = T.run(v1, u, w, 'online=0', env=stuck)
         T.check('a damaged payload the store will not delete: E302, and the log does not claim it went',
                 r['code'] == E['payload'] and payload.exists() and 'could not be deleted' in r['out'], r)
@@ -1632,7 +1632,7 @@ def main():
         T.run(v1, u, w, 'online=0')
         (u / 'documents' / v2.payload_name).write_bytes(p2)
         r = T.run(v2, u, w, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(u / 'android')})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(u / 'android')})
         T.check('an upgrade whose state folder will not flush: installed, kept, and not handed over',
                 r['code'] == E['io'] and img(u, 'system.img') == sys2 and img(u, 'data.img') == data and
                 (u / 'documents' / v2.payload_name).exists() and 'the payload is kept' in r['out'], r)
@@ -1655,7 +1655,7 @@ def main():
         u, w = T.store()
         (u / 'documents' / v1.payload_name).write_bytes(p1)
         r = T.run(v1, u, w, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(u / 'android')})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(u / 'android')})
         T.check('a new data image whose state will not flush: refused, not handed over',
                 r['code'] == E['io'] and 'would not flush' in r['out'], r)
         # The tap after it, with the store no better. This one makes no data
@@ -1667,7 +1667,7 @@ def main():
         # Android after that is what the next tap remakes from the empty
         # template. So the way out asks the disk, whatever this tap did.
         r = T.run(v1, u, w, 'online=0',
-                  env={'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(u / 'android')})
+                  env={'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(u / 'android')})
         T.check('and the tap after it, with nothing of its own to write, is refused as well',
                 r['code'] == E['io'] and 'would not flush' in r['out'], r)
         # And with the folder answering, the same tap finishes the job.
@@ -1680,7 +1680,7 @@ def main():
         u, w = T.store()
         (u / 'documents' / v1.payload_name).write_bytes(p1)
         T.run(v1, u, w, 'online=0')
-        blind_folder = {'LD_PRELOAD': str(shim), 'PW3_TEST_UNOPENABLE': str(u / 'android')}
+        blind_folder = {'LD_PRELOAD': str(shim), 'DUET_TEST_UNOPENABLE': str(u / 'android')}
         (u / 'documents' / v2.payload_name).write_bytes(p2)
         T.run(v2, u, w, 'online=0', env=blind_folder)
         r = T.run(v2, u, w, 'online=0', env=blind_folder)

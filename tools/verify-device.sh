@@ -268,7 +268,7 @@ esac
 #   * logd copies the whole kernel ring into a buffer of its own when it starts
 #     (about 31 seconds in) and keeps it, so it holds lines the 32 KB ring has
 #     long since dropped. Measured on the device on 2026-10-23, 35 minutes into
-#     a V81 run: dmesg had no `pw3-preinit` line left, and logcat's kernel
+#     a V81 run: dmesg had no `duet-preinit` line left, and logcat's kernel
 #     buffer still had 8 of them, back to 0.47 seconds after boot.
 klog_() { sh_ 'logcat -b kernel -d'; }
 # How far back that buffer reaches, in seconds since boot. `-v epoch` prints the
@@ -300,16 +300,16 @@ done
 # on, the system draws the target activity's own windowBackground at once --
 # for the application this device is for, its own logo page -- instead of the
 # previous screen staying put for the twenty to thirty seconds its first frame
-# takes (frameworks/base 0068, pw3.mk).
-start_ro=$(sh_ 'getprop ro.pw3.disable_starting_window'); start_rc=$(sh_status_)
-ckq "启动窗口是开着的（ro.pw3.disable_starting_window = false）" "$start_rc" \
+# takes (frameworks/base 0068, duet.mk).
+start_ro=$(sh_ 'getprop ro.duet.disable_starting_window'); start_rc=$(sh_status_)
+ckq "启动窗口是开着的（ro.duet.disable_starting_window = false）" "$start_rc" \
     "$([ "$start_ro" = false ] && echo 1 || echo 0)" "读到 '$start_ro'"
-# And nothing was left overriding anything. Every debug.pw3.* at once rather
+# And nothing was left overriding anything. Every debug.duet.* at once rather
 # than the one this section is about, for two reasons found the same day
 # (2026-11-03): the properties that settle behaviour on the device by hand come
 # and go with the patch series, so a check that names one of them has to be kept
 # in step by hand and silently stops covering the rest -- a test run had left
-# debug.pw3.app_transition_timeout_ms behind and this reported no override. And
+# debug.duet.app_transition_timeout_ms behind and this reported no override. And
 # `getprop` with no argument is one question whose status is its own, where
 # `getprop X | grep Y` hands back grep's status, in which "nothing matched" and
 # "the read failed" are the same non-zero. Filtering here rather than on the
@@ -322,9 +322,9 @@ props=$(sh_ 'getprop'); props_rc=$(sh_status_)
 # exactly the state a tidy test leaves behind. The timeout's 0 is the same
 # story: patch 0069 uses the built-in deadline unless ms > 0.
 left=$(printf '%s\n' "$props" |
-  sed -n 's/^\[\(debug\.pw3\.[^]]*\)\]: \[\(..*\)\]$/\1=\2/p' |
-  grep -v '^debug\.pw3\.app_transition_timeout_ms=0$')
-ckq "没有留下任何 debug.pw3.* 覆盖" "$props_rc" \
+  sed -n 's/^\[\(debug\.duet\.[^]]*\)\]: \[\(..*\)\]$/\1=\2/p' |
+  grep -v '^debug\.duet\.app_transition_timeout_ms=0$')
+ckq "没有留下任何 debug.duet.* 覆盖" "$props_rc" \
     "$([ -z "$left" ] && echo 1 || echo 0)" \
     "$([ -z "$left" ] && echo "一项都没有" || printf '%s' "$(printf '%s' "$left" | tr '\n' ' ')")"
 # default.prop is where this one lives; build.prop is read later and would win.
@@ -370,22 +370,22 @@ echo "=== 三、SELinux：本项目自己的域有没有被自己的策略挡住
 # could read (2026-11-03, found by review).
 avc_k=$(klog_); avc_k_rc=$(sh_status_)
 avc_m=$(sh_ 'logcat -d'); avc_m_rc=$(sh_status_)
-own_k=$(printf '%s\n' "$avc_k" | grep 'avc:' | grep -c 'scontext=u:r:pw3_')
-own_m=$(printf '%s\n' "$avc_m" | grep 'avc: denied' | grep -c 'scontext=u:r:pw3_')
+own_k=$(printf '%s\n' "$avc_k" | grep 'avc:' | grep -c 'scontext=u:r:duet_')
+own_m=$(printf '%s\n' "$avc_m" | grep 'avc: denied' | grep -c 'scontext=u:r:duet_')
 own=$(( ${own_k:-0} + ${own_m:-0} ))
 if sh_failed_ "$avc_k_rc" || sh_failed_ "$avc_m_rc"; then
-  na "没有 pw3_* 域的拒绝" "读内核日志或主日志没成功（状态 $avc_k_rc / ${avc_m_rc}）"
+  na "没有 duet_* 域的拒绝" "读内核日志或主日志没成功（状态 $avc_k_rc / ${avc_m_rc}）"
 elif [ "$own" != 0 ]; then
-  ck "没有 pw3_* 域的拒绝" 0 "$own 条"
+  ck "没有 duet_* 域的拒绝" 0 "$own 条"
   echo "     ---- 原文（照 tcontext 和 tclass 补规则）----"
-  { klog_ | grep 'avc:' | grep 'scontext=u:r:pw3_'
-    sh_ 'logcat -d' | grep 'avc: denied' | grep 'scontext=u:r:pw3_'; } | sed 's/^/     /'
+  { klog_ | grep 'avc:' | grep 'scontext=u:r:duet_'
+    sh_ 'logcat -d' | grep 'avc: denied' | grep 'scontext=u:r:duet_'; } | sed 's/^/     /'
 elif klog_covers_boot; then
-  ck "没有 pw3_* 域的拒绝" 1 ""
+  ck "没有 duet_* 域的拒绝" 1 ""
 else
   # The zero is real but it only covers from KLOG_FROM on, and everything this
   # project runs at boot happened before that.
-  na "没有 pw3_* 域的拒绝" \
+  na "没有 duet_* 域的拒绝" \
      "第 ${KLOG_FROM} 秒之后没有，但开机那段已经被绕掉了——这一项要在开机后一分钟内跑才算数"
 fi
 enf=$(sh_ 'getenforce'); enf_rc=$(sh_status_)
@@ -418,7 +418,7 @@ ckq "/dev/block/dm-3 在，而且是块设备" "$node_rc" \
 # without root, so it is asked on a release build too. Three lines, because dm-3
 # is the report area and carries no filesystem.
 mounts=$(sh_ 'cat /proc/mounts'); mounts_rc=$(sh_status_)
-for want in "dm-0 /pw3-user vfat ro" "dm-1 /system ext4 ro" "dm-2 /data ext4 rw"; do
+for want in "dm-0 /duet-user vfat ro" "dm-1 /system ext4 ro" "dm-2 /data ext4 rw"; do
   set -- $want
   line=$(echo "$mounts" | grep "^/dev/block/$1 ")
   at=$(echo "$line" | cut -d' ' -f2); kind=$(echo "$line" | cut -d' ' -f3)
@@ -437,14 +437,14 @@ for pair in "0 0" "1 1" "2 0" "3 0"; do
   fi
   if [ "$ROOT" != yes ]; then
     skip "dm-$n 的设备级 ro = $want" \
-       "要 root（sysfs 对 shell 域不开放）；同一件事 PID 1 每次开机自己验——建完映射核对 DM_READONLY_FLAG（TestFileMapper.h 的 pw3_file_map_status），不符就停住，所以 Android 起来了就说明这条对"
+       "要 root（sysfs 对 shell 域不开放）；同一件事 PID 1 每次开机自己验——建完映射核对 DM_READONLY_FLAG（TestFileMapper.h 的 duet_file_map_status），不符就停住，所以 Android 起来了就说明这条对"
     continue
   fi
   got=$(root_sh_ "cat /sys/class/block/dm-$n/ro 2>/dev/null")
   ck "dm-$n 的设备级 ro = $want" "$([ "$got" = "$want" ] && echo 1 || echo 0)" "读到 '$got'"
 done
 # Whether the report area was actually written, which is the thing the area is
-# for. pw3-boot-report says so in the kernel log either way, under a tag of its
+# for. duet-boot-report says so in the kernel log either way, under a tag of its
 # own (BootReport.cpp, KernelLine) because the tag it shares with the logcat
 # relay is dropped by the entry's filter.
 #
@@ -464,7 +464,7 @@ done
 # depending on how it came out, and anyone -- or anything -- looking for the
 # question found only the arms that had an answer (2026-11-03).
 report_klog=$(klog_); report_klog_rc=$(sh_status_)
-line=$(printf '%s\n' "$report_klog" | grep "pw3-report-area:" | tail -1)
+line=$(printf '%s\n' "$report_klog" | grep "duet-report-area:" | tail -1)
 up=$(sh_ 'cat /proc/uptime'); up_rc=$(sh_status_); up=$(printf '%s' "$up" | cut -d. -f1)
 if sh_failed_ "$report_klog_rc"; then
   na "诊断区这一次写成了" "$(sh_why_ "$report_klog_rc")"
@@ -478,9 +478,9 @@ case "$line" in
   *)            if [ -n "$line" ]; then
                   ck "诊断区这一次写成了" 0 "$line"
                 elif [ -n "$up" ] && [ "$up" -lt 150 ]; then
-                  na "诊断区这一次写成了" "开机才 ${up} 秒，pw3-boot-report 要采样到约 120 秒才写——过两分钟再跑一次这个脚本"
+                  na "诊断区这一次写成了" "开机才 ${up} 秒，duet-boot-report 要采样到约 120 秒才写——过两分钟再跑一次这个脚本"
                 elif klog_covers_boot; then
-                  ck "诊断区这一次写成了" 0 "开机 ${up} 秒了，日志里一个字都没说，而缓冲还能回到第 ${KLOG_FROM} 秒——pw3-boot-report 没跑，或者跑了却什么都没说"
+                  ck "诊断区这一次写成了" 0 "开机 ${up} 秒了，日志里一个字都没说，而缓冲还能回到第 ${KLOG_FROM} 秒——duet-boot-report 没跑，或者跑了却什么都没说"
                 else
                   na "诊断区这一次写成了" "日志里没有这一行，而缓冲最早只到第 ${KLOG_FROM} 秒"
                 fi ;;
@@ -505,14 +505,14 @@ fi
 # gets "Permission denied" on every path under it -- which this check used to
 # report as "no state file", sending the reader after a file that was there all
 # along.
-state_schema=$(root_sh_ 'grep -c "^schema=1$" /pw3-user/android/state 2>/dev/null'); schema_rc=$(sh_status_)
-state_line=$(root_sh_ 'grep "^android=" /pw3-user/android/state 2>/dev/null'); line_rc=$(sh_status_)
+state_schema=$(root_sh_ 'grep -c "^schema=1$" /duet-user/android/state 2>/dev/null'); schema_rc=$(sh_status_)
+state_line=$(root_sh_ 'grep "^android=" /duet-user/android/state 2>/dev/null'); line_rc=$(sh_status_)
 state_line=$(printf '%s\n' "$state_line" | tail -1)
 if [ "$ROOT" = unknown ]; then
   na "安装器记下了它处理到哪一份报告" "$(sh_why_ "$uid_rc")"
 elif [ "$ROOT" != yes ]; then
   skip "安装器记下了它处理到哪一份报告" \
-     "要 root 才读得到 /pw3-user；发行版上这一条从 Kindle 盘读：接电脑看 android/state 里的 schema= 和 android= 两行"
+     "要 root 才读得到 /duet-user；发行版上这一条从 Kindle 盘读：接电脑看 android/state 里的 schema= 和 android= 两行"
 # grep answers 1 for "no such line", which is an answer, and 2 for "could not
 # read the file", which is not. Excluding only 255 let a read error through as
 # "the line is missing" and blamed the installer for it (2026-11-03 review).
@@ -523,7 +523,7 @@ elif [ "$line_rc" != 0 ] && [ "$line_rc" != 1 ]; then
 elif [ "${state_schema:-0}" = 0 ]; then
   # Not a judgement: the test entry hands over without an installer at all, and
   # then there is no state file to have a line in.
-  na "安装器记下了它处理到哪一份报告" "/pw3-user/android/state 读不到或不是安装器写的"
+  na "安装器记下了它处理到哪一份报告" "/duet-user/android/state 读不到或不是安装器写的"
 elif [ -z "$state_line" ]; then
   ck "安装器记下了它处理到哪一份报告" 0 \
      "状态文件里没有 android= 这一行：写它的安装器还不认报告区，第七、八节那两个缺陷在这台机器上还在"
@@ -548,7 +548,7 @@ fi
 # The line the compiling notice now rests on: every report carries
 # ro.build.version.incremental, and the installer clears the notice when it
 # matches the build of the system that entry installs (install.c,
-# PW3_REPORT_BUILD). Both halves of that chain can break quietly -- the sampler
+# DUET_REPORT_BUILD). Both halves of that chain can break quietly -- the sampler
 # could stop recording the property, or record something other than what the
 # running system answers -- and then the notice would simply never clear, with
 # nothing failing anywhere.
@@ -566,7 +566,7 @@ fi
 # the arm that rejects a wrong one -- that arm needs it non-empty -- and could
 # then reach "ok" on the strength of the other read of the same file
 # (2026-11-03, found by review).
-report_magic=$(root_sh_ 'head -c 13 /pw3-user/android/report.bin 2>/dev/null'); magic_rc=$(sh_status_)
+report_magic=$(root_sh_ 'head -c 13 /duet-user/android/report.bin 2>/dev/null'); magic_rc=$(sh_status_)
 # The status has to be the read's. Piped into `tail -1` it was tail's, which is
 # 0 whatever happened before it, so an unreadable report area came back as a
 # report with no version in it (2026-11-03 review). So each read is the whole
@@ -575,26 +575,26 @@ report_magic=$(root_sh_ 'head -c 13 /pw3-user/android/report.bin 2>/dev/null'); 
 #
 # And only the body the header declares. The area is a fixed 64 KB and a report
 # is a few KB (4082 bytes on f); the installer reads the fields of exactly
-# `bytes=` bytes after the first line (ReportArea.h, pw3_report_body), so text
+# `bytes=` bytes after the first line (ReportArea.h, duet_report_body), so text
 # past that -- a longer earlier report the writer did not clear, say -- is not
 # a field of this report. `strings` over the whole file read it anyway and
 # `tail -1` preferred it (11-04 review, item 8; no such remnant on f today).
 #
 # And only a body the installer would accept: exactly `bytes=` bytes, whose
-# CRC32 is the header's (pw3_report_body). A header declaring more than was
+# CRC32 is the header's (duet_report_body). A header declaring more than was
 # written passed the bounded read above with whatever text came first (11-04
 # review, round two, item 5), and `bytes=044` went through shell arithmetic as
 # octal 36 (item 8) -- the installer reads it digit by digit as decimal. The
 # body travels as bytes (exec-out, into a file) because it is checked as bytes;
 # text through `$(...)` loses NULs and trailing newlines.
-report_head=$(root_sh_ 'head -n 1 /pw3-user/android/report.bin 2>/dev/null'); head_rc=$(sh_status_)
+report_head=$(root_sh_ 'head -n 1 /duet-user/android/report.bin 2>/dev/null'); head_rc=$(sh_status_)
 report_bytes=$(printf '%s' "$report_head" | sed -n 's/^PW3-REPORT-1 bytes=\([0-9][0-9]*\) .*/\1/p')
 report_crc=$(printf '%s' "$report_head" | sed -n 's/.* crc32=\([0-9a-fA-F]\{8\}\)\( .*\)\{0,1\}$/\1/p' | tr 'A-F' 'a-f')
 build_rc=$head_rc; report_build=""; body_why=""
 if ! sh_failed_ "$head_rc" && num_in_range_ "$report_bytes" 65536 && [ -n "$report_crc" ]; then
   body_n=$(dec_ "$report_bytes")
   body_file=$(mktemp "${TMPDIR:-/tmp}/verify-device-report.XXXXXX")
-  adb_ exec-out "${ROOT_PREFIX}tail -c +$(( ${#report_head} + 2 )) /pw3-user/android/report.bin" 2>/dev/null |
+  adb_ exec-out "${ROOT_PREFIX}tail -c +$(( ${#report_head} + 2 )) /duet-user/android/report.bin" 2>/dev/null |
     head -c "$body_n" > "$body_file"
   body_got=$(wc -c < "$body_file" | tr -d ' ')
   body_crc=$(python3 -c 'import sys, zlib; print("%08x" % (zlib.crc32(open(sys.argv[1], "rb").read()) & 0xffffffff))' "$body_file" 2>/dev/null)
@@ -649,16 +649,16 @@ fi
 
 echo
 echo "=== 五、后台整镜像校验 ==="
-# The other thing that has never run on a device. On V66 pw3-system-verify was
+# The other thing that has never run on a device. On V66 duet-system-verify was
 # denied the search on /dev/block, failed at open() and exited 1, with the
 # interface up and nothing verified -- and nothing here asked, so a run of this
 # script would have reported a clean device. It says what it found in a property
 # rather than only in logcat, which is what makes it askable later:
-# sys.pw3.system_verified is 1 when the image is what it was verified to be and
+# sys.duet.system_verified is 1 when the image is what it was verified to be and
 # 0 when it is not (verify/SystemVerify.cpp).
 #
 # There are two legitimate ways for the property to be unset, and they are not
-# the same finding. /pw3-system-recheck is the record the start leaves when it
+# the same finding. /duet-system-recheck is the record the start leaves when it
 # did *not* read the whole image itself; without that file the service exits at
 # once, there is nothing to verify, and an unset property is correct. With the
 # file, the service waits ninety seconds after boot_completed on purpose and
@@ -667,8 +667,8 @@ echo "=== 五、后台整镜像校验 ==="
 # Its logcat lines, found without relying on the tag: InitLogging(argv) leaves
 # the tag as the program's name, which is an inference about liblog rather than
 # something this project sets, so the message's own words are searched too.
-logcat_verify_() { sh_ 'logcat -d 2>/dev/null' | grep -E 'pw3-system-verify|the system image' | tail -3; }
-verified=$(sh_ 'getprop sys.pw3.system_verified'); verified_rc=$(sh_status_)
+logcat_verify_() { sh_ 'logcat -d 2>/dev/null' | grep -E 'duet-system-verify|the system image' | tail -3; }
+verified=$(sh_ 'getprop sys.duet.system_verified'); verified_rc=$(sh_status_)
 # The probe reports which of the three it is. `[ -e X ] && echo yes || echo no`
 # wrapped "it is not there" and "I was not allowed to look" into the same `no`,
 # with a zero status -- and `no` is the arm that now says "this boot read the
@@ -679,10 +679,10 @@ verified=$(sh_ 'getprop sys.pw3.system_verified'); verified_rc=$(sh_status_)
 # The second version still asked `[ -e ]`, which is false for "not there" and
 # for "not allowed to look" alike -- and on this image the shell is not allowed
 # to look at some of the root directory: `ls -d /init` answers "Permission
-# denied" while `ls -d /pw3-system-recheck` answers "No such file or directory"
+# denied" while `ls -d /duet-system-recheck` answers "No such file or directory"
 # (measured on f, 2026-11-04). So the probe reports ls's own words, and only
 # "No such file or directory" is no.
-recheck=$(sh_ 'r=$(ls -d /pw3-system-recheck 2>&1); case "$r" in /pw3-system-recheck) echo yes ;; *"No such file or directory"*) echo no ;; *) echo unsure ;; esac'); recheck_rc=$(sh_status_)
+recheck=$(sh_ 'r=$(ls -d /duet-system-recheck 2>&1); case "$r" in /duet-system-recheck) echo yes ;; *"No such file or directory"*) echo no ;; *) echo unsure ;; esac'); recheck_rc=$(sh_status_)
 up=$(sh_ 'cat /proc/uptime'); up_rc=$(sh_status_); up=$(printf '%s' "$up" | cut -d. -f1)
 # The property itself answers 1 and 0 outright, and neither answer needs the
 # other two questions: a 0 is an image that does not match what was verified at
@@ -722,18 +722,18 @@ booted_s=${booted_ms:+$(( $(dec_ "$booted_ms") / 1000 ))}
 if [ -n "$booted_s" ]; then verify_due=$(( booted_s + 210 )); else verify_due=180; fi
 case "$verified" in
   *) if [ "$recheck" = no ]; then
-       skip "后台整镜像校验的结论" "这次启动自己通读过镜像（没有 /pw3-system-recheck），没有后台校验要做，属性不设是对的"
+       skip "后台整镜像校验的结论" "这次启动自己通读过镜像（没有 /duet-system-recheck），没有后台校验要做，属性不设是对的"
      elif [ "$recheck" != yes ]; then
        # Not knowing whether there is anything to verify is not "the service
        # did not run": the arms below accuse the service, and they may only do
        # that when the file is known to be there.
-       na "后台整镜像校验的结论" "属性没有设，而问不出有没有 /pw3-system-recheck（ls 的回答是 ${recheck:-空}），所以不知道有没有后台校验要做"
+       na "后台整镜像校验的结论" "属性没有设，而问不出有没有 /duet-system-recheck（ls 的回答是 ${recheck:-空}），所以不知道有没有后台校验要做"
      elif [ -n "$up" ] && [ "$up" -lt "$verify_due" ]; then
        na "后台整镜像校验的结论" "开机才 ${up} 秒，这个服务在 boot_completed（${booted_s:-时间不详} 秒）之后先等 90 秒再读 512 MiB——过三分钟再跑一次这个脚本"
      elif [ -n "$(logcat_verify_)" ]; then
        ck "后台整镜像校验的结论" 0 "开机 ${up} 秒了属性还没有，而它自己说了话：$(logcat_verify_ | tail -1)"
      else
-       ck "后台整镜像校验的结论" 0 "开机 ${up} 秒了，有 /pw3-system-recheck 要校验，属性却没有设，logcat 里也没有它的行——服务没跑起来，或者跑了却被挡住（V66 就是被 SELinux 挡在 /dev/block 外、退出 1）"
+       ck "后台整镜像校验的结论" 0 "开机 ${up} 秒了，有 /duet-system-recheck 要校验，属性却没有设，logcat 里也没有它的行——服务没跑起来，或者跑了却被挡住（V66 就是被 SELinux 挡在 /dev/block 外、退出 1）"
      fi ;;
 esac
 fi
@@ -747,19 +747,19 @@ echo "=== 六、PID 1 的日志通道 ==="
 # Its own status, and both checks below read it. This block re-read the log and
 # left klog_rc holding the status of the read in section three, so one failed
 # read here produced two wrong diagnoses out of the same empty output: `FAIL
-# 内核日志里有 pw3-preinit 的行 (0 行...所以是真的没有)` from a check that asked for no
+# 内核日志里有 duet-preinit 的行 (0 行...所以是真的没有)` from a check that asked for no
 # status at all, and `ok 内核不再报 'unable to open an initial console'` from a
 # check that asked the stale one (2026-11-03, found by review).
 klog=$(klog_); klog_rc=$(sh_status_)
-contract=$(echo "$klog" | grep -c "pw3-preinit")
+contract=$(echo "$klog" | grep -c "duet-preinit")
 if sh_failed_ "$klog_rc"; then
-  na "内核日志里有 pw3-preinit 的行" "$(sh_why_ "$klog_rc")"
+  na "内核日志里有 duet-preinit 的行" "$(sh_why_ "$klog_rc")"
 elif [ "${contract:-0}" -gt 0 ]; then
-  ck "内核日志里有 pw3-preinit 的行" 1 "$contract 行"
+  ck "内核日志里有 duet-preinit 的行" 1 "$contract 行"
 elif klog_covers_boot; then
-  ck "内核日志里有 pw3-preinit 的行" 0 "0 行，而缓冲还能回到第 ${KLOG_FROM} 秒——所以是真的没有"
+  ck "内核日志里有 duet-preinit 的行" 0 "0 行，而缓冲还能回到第 ${KLOG_FROM} 秒——所以是真的没有"
 else
-  na "内核日志里有 pw3-preinit 的行" \
+  na "内核日志里有 duet-preinit 的行" \
      "问不了：缓冲最早只到第 ${KLOG_FROM} 秒。要验这一项得在开机后一分钟内跑，或者看 Kindle 盘上 android/logs/ 里交回来的那份"
 fi
 warn=$(printf '%s\n' "$klog" | grep -c "unable to open an initial console")

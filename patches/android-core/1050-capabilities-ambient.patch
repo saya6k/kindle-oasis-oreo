@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] capabilities: ambient capabilities (mainline 4.3)
 
 Backport of mainline 58319057b784 ("capabilities: ambient capabilities"),

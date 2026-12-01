@@ -4,7 +4,7 @@
  * and disabled, outer cache disabled, TTBCR=0, private 16KiB table owned,
  * immutable/validated page list, all hardware DMA quiesced.
  */
-#ifndef PW3_CONTROLLED_HANDOFF
+#ifndef DUET_CONTROLLED_HANDOFF
 #error "Transition is review-only; no device execution build is supplied"
 #endif
 #include "transition_abi.h"
@@ -13,9 +13,9 @@
 .arm
 .text
 .balign 32
-.global pw3_enter_private_mapping
-.type pw3_enter_private_mapping, %function
-pw3_enter_private_mapping:
+.global duet_enter_private_mapping
+.type duet_enter_private_mapping, %function
+duet_enter_private_mapping:
     /* No stack is needed after this point. Failure deliberately cannot return
      * to a supposedly live OS after shutdown. Real recovery is a separate gate. */
     mrc p15, 0, r2, c2, c0, 2
@@ -37,14 +37,14 @@ pw3_enter_private_mapping:
     bx r0
 .Lswitch_halt:
     b .Lswitch_halt
-.size pw3_enter_private_mapping, . - pw3_enter_private_mapping
+.size duet_enter_private_mapping, . - duet_enter_private_mapping
 
 /* Everything from start through end is copied as a position-independent
  * control-page blob. No external calls, literal addresses, stack or SP use. */
 .balign 32
-.global pw3_transition_start
-pw3_transition_start:
-    adrl r12, pw3_transition_params
+.global duet_transition_start
+duet_transition_start:
+    adrl r12, duet_transition_params
     mov r1, #0xa1
     str r1, [r12, #PT_STATUS]
     mov r1, #0
@@ -195,9 +195,9 @@ pw3_transition_start:
 .Lhalt:
     b .Lhalt
 .balign 4
-.global pw3_transition_params
-pw3_transition_params:
+.global duet_transition_params
+duet_transition_params:
     .space PT_BYTES
-.global pw3_transition_end
-pw3_transition_end:
+.global duet_transition_end
+duet_transition_end:
 .section .note.GNU-stack,"",%progbits

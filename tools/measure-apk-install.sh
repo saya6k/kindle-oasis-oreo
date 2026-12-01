@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do
     *) echo "不认识的参数：$1" >&2; exit 2;;
   esac
 done
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/pw3-install-measure.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/duet-install-measure.XXXXXX")
 LOG="$WORK/logcat.txt"
 LOGCAT_PID=""
 
@@ -61,7 +61,7 @@ echo "   pm.dexopt.install = $inst"
 # 这台 Mac 上有两个 adb 服务（5038、5097），设备在它们之间跳：2026-10-29 实测过的
 # 是**框架重启**那一种，设备从 5097 跳到 5038，`ioreg` 全程看得到它。`adb root`
 # 那一次当时没有查别的端口，所以「同一件事」是按奥卡姆剃刀推的，不是实测
-# （readom:docs/known-issues.md 第三节）。这里原来写的「init.pw3.usb.rc 两步式没有重跑」
+# （readom:docs/known-issues.md 第三节）。这里原来写的「init.duet.usb.rc 两步式没有重跑」
 # 那套解释是错的，已经在源码里核掉：init 对属性的每次成功写入都会触发，不和旧值
 # 比较。`su 0` 不重启 adbd，所以不碰这件事。
 ROOT_PREFIX=""

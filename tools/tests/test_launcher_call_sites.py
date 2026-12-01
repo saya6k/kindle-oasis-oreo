@@ -16,12 +16,12 @@ such a shell would be a test that only runs after a release has been built. The
 cheaper answer is that each of these calls has a second statement next to it
 that has to agree with it, and agreement is readable from the source:
 
-  * `pw3_logs_start_word(found, before, now)` chooses the word, and the
+  * `duet_logs_start_word(found, before, now)` chooses the word, and the
     `printf` on the next line prints `previous_boot=` and `this_boot=`. The word
     and the two numbers must describe the same two readings in the same order,
     so the call's 2nd and 3rd arguments must be the printf's last two, in order.
     Transposing either one makes them disagree.
-  * `pw3_logs_report_max(dir, current, leaf, boot)` takes the folder being
+  * `duet_logs_report_max(dir, current, leaf, boot)` takes the folder being
     written now and the name of the report file inside each folder -- swapped,
     it would look for a folder named `android-report.txt` inside a folder named
     after this run, find nothing, and report "no previous counter", which is
@@ -84,22 +84,22 @@ def main():
     # The parameter names, read from the header rather than assumed, so that a
     # change to the order there shows up here as a disagreement to look at.
     declaration = HEADER.read_text(encoding='utf-8')
-    found = re.search(r'pw3_logs_start_word\(([^)]*)\)', declaration)
+    found = re.search(r'duet_logs_start_word\(([^)]*)\)', declaration)
     check(found is not None,
-          'userlog.h no longer declares pw3_logs_start_word')
+          'userlog.h no longer declares duet_logs_start_word')
     if found:
         names = [p.strip().split()[-1].lstrip('*') for p in found.group(1).split(',')]
         check(names == ['found', 'before', 'now'],
-              'pw3_logs_start_word\'s parameters are now %s; this test pins the '
+              'duet_logs_start_word\'s parameters are now %s; this test pins the '
               'order of the last two, so it has to be read again' % names)
 
-    call = arguments(text, 'pw3_logs_start_word')
+    call = arguments(text, 'duet_logs_start_word')
     check(call is not None and len(call) == 3,
-          'helper.c: no three-argument call to pw3_logs_start_word was found '
+          'helper.c: no three-argument call to duet_logs_start_word was found '
           '(got %s)' % (call,))
 
     # The printf that prints both readings, found by its format rather than by
-    # position: there are several PW3_ANDROID_START lines and only one shows
+    # position: there are several DUET_ANDROID_START lines and only one shows
     # both numbers.
     shown = None
     at = text.find('previous_boot=%u this_boot=%u')
@@ -120,19 +120,19 @@ def main():
 
     # The second call: the folder written now, then the name of the file inside
     # each folder. Both are const char *, so a swap compiles.
-    maxcall = arguments(text, 'pw3_logs_report_max')
+    maxcall = arguments(text, 'duet_logs_report_max')
     check(maxcall is not None and len(maxcall) == 4,
-          'helper.c: no four-argument call to pw3_logs_report_max was found '
+          'helper.c: no four-argument call to duet_logs_report_max was found '
           '(got %s)' % (maxcall,))
     if maxcall and len(maxcall) == 4:
         check(maxcall[2] == 'ANDROID_REPORT_LOG',
-              'helper.c: the third argument of pw3_logs_report_max is %r, and '
+              'helper.c: the third argument of duet_logs_report_max is %r, and '
               'the function takes the name of the report file there. Swapped '
               'with the folder, it would look for a folder named after the '
               'report file and report no previous counter'
               % maxcall[2])
         check(maxcall[1] != 'ANDROID_REPORT_LOG' and maxcall[1] == 'current',
-              'helper.c: the second argument of pw3_logs_report_max is %r, and '
+              'helper.c: the second argument of duet_logs_report_max is %r, and '
               'the function takes the folder being written now there'
               % maxcall[1])
 

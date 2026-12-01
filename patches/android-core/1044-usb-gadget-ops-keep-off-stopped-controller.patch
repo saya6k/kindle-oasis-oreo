@@ -211,7 +211,7 @@
 @@ -2352,7 +2397,8 @@
  		} else {
  			udc->vbus_active = false;
- 			__pm_relax(pw3_host_ws);
+ 			__pm_relax(duet_host_ws);
 -			fsl_pullup(&udc_controller->gadget, false); /* usbcmd.rs=0 */
 +			udc->dp_allowed = 0;
 +			fsl_apply_pullup(udc); /* usbcmd.rs=0 */

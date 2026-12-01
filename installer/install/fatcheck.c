@@ -23,7 +23,7 @@
  * `#define FIBMAP _IO(0x00,1)` and `#define FIGETBSZ _IO(0x00,2)`, which are 1
  * and 2, in this device's kernel (3.0.35) as in every kernel since. Writing a
  * number by hand is how this project reaches an interface its toolchain does not
- * declare (boot/handoff-init/pw3-handoff-init.c does it for the EPDC's), and
+ * declare (boot/handoff-init/duet-handoff-init.c does it for the EPDC's), and
  * where the header is there it is included and the numbers are checked against
  * it rather than trusted: the host tests build this file against glibc. */
 #if defined(__has_include) && __has_include(<linux/fs.h>)
@@ -226,7 +226,7 @@ static const char *relative(const char *user_dir, const char *path, struct inst_
  * conclude, not a cross-link. */
 static enum inst_fat map_file(const char *path, uint64_t bytes, dev_t holder,
 			      uint64_t volume_sectors, uint64_t data_start,
-			      struct pw3_file_mapping *m, struct inst_fat_note *note)
+			      struct duet_file_mapping *m, struct inst_fat_note *note)
 {
 	struct stat file;
 	struct statfs fs;
@@ -278,7 +278,7 @@ static enum inst_fat map_file(const char *path, uint64_t bytes, dev_t holder,
 		const int span = total - logical < cluster ? total - logical : cluster;
 		int first = logical, last = logical + span - 1;
 		uint64_t start;
-		struct pw3_file_extent *tail;
+		struct duet_file_extent *tail;
 
 		if (ioctl(fd, FIBMAP, &first) || ioctl(fd, FIBMAP, &last)) {
 			bad = refuse(note, "FIBMAP", errno);
@@ -303,7 +303,7 @@ static enum inst_fat map_file(const char *path, uint64_t bytes, dev_t holder,
 			tail->sectors += (uint64_t)span;
 			continue;
 		}
-		if (m->count == PW3_FILEMAP_MAX_EXTENTS) {
+		if (m->count == DUET_FILEMAP_MAX_EXTENTS) {
 			bad = refuse(note, "the image is in more than 4096 pieces", 0);
 			break;
 		}
@@ -334,15 +334,15 @@ static enum inst_fat one_pass(int fd, const char *mount, dev_t holder,
 {
 	unsigned char boot[SECTOR];
 	char path[PATH_MAX];
-	struct pw3_fat_geometry g;
-	struct pw3_file_maps maps;
-	enum pw3_fat_cross why;
+	struct duet_fat_geometry g;
+	struct duet_file_maps maps;
+	enum duet_fat_cross why;
 	uint64_t volume_sectors;
 	enum inst_fat bad;
 	off_t end;
 
 	memset(&maps, 0, sizeof(maps));
-	maps.magic = PW3_FILEMAP_MAGIC;
+	maps.magic = DUET_FILEMAP_MAGIC;
 
 	/* The descriptor has to be one on the filesystem itself -- syncfs flushes
 	 * the filesystem its descriptor belongs to, and the volume's own descriptor
@@ -365,18 +365,18 @@ static enum inst_fat one_pass(int fd, const char *mount, dev_t holder,
 		return refuse(note, "read the boot sector", errno);
 	/* The device is mounted as FAT, so its first sector is a boot sector; this
 	 * says the numbers in it also describe a volume that fits on the device,
-	 * before any of them is used as an offset. pw3_fat_bounds counts bytes --
+	 * before any of them is used as an offset. duet_fat_bounds counts bytes --
 	 * it compares total * sector against what it is given -- while everything
 	 * below counts 512-byte sectors, which is the frame FIBMAP and
-	 * pw3_fat_data_start both answer in. */
-	if (!pw3_fat_bounds(boot, (uint64_t)end) || !pw3_fat_geometry(boot, &g))
+	 * duet_fat_data_start both answer in. */
+	if (!duet_fat_bounds(boot, (uint64_t)end) || !duet_fat_geometry(boot, &g))
 		return refuse(note, "the boot sector does not describe this volume", 0);
 
 	if (rel_system) {
 		if ((size_t)snprintf(path, sizeof(path), "%s%s", mount, rel_system) >= sizeof(path))
 			return refuse(note, "the image's name on the vfat is too long", 0);
 		bad = map_file(path, system_bytes, holder, volume_sectors, g.data_start,
-			       &maps.map[PW3_FILE_SYSTEM], note);
+			       &maps.map[DUET_FILE_SYSTEM], note);
 		if (bad != INST_FAT_OK)
 			return bad;
 	}
@@ -384,33 +384,33 @@ static enum inst_fat one_pass(int fd, const char *mount, dev_t holder,
 		if ((size_t)snprintf(path, sizeof(path), "%s%s", mount, rel_data) >= sizeof(path))
 			return refuse(note, "the image's name on the vfat is too long", 0);
 		bad = map_file(path, data_bytes, holder, volume_sectors, g.data_start,
-			       &maps.map[PW3_FILE_DATA], note);
+			       &maps.map[DUET_FILE_DATA], note);
 		if (bad != INST_FAT_OK)
 			return bad;
 	}
-	if (!maps.map[PW3_FILE_SYSTEM].count && !maps.map[PW3_FILE_DATA].count)
+	if (!maps.map[DUET_FILE_SYSTEM].count && !maps.map[DUET_FILE_DATA].count)
 		return refuse(note, "neither image has a cluster", 0);
 
 	/* Zero, because the extents above are already in the volume's frame. */
-	why = pw3_fat_cross_check(fd, boot, 0, &maps);
+	why = duet_fat_cross_check(fd, boot, 0, &maps);
 	note->detail = (int)why;
-	if (why == PW3_FAT_CROSS_OK)
+	if (why == DUET_FAT_CROSS_OK)
 		return INST_FAT_OK;
 	/* Only one of the shared check's answers says a cluster of these images
 	 * belongs to something else as well. The rest are what it could not do:
-	 * PW3_FAT_CROSS_DIRECTORY, in particular, is a directory tree deeper than
+	 * DUET_FAT_CROSS_DIRECTORY, in particular, is a directory tree deeper than
 	 * 32 levels or one that met the same cluster twice -- and the walk covers
 	 * the whole volume, so a reader with a legitimate 33-level folder of their
 	 * own, nowhere near these images, would have every install refused. "Could
 	 * not finish looking" is not "looked and found sharing"; preinit refuses on
 	 * it because it is about to build a device-mapper target on that map, and
 	 * nothing here is. */
-	if (why == PW3_FAT_CROSS_SHARED) {
-		note->where = pw3_fat_cross_text(why);
+	if (why == DUET_FAT_CROSS_SHARED) {
+		note->where = duet_fat_cross_text(why);
 		note->err = 0;
 		return INST_FAT_SHARED;
 	}
-	return refuse(note, pw3_fat_cross_text(why), 0);
+	return refuse(note, duet_fat_cross_text(why), 0);
 }
 
 /* The boundary, stated rather than left to be discovered: this answers for a

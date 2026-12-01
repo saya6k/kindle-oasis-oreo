@@ -1,4 +1,4 @@
-# Kindle Oasis 1 (duet). Installed as init.pw3.hardware.rc by export_component.py.
+# Kindle Oasis 1 (duet). Installed as init.duet.hardware.rc by export_component.py.
 # Per-device firmware must already be installed under /firmware/image with root-only DAC and its dedicated label.
 # Generated candidate: module insertion is not hardware readiness.
 on post-fs-data
@@ -13,26 +13,26 @@ on post-fs-data
     chown system system /sys/class/backlight/max77696-bl/bl_power
     chmod 0660 /sys/class/backlight/max77696-bl/bl_power
     # The accelerometer's switch and rate for the sensors HAL, which runs as
-    # system (patches/android-core/1061, device/amazon/pw3/sensors).
+    # system (patches/android-core/1061, device/amazon/duet/sensors).
     chown system system /sys/devices/virtual/bst/ACC/enable
     chown system system /sys/devices/virtual/bst/ACC/delay
 
 # The Oasis 1's own sleep pictures and fonts, brought from its Kindle system
-# (device/amazon/pw3/kindle-assets): converted once after each boot, skipped
+# (device/amazon/duet/kindle-assets): converted once after each boot, skipped
 # when already there.
 on post-fs-data
-    mkdir /data/vendor/pw3-sleep 0755 system system
+    mkdir /data/vendor/duet-sleep 0755 system system
 
 on property:sys.boot_completed=1
-    start pw3-kindle-assets
+    start duet-kindle-assets
 
-service pw3-kindle-assets /system/bin/pw3-kindle-assets
+service duet-kindle-assets /system/bin/duet-kindle-assets
     class main
     user root
     group root media_rw
     oneshot
     disabled
-    seclabel u:r:pw3_kindle_assets:s0
+    seclabel u:r:duet_kindle_assets:s0
 
 # ondemand samples every 61 ms by default (1000 x the transition latency), so a
 # UI burst runs at 396 MHz for most of its first frame; RIDI PAPER PRO measured
@@ -46,10 +46,10 @@ on boot
 # The Wi-Fi stack must request these states; no automatic radio-on at boot.
 # brcmfmac powers the slot itself (patches/backports-4.4.2/0002) and asks for
 # brcm/brcmfmac43430-sdio.bin and .txt, the device's own firmware and NVRAM.
-on property:vendor.pw3.wifi.modules=load
+on property:vendor.duet.wifi.modules=load
     insmod /vendor/lib/modules/brcmfmac.ko
 
 # init's own rmmod (system/core 0004): an exec'd rmmod runs in the toolbox
 # domain, which SELinux does not allow to unload modules.
-on property:vendor.pw3.wifi.modules=unload
+on property:vendor.duet.wifi.modules=unload
     rmmod brcmfmac

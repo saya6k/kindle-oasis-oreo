@@ -16,7 +16,7 @@ by reading them. So:
   * no half points at the other language's copy of a document that exists in
     its own, except the deliberate pointer to its own counterpart.
 
-Bare file names in prose (`pw3.mk`, `userlog.c`) and paths into the AOSP tree
+Bare file names in prose (`duet.mk`, `userlog.c`) and paths into the AOSP tree
 are not checked: they are shorthand, not links.
 """
 import re
@@ -65,7 +65,7 @@ def doc_refs(path, text):
     """The paired documents this one points at, as repository paths.
 
     Only names that resolve to a document in this repository count; a bare
-    `pw3.mk` in prose does not.
+    `duet.mk` in prose does not.
     """
     out = set()
     for match in re.finditer(r'`([A-Za-z0-9_][A-Za-z0-9_./-]*\.md)`', text):

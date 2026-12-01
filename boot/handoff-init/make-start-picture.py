@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """The picture the handover's init draws once it has the display driver
-(pw3-handoff-init.c), generated from the installer's own "正在启动 Android"
+(duet-handoff-init.c), generated from the installer's own "正在启动 Android"
 screen so that one screen stands from the tap to Android's first frame.
 
 Why it has to be drawn again at all: the kernel that takes over allocates its
@@ -23,7 +23,7 @@ payload having been built.
 Needs Pillow and the fonts, which are in the build VM, where the port is
 mounted read only: --write takes an --output directory for that reason, and the
 file is copied into the tree from the host (the same way the sleep pictures are
-made, device/amazon/pw3/sleep/README.md). --check needs no write and is the
+made, device/amazon/duet/sleep/README.md). --check needs no write and is the
 one a test runs.
 
 Usage: make-start-picture.py (--write [--output DIR] | --check) [--preview PNG]
@@ -90,20 +90,20 @@ def header(image, encoded):
             % Image.__version__,
             ' * depends on it: another Pillow lays the same words out to a',
             ' * different height, and --check is then telling you which it is. */',
-            '#define PW3_START_W %d' % image.width,
-            '#define PW3_START_H %d' % image.height,
-            '#define PW3_START_PIXELS %du' % (image.width * image.height),
+            '#define DUET_START_W %d' % image.width,
+            '#define DUET_START_H %d' % image.height,
+            '#define DUET_START_PIXELS %du' % (image.width * image.height),
             '/* Where the block sits on the panel it was laid out for. The installer puts',
             ' * it below the stock status bar and across the width; both are kept as the',
             ' * panel\'s own proportions, so a panel of another size places it the same way',
             ' * instead of needing a second layout. */',
-            '#define PW3_START_PANEL_W %d' % rs.SCREEN_W,
-            '#define PW3_START_PANEL_H %d' % rs.SCREEN_H,
-            '#define PW3_START_TOP %d' % rs.REGION_Y,
+            '#define DUET_START_PANEL_W %d' % rs.SCREEN_W,
+            '#define DUET_START_PANEL_H %d' % rs.SCREEN_H,
+            '#define DUET_START_TOP %d' % rs.REGION_Y,
             '',
             '/* (grey, how many pixels), row after row: %d levels, %d runs. */'
             % (len(set(encoded[0::2])), len(encoded) // 2),
-            'static const uint8_t pw3_start_runs[] = {']
+            'static const uint8_t duet_start_runs[] = {']
     for at in range(0, len(encoded), 16):
         body.append('\t' + ' '.join('%d,' % byte for byte in encoded[at:at + 16]))
     return '\n'.join(body + ['};', ''])

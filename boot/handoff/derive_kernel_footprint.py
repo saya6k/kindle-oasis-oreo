@@ -25,11 +25,11 @@ def elf_sections(p):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--profile',choices=['vexpress','duet'],default='duet');a=ap.parse_args()
-    require(platform.node()=='lima-pw3' and os.geteuid()!=0,'Use project VM builder')
+    require(platform.node()=='lima-duet' and os.geteuid()!=0,'Use project VM builder')
     virtual=a.profile=='vexpress';flavor='loader-stage' if virtual else 'android-core'
     # The Oasis 1 (duet) kernel is 2G/2G; the QEMU loader-stage kernel is 3G/1G.
     suffix='-duet' if a.profile=='duet' else '';page_offset=0x80000000 if a.profile=='duet' else 0xc0000000
-    out=Path('/home/builder/pw3-build/out-'+flavor+suffix);source=Path('/home/builder/pw3-build/linux-'+flavor)
+    out=Path('/home/builder/duet-build/out-'+flavor+suffix);source=Path('/home/builder/duet-build/linux-'+flavor)
     export=Path('/mnt/build-share/'+flavor+'-kernel'+suffix);prefix='/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'
     base=0x60000000 if virtual else 0x80000000
     locked={'arch/arm/boot/compressed/head.S':'7cba08a3c830058b537183f9c7dd1def7e6a6c7939e96bb5bff32091188e0a52',
@@ -78,7 +78,7 @@ def main():
     start=min(r['start'] for r in ranges)&~4095;end=(max(r['end'] for r in ranges)+4095)&~4095
     require(all(base+0x4000<=r['start']<r['end']<base+0x4000000 for r in ranges),'Footprint collides with tags or proposed initramfs')
     require(all(sha(p)==hashes[n] for n,p in files.items()),'Build inputs changed during extraction')
-    result={'schema':'pw3-kernel-footprint-v1','profile':a.profile,'input_sha256':hashes,'locked_source_sha256':locked,
+    result={'schema':'duet-kernel-footprint-v1','profile':a.profile,'input_sha256':hashes,'locked_source_sha256':locked,
             'entry':entry,'machine_id':2272 if virtual else 4091,'atag_destination':base+0x1000,'initramfs_destination_candidate':base+0x4000000,
             'staging_lower_bound':base+0x8000000,'zimage_bytes':len(zimage),'inflated_image_bytes':len(raw),
             'gzip_matches_real_image':True,'ranges':ranges,'page_rounded_envelope':{'start':start,'bytes':end-start,'end':end},

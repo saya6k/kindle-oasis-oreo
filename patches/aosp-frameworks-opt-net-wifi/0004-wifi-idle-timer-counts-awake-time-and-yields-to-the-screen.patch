@@ -1,5 +1,5 @@
-From: PW3 Android port
-Subject: [PW3] Wi-Fi: the idle timer counts awake time and yields to the screen
+From: Oasis 1 port
+Subject: [duet] Wi-Fi: the idle timer counts awake time and yields to the screen
 
 Patch 0002 made the "screen off for a minute" alarm a non-waking one (RTC, not
 RTC_WAKEUP) so that a sleeping system is not woken only to switch off a card

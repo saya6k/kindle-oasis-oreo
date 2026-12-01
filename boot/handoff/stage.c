@@ -22,7 +22,7 @@
 #include <linux/preempt.h>
 #include "stage_abi.h"
 #include "sha256.h"
-#include "pw3_plan.h"
+#include "duet_plan.h"
 #include "identity-attrs.h"
 #include "allocation-ranges.h"
 #include "target-lock.h"
@@ -68,7 +68,7 @@
  * write.
  *
  * It is the plan's identity_limit in sections, and it is derived from it
- * rather than written out again: pw3_plan.c refuses any destination at or
+ * rather than written out again: duet_plan.c refuses any destination at or
  * above identity_limit, and this is the table that makes those addresses one
  * to one, so the two numbers are one fact. Spelling it a second time is how a
  * port to a machine with another split gets a table that does not match the
@@ -375,12 +375,12 @@ static int audit_plan(struct store *s)
             s->slot[0].bytes,s->slot[2].bytes,owned_phys(s,i),
             PAGE_SIZE<<s->allocations[i].order))return -EUCLEAN;
     for(i=0;i<PRIVATE_CLEARED_SECTIONS;++i) {
-        u32 expected=i==(owned_phys(s,s->control_first)>>20)?(i<<20|PW3_IDENTITY_SECTION):0;
+        u32 expected=i==(owned_phys(s,s->control_first)>>20)?(i<<20|DUET_IDENTITY_SECTION):0;
         if(table[i]!=expected)return -EUCLEAN;
     }
 #if PWS_PROFILE == 3
     i=owned_phys(s,s->control_first)>>20;
-    if(i<PRIVATE_CLEARED_SECTIONS || i>=IDENTITY_SECTIONS || table[i]!=(i<<20|PW3_IDENTITY_SECTION))
+    if(i<PRIVATE_CLEARED_SECTIONS || i>=IDENTITY_SECTIONS || table[i]!=(i<<20|DUET_IDENTITY_SECTION))
         return -EUCLEAN;
 #endif
     for(i=0;i<PWS_SLOTS+1;++i) {
@@ -435,10 +435,10 @@ static int prepare(struct store *s)
 #if PWS_PROFILE == 3
     for(i=0;i<PRIVATE_CLEARED_SECTIONS;++i)pgd[i]=0;
     for(;i<4096;++i)pgd[i]=current_pgd[i];
-    pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|PW3_IDENTITY_SECTION;
+    pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|DUET_IDENTITY_SECTION;
 #else
     for(i=0;i<IDENTITY_SECTIONS;++i)pgd[i]=0;
-    pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|PW3_IDENTITY_SECTION;
+    pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|DUET_IDENTITY_SECTION;
     for(;i<4096;++i)pgd[i]=current_pgd[i];
 #endif
 #if PWS_PROFILE == 2
@@ -528,7 +528,7 @@ static const struct file_operations ops={
     .owner=THIS_MODULE,.open=stage_open,.release=stage_release,
     .unlocked_ioctl=stage_ioctl,.llseek=no_llseek,
 };
-static struct miscdevice device={.minor=MISC_DYNAMIC_MINOR,.name="pw3-first-kernel",.fops=&ops,.mode=0600};
+static struct miscdevice device={.minor=MISC_DYNAMIC_MINOR,.name="duet-first-kernel",.fops=&ops,.mode=0600};
 static int __init stage_init(void)
 {
     const struct new_utsname *u=init_utsname();
@@ -544,7 +544,7 @@ static int __init stage_init(void)
     /* Everything below the bound is cleared out of the private table, and
      * between the TTBR0 write and the branch into the control page the code
      * still running is this module's own (cache-ops.S tail, transition.S
-     * pw3_enter_private_mapping). So the module area has to be at or above the
+     * duet_enter_private_mapping). So the module area has to be at or above the
      * bound, or the table unmaps the instruction that installs it.
      *
      * In the QEMU profile it holds by equality, not by luck of the draw:
@@ -567,7 +567,7 @@ static int __init stage_init(void)
 #endif
     if(!PWS_PROFILE)return -EOPNOTSUPP;
 #if PWS_PROFILE == 2
-    if(!strstr(u->release,"-pw3-core-smoke") || PHYS_OFFSET!=0x60000000)return -ENOEXEC;
+    if(!strstr(u->release,"-duet-core-smoke") || PHYS_OFFSET!=0x60000000)return -ENOEXEC;
 #elif PWS_PROFILE == 3
     if(strcmp(u->release,"3.0.35-lab126") ||
        strcmp(u->version,"#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023") ||

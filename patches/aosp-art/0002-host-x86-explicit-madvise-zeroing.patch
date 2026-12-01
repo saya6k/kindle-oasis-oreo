@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] ART: explicitly zero discarded memory in x86 host tools
 
 Actual QEMU 6.2 linux-user returns success for MADV_DONTNEED while all

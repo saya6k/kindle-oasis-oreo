@@ -23,7 +23,7 @@ Usage: build_entry.py --export DIR --kernel DIR --system-path PATH --data PATH:B
   --export       export-aosp-images.py output (ramdisk.img, system.raw.img)
   --kernel       build-kernel.sh android-core output (zImage, modules.tar.gz, kernel.release);
                  every kernel module in the system image must be this kernel's, byte for byte
-  --system-path  the system image on the user store, e.g. pw3-android/system.img
+  --system-path  the system image on the user store, e.g. duet-android/system.img
   --data         the data image on the user store and its size
   --installer …  the system image the entry installs first (build_launcher.py); all
                  five are required, because an entry that installs nothing is not
@@ -37,7 +37,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent
 PROFILE = HERE / 'profiles/duet-5.16.2.1.1.json'
-KERNEL_SOURCE = Path('/home/builder/pw3-build/linux-android-core')   # tools/build-kernel.sh android-core
+KERNEL_SOURCE = Path('/home/builder/duet-build/linux-android-core')   # tools/build-kernel.sh android-core
 TOOLS = '/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'
 MUSL = '/home/builder/toolchains/musl-arm/bin/musl-gcc'
 # After the stock command line (profile "cmdline_base"): the storage entry,
@@ -76,10 +76,10 @@ MUSL = '/home/builder/toolchains/musl-arm/bin/musl-gcc'
 # next start -- which is how this panic was read at all. And a restart cannot
 # loop, because it boots the stock Kindle: Android only starts when the reader
 # taps the library entry.
-CMDLINE_ANDROID = ['loglevel=1', 'panic=5', 'rdinit=/pw3-testfile-init', 'androidboot.hardware=pw3',
-                   'androidboot.init_rc=/init.pw3-main.rc']
+CMDLINE_ANDROID = ['loglevel=1', 'panic=5', 'rdinit=/duet-testfile-init', 'androidboot.hardware=duet',
+                   'androidboot.init_rc=/init.duet-main.rc']
 # Never in a public initramfs: they are made on the device (devicedata/) or are a person's.
-PRIVATE = ('adb_keys', 'firmware', 'pw3-preinit.conf', 'pw3-testdata.conf')
+PRIVATE = ('adb_keys', 'firmware', 'duet-preinit.conf', 'duet-testdata.conf')
 
 
 
@@ -106,7 +106,7 @@ def boot_programs(work):
     flags = [MUSL, '-std=gnu11', '-static', '-Os', '-Wall', '-Wextra', '-Werror', '-isystem', str(headers / 'include'),
              '-I', str(HERE / 'handoff-init')]
     out = {}
-    for name, source in [('pw3-handoff-init', HERE / 'handoff-init/pw3-handoff-init.c')]:
+    for name, source in [('duet-handoff-init', HERE / 'handoff-init/duet-handoff-init.c')]:
         run(flags + [str(source), '-o', str(work / (name + '.unstripped'))])
         run([TOOLS + 'strip', '-o', str(work / name), str(work / (name + '.unstripped'))])
         static_arm(work / name)
@@ -125,7 +125,7 @@ def main():
     ap.add_argument('--release-url', action='append', default=[], required=True,
                     help='the directory the payload sits in; repeat it for a second origin, in the order the installer tries them')
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM (tools/vm.sh shell).')
     # One directory of the user store holds both images, and the entry reads its
     # name from the configuration under the rule of preinit/TestFileFormat.h. The
@@ -153,7 +153,7 @@ def main():
 
     out = a.output
     out.mkdir(parents=True, exist_ok=False)
-    work = Path('/home/builder/pw3-entry') / out.name
+    work = Path('/home/builder/duet-entry') / out.name
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -173,8 +173,8 @@ def main():
         sys.exit('the export ramdisk already carries device files')
     init_sha = sha(by_name['init'].data)
     # Storage on image files of the user store (storage=testfile): /data is the data image's mapping.
-    by_name['fstab.pw3'].data = by_name['fstab.pw3-testfile'].data
-    storage = by_name['pw3-testfile-init']
+    by_name['fstab.duet'].data = by_name['fstab.duet-testfile'].data
+    storage = by_name['duet-testfile-init']
     pack.static_arm_elf(storage.data, 'storage entry')
     # The command line below is written from this tree, and the entry that has
     # to accept it comes out of the export. An export made before the three-key
@@ -185,10 +185,10 @@ def main():
                          + pack.CURRENT_TESTFILE_CONTRACT.decode()
                          + '; it predates the three-key command line and the entry '
                            'it would build cannot boot. Build the export again.')
-    storage.name = 'pw3-testfile-init.real'    # run by the restore program
-    entries += [pack.Entry('pw3-testfile-init', storage.mode, storage.uid, storage.gid, programs['pw3-handoff-init']),
-                pack.Entry('pw3-handoff', stat.S_IFDIR | 0o755),
-                pack.Entry('pw3-handoff/mxc_epdc_fb.ko', stat.S_IFREG | 0o600, 0, 0, epdc)]
+    storage.name = 'duet-testfile-init.real'    # run by the restore program
+    entries += [pack.Entry('duet-testfile-init', storage.mode, storage.uid, storage.gid, programs['duet-handoff-init']),
+                pack.Entry('duet-handoff', stat.S_IFDIR | 0o755),
+                pack.Entry('duet-handoff/mxc_epdc_fb.ko', stat.S_IFREG | 0o600, 0, 0, epdc)]
     taken = {e.name for e in entries}
     if any(name in taken for name, _, _ in pack.LOG_NODES):
         sys.exit('this initramfs already carries a log node; refusing a duplicate cpio member')
@@ -205,30 +205,30 @@ def main():
     cmdline = ' '.join([profile['cmdline_base']] + CMDLINE_ANDROID)
     (out / 'cmdline.txt').write_text(cmdline + '\n')
     # The entry refuses a system image outside these bounds and then waits for
-    # ever (preinit/TestFileFormat.h, pw3_test_size), so the build says so here
+    # ever (preinit/TestFileFormat.h, duet_test_size), so the build says so here
     # rather than letting the device be the one to find out.
     if not 256 << 20 <= system['bytes'] <= 1024 << 20 or system['bytes'] % 4096:
         sys.exit('the system image is %d bytes; the entry takes 256 MiB to 1 GiB, '
                  'a whole number of 4 KiB blocks' % system['bytes'])
-    # pw3-preinit.conf without the lines of the device (devicedata.c adds fat_offset, fat_sizelimit, block=).
+    # duet-preinit.conf without the lines of the device (devicedata.c adds fat_offset, fat_sizelimit, block=).
     conf = ''.join('%s=%s\n' % kv for kv in [
         ('schema', 1), ('system_path', a.system_path), ('system_size', system['bytes']), ('system_sha256', system['sha256']),
         ('init_sha256', init_sha), ('cmdline_sha256', sha(cmdline.encode())), ('kernel_release', release),
         ('adb_key_sha256', 'none')])   # adbd asks on the device and keeps the answer in /data/misc/adb
-    (out / 'pw3-preinit.conf').write_text(conf)
+    (out / 'duet-preinit.conf').write_text(conf)
     shutil.copyfile(a.kernel / 'zImage', out / 'zImage')
 
     run([sys.executable, str(HERE / 'build_module.py'), str(PROFILE), '--kernel', str(out / 'zImage'),
          '--public-initramfs', str(out / 'public-initramfs.cpio.gz'), '--cmdline', str(out / 'cmdline.txt'),
          '--output', str(out / 'module')])
-    run([sys.executable, str(HERE / 'handoff/audit_cache_boundary.py'), '--module', str(out / 'module/pw3_first_kernel.ko'),
+    run([sys.executable, str(HERE / 'handoff/audit_cache_boundary.py'), '--module', str(out / 'module/duet_first_kernel.ko'),
          '--profile', 'stock', '--output', str(out / 'module/cache-audit')], stdout=subprocess.DEVNULL)
     audit = json.loads((out / 'module/cache-audit/result.json').read_text())
     if not audit['passed']:
         sys.exit('cache audit failed: ' + json.dumps(audit['checks']))
     run([sys.executable, str(HERE / 'build_launcher.py'), '--module', str(out / 'module'), '--kernel', str(out / 'zImage'),
          '--public-initramfs', str(out / 'public-initramfs.cpio.gz'), '--cmdline', str(out / 'cmdline.txt'),
-         '--preinit-conf', str(out / 'pw3-preinit.conf'), '--data', a.data, '--name', a.name, '--title', a.title,
+         '--preinit-conf', str(out / 'duet-preinit.conf'), '--data', a.data, '--name', a.name, '--title', a.title,
          '--output', str(out / 'launcher'),
          '--installer', str(a.installer), '--screens', str(a.screens),
          *[arg for u in a.release_url for arg in ('--release-url', u)],

@@ -1,0 +1,41 @@
+/system/bin/duet-init-check u:object_r:duet_init_check_exec:s0
+
+/(vendor|system/vendor)/bin/duet-fg-state u:object_r:duet_fg_state_exec:s0
+
+/system/bin/duet-boot-report u:object_r:duet_boot_report_exec:s0
+
+# Per-device calibration/firmware is never an app-readable system file.
+/(vendor|system/vendor)/firmware/(ath6k|epdc)(/.*)? u:object_r:duet_private_firmware_file:s0
+
+/firmware(/.*)? u:object_r:duet_private_firmware_file:s0
+
+# Label the standard legacy storage link before init creates it on /mnt tmpfs.
+/mnt/sdcard u:object_r:storage_file:s0
+
+# The user store this port boots from. Never label every MMC partition:
+# p4 alone, which is where the system and data images live.
+/dev/block/mmcblk0p4 u:object_r:userdata_block_device:s0
+/duet-preinit\.conf u:object_r:duet_data_config_file:s0
+/duet-testdata\.conf u:object_r:duet_data_config_file:s0
+
+/duet-testmap\.bin u:object_r:duet_data_config_file:s0
+
+# The record of the last complete check of the system image. The start makes
+# it before any policy is loaded, so init relabels it (init.duet.rc); only
+# duet-system-verify may delete it. What the start leaves beside it in the RAM
+# root keeps that root's own label: it is there on some starts and not on
+# others, and a restorecon of a path that is not there is an error at every
+# other start.
+/data/duet(/.*)? u:object_r:duet_system_stamp_file:s0
+/system/bin/duet-system-verify u:object_r:duet_system_verify_exec:s0
+/dev/block/dm-2 u:object_r:userdata_block_device:s0
+# The report area (device/amazon/duet/report), when this start mapped one.
+/dev/block/dm-3 u:object_r:duet_report_block_device:s0
+
+# AOSP labels zram devices ram_device; fs_mgr's mkswap and swapon need the
+# swap type on the one that is used as swap.
+/dev/block/zram0 u:object_r:swap_block_device:s0
+
+# device/amazon/duet/kindle-assets and the pictures it writes.
+/system/bin/duet-kindle-assets   u:object_r:duet_kindle_assets_exec:s0
+/data/vendor/duet-sleep(/.*)?    u:object_r:duet_sleep_file:s0

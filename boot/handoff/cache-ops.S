@@ -79,9 +79,9 @@ finished:
  * was still enabled. Last-clean, disable and enter form one non-returning
  * instruction path, so no stale cached frame can overwrite an uncached one. */
 .balign 32
-.global pw3_cache_finish_and_enter
-.type pw3_cache_finish_and_enter, %function
-pw3_cache_finish_and_enter:
+.global duet_cache_finish_and_enter
+.type duet_cache_finish_and_enter, %function
+duet_cache_finish_and_enter:
     mov r6, r0
     mov r8, r1
     bl sim_flush_dcache_all
@@ -97,6 +97,6 @@ pw3_cache_finish_and_enter:
     isb
     mov r0, r6
     mov r1, r8
-    b pw3_enter_private_mapping
-.size pw3_cache_finish_and_enter, . - pw3_cache_finish_and_enter
+    b duet_enter_private_mapping
+.size duet_cache_finish_and_enter, . - duet_cache_finish_and_enter
 .section .note.GNU-stack,"",%progbits

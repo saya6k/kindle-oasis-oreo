@@ -65,7 +65,7 @@ ALLOWED_OK = 'adb 看得到设备'
 # Names anchored so that a rename cannot quietly shrink what this file covers.
 # Not a count -- the sections grow.
 MUST_BE_CHECKED = [
-    '没有留下任何 debug.pw3.* 覆盖',
+    '没有留下任何 debug.duet.* 覆盖',
     '除 su（userdebug 构建里唯一的 permissive 域）外没有 permissive=1',
     'default.prop 里写的就是 quicken，而 build.prop 没有覆盖它',
     '/system 里没有一份是非 speed 的',
@@ -94,7 +94,7 @@ PARTIAL = [
     ('logcat -b kernel -d', 'permissive=1'),
     ('getenforce', 'SELinux 是 Enforcing'),
     ('dumpsys package dexopt', '非 speed'),
-    ('getprop$', 'debug.pw3.* 覆盖'),
+    ('getprop$', 'debug.duet.* 覆盖'),
 ]
 
 # Section seven's answer, as the device gives it: the first four records of
@@ -235,7 +235,7 @@ case "$asked" in
   # that says what STUB_LS_OUT says (STUB_FAKEBIN, made by the test). Answering
   # "no" here directly would pass whatever the probe did with ls's words
   # (11-04 review, item 14). The command prints the script's own marker.
-  *"ls -d /pw3-system-recheck"*) PATH="$STUB_FAKEBIN:$PATH" sh -c "$asked"; exit 0 ;;
+  *"ls -d /duet-system-recheck"*) PATH="$STUB_FAKEBIN:$PATH" sh -c "$asked"; exit 0 ;;
   # STUB_DEXOPT: a file holding the dexopt dump to answer with, for the cases
   # that feed section seven a real answer rather than an empty one.
   # The odex files /system holds, which section seven holds the dump to: the
@@ -364,7 +364,7 @@ def main():
         fakebin.mkdir()
         (fakebin / 'ls').write_text(
             '#!/bin/sh\n'
-            'printf "%s\\n" "${STUB_LS_OUT:-ls: /pw3-system-recheck: No such file or directory}"\n'
+            'printf "%s\\n" "${STUB_LS_OUT:-ls: /duet-system-recheck: No such file or directory}"\n'
             'exit "${STUB_LS_RC:-1}"\n')
         (fakebin / 'ls').chmod(0o755)
 
@@ -495,9 +495,9 @@ def main():
 
         # The recheck probe, run against what ls really says in each case.
         for ls_out, ls_rc, want, what in (
-                ('ls: /pw3-system-recheck: No such file or directory', '1', '~~', '没有这个文件'),
-                ('/pw3-system-recheck', '0', 'FAIL', '文件在、属性没设、也没有日志'),
-                ('ls: /pw3-system-recheck: Permission denied', '1', '--', '不许看')):
+                ('ls: /duet-system-recheck: No such file or directory', '1', '~~', '没有这个文件'),
+                ('/duet-system-recheck', '0', 'FAIL', '文件在、属性没设、也没有日志'),
+                ('ls: /duet-system-recheck: Permission denied', '1', '--', '不许看')):
             got = outcomes(run(stub, 'answer',
                                extra={'STUB_LS_OUT': ls_out, 'STUB_LS_RC': ls_rc}).stdout)
             check(got.get('后台整镜像校验的结论') == want,

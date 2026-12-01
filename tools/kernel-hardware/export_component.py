@@ -168,7 +168,7 @@ def checked_build(root,expected_receipt_sha256):
 
 def module_package(name):
     """The build module that installs /vendor/lib/modules/NAME.ko."""
-    return 'pw3-kmod-'+name.replace('_','-')
+    return 'duet-kmod-'+name.replace('_','-')
 
 def export(build_dir,output,expected_receipt_sha256):
     output=Path(output).resolve()
@@ -179,10 +179,10 @@ def export(build_dir,output,expected_receipt_sha256):
         stage=Path(temp)/'component';stage.mkdir()
         for name,data in modules.items():
             target=stage/'vendor/lib/modules'/(name+'.ko');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
-        for name in ('init.pw3.usb.modules.rc','init.pw3.hardware.rc','init.pw3.epdc.rc'):
-            source=HERE/('init.duet.hardware.rc' if name=='init.pw3.hardware.rc' else name)
+        for name in ('init.duet.usb.modules.rc','init.duet.hardware.rc','init.duet.epdc.rc'):
+            source=HERE/('init.duet.hardware.rc' if name=='init.duet.hardware.rc' else name)
             target=stage/'vendor/etc/init'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
-        shutil.copyfile(HERE/'ueventd.pw3.fragment.rc',stage/'vendor/etc/ueventd.pw3.fragment.rc')
+        shutil.copyfile(HERE/'ueventd.duet.fragment.rc',stage/'vendor/etc/ueventd.duet.fragment.rc')
         for directory in ('native','policy','userspace-patch'):
             for source in sorted((HERE/directory).rglob('*')):
                 if not source.is_file() or '__pycache__' in source.parts or 'patched-source' in source.parts: continue
@@ -199,22 +199,22 @@ def export(build_dir,output,expected_receipt_sha256):
             'LOCAL_MODULE_PATH := $(TARGET_OUT_VENDOR)/lib/modules\nLOCAL_NOTICE_FILE := $(LOCAL_PATH)/COPYING.kernel\n'
             'include $(BUILD_PREBUILT)\n' for name in sorted(modules))+'\ninclude $(LOCAL_PATH)/native/Android.mk\n')
         copies=[p for p in sorted((stage/'vendor').rglob('*')) if p.is_file() and p.suffix!='.ko']
-        (stage/'pw3-usb-component.mk').write_text('''ifndef PW3_USB_COMPONENT_ROOT
-$(error Set PW3_USB_COMPONENT_ROOT to the verified public USB component)
+        (stage/'duet-usb-component.mk').write_text('''ifndef DUET_USB_COMPONENT_ROOT
+$(error Set DUET_USB_COMPONENT_ROOT to the verified public USB component)
 endif
-'''+'# Oasis 1: wificond expects brcmfmac (patches/aosp-wificond/0008).\nPRODUCT_PROPERTY_OVERRIDES += ro.vendor.pw3.wifi.module=brcmfmac ro.vendor.pw3.wifi.driver=brcmfmac_sdio\n'+'''PRODUCT_PACKAGES += pw3-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
+'''+'# Oasis 1: wificond expects brcmfmac (patches/aosp-wificond/0008).\nPRODUCT_PROPERTY_OVERRIDES += ro.vendor.duet.wifi.module=brcmfmac ro.vendor.duet.wifi.driver=brcmfmac_sdio\n'+'''PRODUCT_PACKAGES += duet-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
 PRODUCT_COPY_FILES += \\
-'''+ ' \\\n'.join('    $(PW3_USB_COMPONENT_ROOT)/'+str(p.relative_to(stage))+':$(TARGET_COPY_OUT_VENDOR)/'+str(p.relative_to(stage/'vendor')) for p in copies)+'\n')
+'''+ ' \\\n'.join('    $(DUET_USB_COMPONENT_ROOT)/'+str(p.relative_to(stage))+':$(TARGET_COPY_OUT_VENDOR)/'+str(p.relative_to(stage/'vendor')) for p in copies)+'\n')
         (stage/'build-verification.json').write_text(json.dumps(proof,indent=2)+'\n')
         manifest={'schema':1,'private':False,'contains_private_firmware':False,'contains_keys':False,
             'bootable_bundle':False,'device_runtime_verified':False,'build_receipt_sha256':proof['receipt_sha256'],
             'usb_load_order':['fsl_otg_arc','arcotg_udc','g_android'],
             'boot_order_groups':[['cyttsp4_core','cyttsp4_i2c','cyttsp4_mt_b','cfg80211'],['mxc_epdc_fb']],
             'wifi_load':'brcmfmac only when explicitly requested by wificond',
-            'private_firmware_installation_required':['brcm/brcmfmac43430-sdio.txt','brcm/brcmfmac43430-sdio.bin','epdc/pw3/waveform.pw3.gz'],
+            'private_firmware_installation_required':['brcm/brcmfmac43430-sdio.txt','brcm/brcmfmac43430-sdio.bin','epdc/duet/waveform.duet.gz'],
             'runtime_dependencies':[{'consumer':'arcotg_udc','provider':'fsl_otg_arc','reason':'otg_get_transceiver requires registered OTG platform driver'}],
             'usb_default':'every boot: MTP; adb only when Android turns it on (developer options), with authentication',
-            'serial':'16 bytes from urandom once per device, hex encoded, kept in persist.pw3.usb.serial; no factory ID, not an authentication secret',
+            'serial':'16 bytes from urandom once per device, hex encoded, kept in persist.duet.usb.serial; no factory ID, not an authentication secret',
             'not_proven':['MTP and adb through the Android gadget on the device','RSA pairing UI','USB suspend behavior'],
             'files':[{'path':str(p.relative_to(stage)),'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for p in sorted(stage.rglob('*')) if p.is_file()]}
         (stage/'component-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

@@ -133,7 +133,7 @@ static void drop_privileges(int server_port) {
                 LOG(FATAL) << "Could not set SELinux context";
             }
         }
-#ifndef PW3_USB_ONLY_ADBD
+#ifndef DUET_USB_ONLY_ADBD
         std::string error;
         std::string local_name =
             android::base::StringPrintf("tcp:%d", server_port);
@@ -144,7 +144,7 @@ static void drop_privileges(int server_port) {
     }
 }
 
-#ifndef PW3_USB_ONLY_ADBD
+#ifndef DUET_USB_ONLY_ADBD
 static void setup_port(int port) {
     local_init(port);
     setup_mdns(port);
@@ -180,7 +180,7 @@ int adbd_main(int server_port) {
 
     drop_privileges(server_port);
 
-#ifdef PW3_USB_ONLY_ADBD
+#ifdef DUET_USB_ONLY_ADBD
     // Effective authentication must survive service restarts. Whether adb runs at all is
     // Android's own switch (developer options, sys.usb.config): with the kernel's Android
     // gadget, UsbDeviceManager asks the user to authorise each computer.

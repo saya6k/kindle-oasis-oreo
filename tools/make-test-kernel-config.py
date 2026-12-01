@@ -58,7 +58,7 @@ PROFILES = {'smoke': 'config/test-kernel/smoke.config',
 def setting_reader():
     """The one definition of what a configuration line is: merge-kconfig.py's."""
     path = ROOT / 'tools/merge-kconfig.py'
-    spec = importlib.util.spec_from_file_location('pw3_merge_kconfig', path)
+    spec = importlib.util.spec_from_file_location('duet_merge_kconfig', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.setting

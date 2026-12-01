@@ -68,7 +68,7 @@ if __name__ == '__main__':
     parser.add_argument('after',type=Path)
     parser.add_argument('receipt',type=Path)
     args=parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix='pw3-kbuild-cache-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='duet-kbuild-cache-') as tmp:
         root=Path(tmp)
         before=run_case(args.before,root/'before',True)
         after=run_case(args.after,root/'after',False)

@@ -40,7 +40,7 @@ exec "$(dirname "$0")/clang.native" "--driver-mode=$mode" -resource-dir "'''+res
   for f in (prefix/'bin').iterdir():
    if not f.is_symlink():f.chmod(0o555)
   record={**identity,'schema':1,'key':key,'prefix_root':str(dest/'host'),
-          'chroot_base':'/opt/pw3-native-clang-prebuilts','activated':False}
+          'chroot_base':'/opt/duet-native-clang-prebuilts','activated':False}
   (stage/'manifest.json').write_text(json.dumps(record,indent=2)+'\n');(stage/'manifest.json').chmod(0o444)
   for d in sorted([v for v in stage.rglob('*') if v.is_dir() and not v.is_symlink()],key=lambda x:len(x.parts),reverse=True):d.chmod(0o555)
   stage.rename(dest);dest.chmod(0o555)

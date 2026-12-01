@@ -4,8 +4,8 @@
  * battery, Wi-Fi and the screen saver through the stock lipc tools, downloads
  * through the stock curl, progress and errors on the screens of screen.h.
  */
-#ifndef PW3_KINDLE_H
-#define PW3_KINDLE_H
+#ifndef DUET_KINDLE_H
+#define DUET_KINDLE_H
 
 #include <signal.h>
 

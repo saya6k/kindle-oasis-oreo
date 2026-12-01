@@ -1,5 +1,5 @@
-From: PW3 Android port
-Subject: [PW3] SettingsProvider: additional instances share the first one's state
+From: Oasis 1 port
+Subject: [duet] SettingsProvider: additional instances share the first one's state
 
 ActivityThread constructs a provider instance for whichever system thread
 asks for "settings" first and another one in installSystemProviders(); it

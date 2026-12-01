@@ -35,7 +35,7 @@ g_ffs module init **只注册 FunctionFS 文件系统**（g_ffs:172–177），�
 
 重要失败边界：`composite.c:1284–1299` 先赋全局 `composite=driver`，再调用 UDC probe。ARC 的 `arcotg_udc.c:2437–2447` 在 controller 尚不存在或已有 gadget 时直接返回 ENODEV/EBUSY，未进入 composite bind/unbind；g_ffs ready 失败只清 `gfs_registered`。后续 adbd 每秒重试不能可靠修复这个早期失败，因为下一次 composite probe 会发现全局 composite 非空而返回 EINVAL。须在首次 strings 写入前满足真实 UDC 条件，不把无限重试当成依赖排序。
 
-现 owned `init.pw3.usb.rc` 已有 `pw3-mount-functionfs`、mount/check、`sys.pw3.ffs_ready` 和 boot opt-in 门禁，比“只启动 adbd”的旧描述完整；当前待接合的是 generated USB module rc 的加载/运行状态检查和事件触发。`CheckUsb()` 目前证明 mount 类型及 ep0 存在，**不证明 ARC 已成功绑定，也不证明 adbd 降权/SELinux 域能打开 ep0**。
+现 owned `init.duet.usb.rc` 已有 `duet-mount-functionfs`、mount/check、`sys.duet.ffs_ready` 和 boot opt-in 门禁，比“只启动 adbd”的旧描述完整；当前待接合的是 generated USB module rc 的加载/运行状态检查和事件触发。`CheckUsb()` 目前证明 mount 类型及 ep0 存在，**不证明 ARC 已成功绑定，也不证明 adbd 降权/SELinux 域能打开 ep0**。
 
 配置至少明确：`USB_GADGET=m`、`USB_GADGET_ARC=y`、`USB_ARC=m`、`USB_FUNCTIONFS=m`、`USB_FUNCTIONFS_GENERIC=y`、`USB_FUNCTIONFS_ETH=n`、`USB_FUNCTIONFS_RNDIS=n`；ARC 选择的 dual-speed/OTG utilities 以及父任务确认的 OTG transceiver 运行依赖须保留。包内只提供所需 UDC/FunctionFS 闭包，不能混入可抢占 UDC 的 mass-storage、RNDIS 或其它 gadget。旧版产物名是 `g_ffs.ko`，不能套用现代 `libcomposite.ko/usb_f_fs.ko/configfs/functions=adb` 配方。
 
@@ -69,7 +69,7 @@ stock adbd 还有三个 TCP 分支，父任务 USB-only 编译 guard 必须全�
 2. `main.cpp:199–201` 缺少或不可访问 ep0 时的默认5555回退；`service.adb.tcp.port=-1` **不会**禁止它。
 3. `drop_privileges():131–141` 在不降权分支建立 `tcp:<server_port>` smart-socket listener；这不是上述端口属性分支。
 
-本报告只指出 source contract；独立 `0002-pw3-adbd-usb-only.patch` 与 BoardConfig 开关由父任务实现。默认 root preflight 成功不能替代这些失败路径的明确禁止。
+本报告只指出 source contract；独立 `0002-duet-adbd-usb-only.patch` 与 BoardConfig 开关由父任务实现。默认 root preflight 成功不能替代这些失败路径的明确禁止。
 
 ## 5. Host VID 与 serial
 

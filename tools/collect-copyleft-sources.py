@@ -16,7 +16,7 @@ Output, in a new directory:
                                     Amazon's kernel source, unmodified; the patches, the
                                     configuration and the build script are in this repository
   other archives                    copyleft sources of third-party apps
-                                    (device/amazon/pw3/apps/sources.json)
+                                    (device/amazon/duet/apps/sources.json)
   SOURCES.md, sources.json          every copyleft file of the image and where its source is;
                                     the written offer for sources too large to attach
 
@@ -49,8 +49,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 PORT = Path(__file__).resolve().parents[1]
-REPOSITORY_PATH = 'device/amazon/pw3'
-KERNEL_COMPONENT = 'vendor/amazon/pw3-hardware'
+REPOSITORY_PATH = 'device/amazon/duet'
+KERNEL_COMPONENT = 'vendor/amazon/duet-hardware'
 KERNEL_ARCHIVE_NAME = 'linux-3.0.35-amazon-5.16.2.1.1.tar.gz'
 # Licences whose terms require the source to go with the binary.
 COPYLEFT = re.compile(r'General Public Licen[cs]e|Mozilla Public Licen[cs]e|Eclipse Public Licen[cs]e'
@@ -115,7 +115,7 @@ def trace(blocks, modules, projects, upstreams):
             if name == '/kernel':
                 sources[name] = {'licence': licence, 'sources': [('kernel',)]}
                 continue
-            found = installed.get('out/target/product/pw3' + name, [])
+            found = installed.get('out/target/product/duet' + name, [])
             if not found and name.endswith('.a'):  # a static library linked into some file
                 stem = name.rsplit('/', 1)[-1][:-2]
                 found = [stem] if stem in modules else []
@@ -149,7 +149,7 @@ def trace(blocks, modules, projects, upstreams):
 
 
 def load_patch_tool():
-    spec = importlib.util.spec_from_file_location('pw3_patch_series', PORT / 'tools/apply-patch-series.py')
+    spec = importlib.util.spec_from_file_location('duet_patch_series', PORT / 'tools/apply-patch-series.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -175,7 +175,7 @@ def stage_project(aosp, project, revision, patches, built, stage):
                              check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(target)
-    ledger = '.pw3-applied-patches.json'
+    ledger = '.duet-applied-patches.json'
     if patches:
         expected = [{'name': p.name, 'sha256': sha256(p)} for p in patches]
         if built.get(project) != expected:
@@ -243,7 +243,7 @@ def fetch(item, cache):
     path = cache / item['file']
     if not (path.is_file() and path.stat().st_size == item['bytes'] and sha256(path) == item['sha256']):
         cache.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(item['url'], headers={'User-Agent': 'pw3-collect-sources'})
+        request = urllib.request.Request(item['url'], headers={'User-Agent': 'duet-collect-sources'})
         fd, name = tempfile.mkstemp(prefix='.fetch-', dir=cache)
         try:
             with urllib.request.urlopen(request, timeout=300) as response, os.fdopen(fd, 'wb') as out:
@@ -388,7 +388,7 @@ def write_report(output, args, sources, projects, revisions, upstream_files, off
               'The whole AOSP tree of the build is available from https://android.googlesource.com '
               'at those revisions; the build instructions are in this repository\'s README.', '',
               'The installer of the release carries, besides this image, the same kernel and the handoff module '
-              '`pw3_first_kernel.ko` (`boot/handoff/`, GPL-2.0-only, built by `boot/build_module.py` against '
+              '`duet_first_kernel.ko` (`boot/handoff/`, GPL-2.0-only, built by `boot/build_module.py` against '
               'the same kernel source); its other programs are this repository\'s, linked with musl and zstd '
               '(MIT, BSD-3-Clause; versions in `source-lock.json`).', '']
     if offers:
@@ -397,8 +397,8 @@ def write_report(output, args, sources, projects, revisions, upstream_files, off
               '- `%s`：上表中 AOSP 项目的源码，按 manifest 的版本，打上本项目补丁，就是构建镜像时用的源码。' % aosp,
               '- `%s`：亚马逊发布的内核源码原样；本项目的内核补丁、配置和构建脚本在本仓库标签 `%s` 下。' % (
                   KERNEL_ARCHIVE_NAME, args.tag),
-              '- 其余压缩包：镜像里第三方应用的上游源码（`device/amazon/pw3/apps/sources.json`）。',
-              '- 安装程序里另有同一个内核和交接模块 `pw3_first_kernel.ko`（`boot/handoff/`，GPL-2.0-only），'
+              '- 其余压缩包：镜像里第三方应用的上游源码（`device/amazon/duet/apps/sources.json`）。',
+              '- 安装程序里另有同一个内核和交接模块 `duet_first_kernel.ko`（`boot/handoff/`，GPL-2.0-only），'
               '源码同上；其余程序都是本仓库的代码，链接了 musl 和 zstd。']
     if offers:
         lines.append('- 太大、无法附在发行页上的源码（%s）：自本版本发布起至少三年内，可通过 %s 索取，'
@@ -440,7 +440,7 @@ def main():
     # gadget module g_ffs.ko, which had been renamed g_android.ko two days
     # earlier, so the file in the image belonged to no module and a rehearsal
     # stopped on it. Being told to run it first was not enough; it is checked.
-    module_info = args.aosp / 'out/target/product/pw3/module-info.json'
+    module_info = args.aosp / 'out/target/product/duet/module-info.json'
     if not module_info.exists():
         raise SystemExit('No %s: run "make module-info.json" in the build.' % module_info)
     # Against the image in the output tree, and by content, not against the
@@ -450,7 +450,7 @@ def main():
     # making the file itself). What has to be true is that the output tree still
     # holds the image that was exported, and that module-info.json is not older
     # than it.
-    produced = args.aosp / 'out/target/product/pw3/system.img'
+    produced = args.aosp / 'out/target/product/duet/system.img'
     exported = json.loads((args.export / 'build-result.json').read_text())
     if not produced.exists() or sha256(produced) != exported['files']['system.img']['sha256']:
         raise SystemExit(
@@ -473,7 +473,7 @@ def main():
     modules_used = sorted({s[1] for v in sources.values() for s in v['sources'] if s[0] == 'repository'})
     series = patch_series()
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.pw3-sources-', dir=output.parent) as temp:
+    with tempfile.TemporaryDirectory(prefix='.duet-sources-', dir=output.parent) as temp:
         stage, result = Path(temp) / 'stage', Path(temp) / 'result'
         stage.mkdir()
         result.mkdir()

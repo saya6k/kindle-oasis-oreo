@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CFLAGS = ['-std=gnu11', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
           '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
 # The same, for the C++ of the panel and the composer. Those tests existed from
-# the start and were built only as device modules (device/amazon/pw3/tests/
+# the start and were built only as device modules (device/amazon/duet/tests/
 # paneltest), so nothing ran them unless somebody asked: panel_test.cpp had
 # been asserting fullEvery == 30 since the reader chose 20 on 2026-10-22, and
 # the suite was green throughout. They are plain host C++ and belong here.
@@ -78,7 +78,7 @@ TESTS = [
     # screen. A mark regenerated and not carried into all three places is a home
     # screen that is no longer one set, which is the whole point of them.
     ('launcher-icons', 'python',
-     ['device/amazon/pw3/launcher-icons/make_icons.py', '--check'], False),
+     ['device/amazon/duet/launcher-icons/make_icons.py', '--check'], False),
     # And the size they are drawn at, against the one rule that decides whether
     # Launcher3 draws them as authored or shrinks them first. Two of the three
     # go through that rule and the third does not, which is how they reached
@@ -100,36 +100,36 @@ TESTS = [
     # looked at the rule itself until it put a closing quotation mark and a
     # full stop alone on a line of E202.
     ('wrap', 'python', ['tools/tests/test_wrap.py'], False),
-    # The panel and the composer, as device/amazon/pw3/tests/paneltest builds
+    # The panel and the composer, as device/amazon/duet/tests/paneltest builds
     # them for the device. Here they are built for the host: the code is the
     # same and the question -- which waveform a change asks for, what a luma
     # row converts to -- does not depend on the instruction set. (What does is
     # the vector code, which is why the device modules stay.)
-    ('panel', 'cpp', ['-Idevice/amazon/pw3/epdc', 'device/amazon/pw3/epdc/tests/panel_test.cpp',
-                      'device/amazon/pw3/epdc/Panel.cpp', 'device/amazon/pw3/epdc/Tone.cpp'], False),
-    ('luma', 'cpp', ['-Idevice/amazon/pw3/epdc', 'device/amazon/pw3/epdc/tests/luma_test.cpp',
-                     'device/amazon/pw3/epdc/Luma.cpp'], False),
-    ('dither', 'cpp', ['-Idevice/amazon/pw3/epdc', 'device/amazon/pw3/epdc/tests/dither_test.cpp',
-                       'device/amazon/pw3/epdc/Dither.cpp', 'device/amazon/pw3/epdc/Tone.cpp'], False),
-    ('picture', 'cpp', ['-Idevice/amazon/pw3/epdc', 'device/amazon/pw3/epdc/tests/picture_test.cpp',
-                        'device/amazon/pw3/epdc/Picture.cpp'], False),
-    ('sleep-text', 'cpp', ['-Idevice/amazon/pw3/epdc', 'device/amazon/pw3/epdc/tests/sleep_text_test.cpp',
-                           'device/amazon/pw3/epdc/SleepText.cpp', 'device/amazon/pw3/epdc/Picture.cpp'], False),
+    ('panel', 'cpp', ['-Idevice/amazon/duet/epdc', 'device/amazon/duet/epdc/tests/panel_test.cpp',
+                      'device/amazon/duet/epdc/Panel.cpp', 'device/amazon/duet/epdc/Tone.cpp'], False),
+    ('luma', 'cpp', ['-Idevice/amazon/duet/epdc', 'device/amazon/duet/epdc/tests/luma_test.cpp',
+                     'device/amazon/duet/epdc/Luma.cpp'], False),
+    ('dither', 'cpp', ['-Idevice/amazon/duet/epdc', 'device/amazon/duet/epdc/tests/dither_test.cpp',
+                       'device/amazon/duet/epdc/Dither.cpp', 'device/amazon/duet/epdc/Tone.cpp'], False),
+    ('picture', 'cpp', ['-Idevice/amazon/duet/epdc', 'device/amazon/duet/epdc/tests/picture_test.cpp',
+                        'device/amazon/duet/epdc/Picture.cpp'], False),
+    ('sleep-text', 'cpp', ['-Idevice/amazon/duet/epdc', 'device/amazon/duet/epdc/tests/sleep_text_test.cpp',
+                           'device/amazon/duet/epdc/SleepText.cpp', 'device/amazon/duet/epdc/Picture.cpp'], False),
     # Two more that were written, compile on a host, and were run by nobody:
     # the low-battery rule (its own header says "g++ -std=c++14 -I.."), and the
     # USB gate, which only tools/kernel-hardware/tests/run_tests.py built -- a
     # macOS-only harness that also wants a kernel build directory, so the gate
     # went unbuilt wherever that was not at hand. Both pass.
-    ('low-battery', 'cpp', ['-Idevice/amazon/pw3/health',
-                            'device/amazon/pw3/health/tests/low_battery_test.cpp'], False),
+    ('low-battery', 'cpp', ['-Idevice/amazon/duet/health',
+                            'device/amazon/duet/health/tests/low_battery_test.cpp'], False),
     ('usb-gate', 'cpp', ['-Itools/kernel-hardware/native',
                          'tools/kernel-hardware/native/UsbGate.cpp',
                          'tools/kernel-hardware/native/PosixChecks.cpp',
                          'tools/kernel-hardware/tests/gate_test.cpp'], False),
-    ('luma-compose', 'cpp', ['-Idevice/amazon/pw3/epdc', '-Idevice/amazon/pw3/composer',
-                             'device/amazon/pw3/composer/tests/luma_compose_test.cpp',
-                             'device/amazon/pw3/composer/LumaCompose.cpp',
-                             'device/amazon/pw3/epdc/Luma.cpp'], False),
+    ('luma-compose', 'cpp', ['-Idevice/amazon/duet/epdc', '-Idevice/amazon/duet/composer',
+                             'device/amazon/duet/composer/tests/luma_compose_test.cpp',
+                             'device/amazon/duet/composer/LumaCompose.cpp',
+                             'device/amazon/duet/epdc/Luma.cpp'], False),
     # The sleep-power arithmetic, and the four ways a measurement can look
     # right and be wrong: a device that never suspended, one that was charging
     # when it was read, a restart between the samples, a field that moved.
@@ -152,18 +152,18 @@ TESTS = [
     ('preinit-pack', 'python', ['tools/preinit-pack/tests/test_pack.py'], False),
     ('adbd-functions', 'python', ['tools/kernel-hardware/tests/test_adbd.py'], False),
     ('allocation-ranges', 'c', ['-Iboot/handoff', 'boot/handoff/tests/test-allocation-ranges.c',
-                                'boot/handoff/pw3_plan.c'], False),
+                                'boot/handoff/duet_plan.c'], False),
     ('device-data', 'c', ['boot/devicedata/tests/devicedata_test.c',
-                          'boot/devicedata/devicedata.c', 'boot/handoff/pw3_plan.c'], False),
+                          'boot/devicedata/devicedata.c', 'boot/handoff/duet_plan.c'], False),
     ('user-log', 'c', ['boot/launcher/tests/userlog_test.c', 'boot/launcher/userlog.c'], False),
-    ('report-area', 'c', ['-Idevice/amazon/pw3/report', 'boot/launcher/tests/report_test.c'], False),
+    ('report-area', 'c', ['-Idevice/amazon/duet/report', 'boot/launcher/tests/report_test.c'], False),
     # The report PID 1 writes when it refuses to start. It is the path that only
     # runs after something has already gone wrong, so without this it would
     # first be executed on somebody's Kindle.
-    ('report-stop', 'c', ['device/amazon/pw3/preinit/tests/report_stop_test.c'], False),
-    ('system-stamp', 'c', ['device/amazon/pw3/preinit/tests/system_stamp_test.c'], True),
-    ('system-recheck', 'c', ['device/amazon/pw3/preinit/tests/system_recheck_test.c'], False),
-    ('fat-cross-link', 'c', ['device/amazon/pw3/preinit/tests/fat_crosslink_test.c'], True),
+    ('report-stop', 'c', ['device/amazon/duet/preinit/tests/report_stop_test.c'], False),
+    ('system-stamp', 'c', ['device/amazon/duet/preinit/tests/system_stamp_test.c'], True),
+    ('system-recheck', 'c', ['device/amazon/duet/preinit/tests/system_recheck_test.c'], False),
+    ('fat-cross-link', 'c', ['device/amazon/duet/preinit/tests/fat_crosslink_test.c'], True),
     # The mapping reader at its syscall seam. It lived in a README until the
     # report area made a third file of what the receipt holds: a test nobody
     # runs is how a refactor gets to look finished.
@@ -186,7 +186,7 @@ INSTALLER = ('installer', 'installer/install/test_install.py',
 FATCHECK = ('installer-fatcheck', 'installer/install/test_fatcheck.py',
             'Linux, mkfs.vfat, and sudo without a password (it mounts a FAT of its own)')
 
-# pw3-unpack is what reads the payload on the device, and it is an ARM binary
+# duet-unpack is what reads the payload on the device, and it is an ARM binary
 # run here under qemu-arm-static. It takes the same archive the installer links
 # against, so given that it can be built and run in one go; its own listing used
 # to ask for "a built unpack binary", which nobody was going to build by hand.
@@ -225,7 +225,7 @@ SCREEN_PAYLOAD = {'files': {'system': {'bytes': 196 * 1000 * 1000,
 # already caught a service that could not start at every boot.
 IMAGE = ('image-references', 'tools/check-image-references.py',
          'a staged system image in the build VM')
-IMAGE_PRODUCT = AOSP_TREE / 'out/target/product/pw3'
+IMAGE_PRODUCT = AOSP_TREE / 'out/target/product/duet'
 
 # The three marks as the packages carry them. launcher-icons above compares the
 # resource files with the script that writes them; this compares the packages
@@ -241,7 +241,7 @@ AAPT2 = AOSP_TREE / 'out/host/linux-x86/bin/aapt2'
 # the format constants. That is the point of the test -- the allocator and the
 # composer must size a pixel the same -- so the header comes from the tree
 # rather than from a copy here.
-FORMAT = ('buffer-format', 'device/amazon/pw3/composer/tests/buffer_format_test.cpp',
+FORMAT = ('buffer-format', 'device/amazon/duet/composer/tests/buffer_format_test.cpp',
           "AOSP's system/core headers, which are in the build VM")
 FORMAT_INCLUDE = AOSP_TREE / 'system/core/include'
 
@@ -251,7 +251,7 @@ FORMAT_INCLUDE = AOSP_TREE / 'system/core/include'
 # the panel has no failure to inject. The test replaces the driver instead
 # (gralloc/tests/recover_test.cpp), which needs the device's own translation
 # unit, and so AOSP's HAL and log headers.
-RECOVER = ('gralloc-recover', 'device/amazon/pw3/gralloc/tests/recover_test.cpp',
+RECOVER = ('gralloc-recover', 'device/amazon/duet/gralloc/tests/recover_test.cpp',
            "AOSP's HAL and system/core headers, which are in the build VM")
 HAL_INCLUDE = AOSP_TREE / 'hardware/libhardware/include'
 
@@ -264,7 +264,7 @@ XML_CLASSES = ('xml-named-classes', 'tools/tests/test_xml_named_classes.py',
                'a staged system image in the build VM, and aapt from its host tools')
 AAPT = AOSP_TREE / 'out/host/linux-x86/bin/aapt'
 
-# device/amazon/pw3/fonts/fonts.xml is AOSP's with whole families deleted, and
+# device/amazon/duet/fonts/fonts.xml is AOSP's with whole families deleted, and
 # only AOSP's own copy can show it is still exactly that. Without the tree,
 # font-config above checks what the two files in this repository say about each
 # other; this adds the deletions-only proof and the two module-name subsets.
@@ -286,7 +286,7 @@ HOME_SCREEN = ('home-screen-entries', 'tools/tests/test_home_screen_entries.py',
 # sequences Paint.hasGlyph() reads. It is a third-party binary, so this reads
 # the result back rather than trusting the writer. Wants the fetched font
 # (tools/fetch-prebuilts.py) and Unicode's own list, which is in the tree.
-EMOJI_FONT = ROOT / 'device/amazon/pw3/emoji/NotoEmoji-VF.ttf'
+EMOJI_FONT = ROOT / 'device/amazon/duet/emoji/NotoEmoji-VF.ttf'
 EMOJI_SEQUENCES = AOSP_TREE / 'external/unicode/emoji-variation-sequences.txt'
 EMOJI_VS = ('emoji-variation-sequences', 'tools/tests/test_emoji_vs.py',
             "the fetched emoji font (tools/fetch-prebuilts.py) and Unicode's "
@@ -299,12 +299,12 @@ EMOJI_VS = ('emoji-variation-sequences', 'tools/tests/test_emoji_vs.py',
 # build receipt names by hash. Picking "the newest export" instead would one
 # day run an older image and report its pass as this build's, which is worse
 # than not running at all; a name with a version in it would have to be edited
-# for every build. PW3_EXPORT_DIR overrides, for an export made elsewhere.
+# for every build. DUET_EXPORT_DIR overrides, for an export made elsewhere.
 BUILD_RECEIPT = Path('/mnt/build-share/logs/aosp-system-job.json')
 
 
 def built_export():
-    named = os.environ.get('PW3_EXPORT_DIR')
+    named = os.environ.get('DUET_EXPORT_DIR')
     if named:
         return Path(named)
     try:
@@ -347,7 +347,7 @@ def built_payload(export):
 # against a real seed: the one this build's payload carries. Unpacking it is
 # cheap -- it is sparse -- and on the way through, the manifest's own record of
 # what it unpacks to is checked (tools/tests/unpack-payload-file.py).
-DATA_IMAGE = ('data-image', 'device/amazon/pw3/preinit/tests/data_image_test.c',
+DATA_IMAGE = ('data-image', 'device/amazon/duet/preinit/tests/data_image_test.c',
               "the payload built from this tree's image (installer/build_payload.py), "
               'which carries the seed data image')
 
@@ -361,10 +361,10 @@ SMOKE = [('runtime-smoke', 'tools/aosp-runtime-smoke/run.py'),
 # behind, so both run wherever that tree is -- the build VM. They were skipped
 # for weeks because supplying the stock side meant keeping a second tree by
 # hand, which nobody was going to do twice.
-KERNEL_ARCHIVE = Path(os.environ.get('PW3_KERNEL_ARCHIVE',
+KERNEL_ARCHIVE = Path(os.environ.get('DUET_KERNEL_ARCHIVE',
                                      '/mnt/kernel-inputs/amazon-5.16.2.1.1/linux-3.0.35.tar.gz'))
-PATCHED_KERNEL = Path(os.environ.get('PW3_PATCHED_KERNEL_DIR',
-                                     '/home/builder/pw3-build/linux-android-core'))
+PATCHED_KERNEL = Path(os.environ.get('DUET_PATCHED_KERNEL_DIR',
+                                     '/home/builder/duet-build/linux-android-core'))
 BEFORE_AFTER = [
     # GNU make's own hash escaping, which decides whether a changed compiler
     # command line is noticed at all: with the stock Kbuild.include a second
@@ -376,19 +376,19 @@ BEFORE_AFTER = [
     ('pmic-i2c', 'tools/tests/test_pmic_i2c.py',
      'drivers/mfd/max77696-i2c.c', ['--cc', '{cc}']),
 ]
-BEFORE_AFTER_NEEDS = ('the pinned kernel archive (PW3_KERNEL_ARCHIVE) and a patched kernel '
-                      'tree (PW3_PATCHED_KERNEL_DIR), which a build leaves in the build VM')
+BEFORE_AFTER_NEEDS = ('the pinned kernel archive (DUET_KERNEL_ARCHIVE) and a patched kernel '
+                      'tree (DUET_PATCHED_KERNEL_DIR), which a build leaves in the build VM')
 
 # The exported kernel component the AOSP build takes in, and the FunctionFS
 # lifecycle of the stock gadget driver. Both wanted a hand-set variable, which
 # is why neither had run in weeks; the build leaves the first where this looks,
 # and the second needs one stock file, which comes out of the archive.
-KERNEL_BUILD = Path(os.environ.get('PW3_KERNEL_BUILD_DIR', '/mnt/build-share/android-core-kernel-duet'))
+KERNEL_BUILD = Path(os.environ.get('DUET_KERNEL_BUILD_DIR', '/mnt/build-share/android-core-kernel-duet'))
 EXPORTER = ('kernel-exporter', 'tools/kernel-hardware/tests/test_exporter.py',
-            'PW3_KERNEL_BUILD_DIR, a built kernel with its receipt')
+            'DUET_KERNEL_BUILD_DIR, a built kernel with its receipt')
 FFS_FILE = 'drivers/usb/gadget/f_fs.c'
 FFS = ('ffs-lifecycle', 'tools/kernel-hardware/tests/test_ffs_lifecycle.py',
-       'the pinned kernel archive (PW3_KERNEL_ARCHIVE), which holds the stock driver')
+       'the pinned kernel archive (DUET_KERNEL_ARCHIVE), which holds the stock driver')
 
 # What each of the others needs before it can run, in the words of whoever
 # would have to provide it.
@@ -556,7 +556,7 @@ def main():
     if archive and platform.system() == 'Linux' and Path('/usr/bin/qemu-arm-static').exists():
         tests.append((UNPACK[0], 'steps', [
             ['installer/build_unpack.py', '--zstd-archive', archive, '--output', '{work}/unpack'],
-            [UNPACK[1], '{work}/unpack/pw3-unpack']], True))
+            [UNPACK[1], '{work}/unpack/duet-unpack']], True))
     else:
         elsewhere.insert(0, UNPACK)
     if archive and platform.system() == 'Linux' and SCREEN_FONTS.is_dir() and find_spec('PIL'):
@@ -581,20 +581,20 @@ def main():
         elsewhere.insert(0, START_PICTURE)
     if (FORMAT_INCLUDE / 'system/graphics.h').is_file():
         tests.append((FORMAT[0], 'cpp',
-                      ['-Idevice/amazon/pw3/epdc', '-Idevice/amazon/pw3/composer',
-                       '-Idevice/amazon/pw3/gralloc', '-I' + str(FORMAT_INCLUDE),
-                       FORMAT[1], 'device/amazon/pw3/composer/LumaCompose.cpp',
-                       'device/amazon/pw3/epdc/Luma.cpp'], False))
+                      ['-Idevice/amazon/duet/epdc', '-Idevice/amazon/duet/composer',
+                       '-Idevice/amazon/duet/gralloc', '-I' + str(FORMAT_INCLUDE),
+                       FORMAT[1], 'device/amazon/duet/composer/LumaCompose.cpp',
+                       'device/amazon/duet/epdc/Luma.cpp'], False))
     else:
         elsewhere.insert(0, FORMAT)
     if (HAL_INCLUDE / 'hardware/fb.h').is_file() and (FORMAT_INCLUDE / 'cutils/properties.h').is_file():
         tests.append((RECOVER[0], 'cpp',
-                      ['-Idevice/amazon/pw3/gralloc/tests/include', '-I' + str(HAL_INCLUDE),
+                      ['-Idevice/amazon/duet/gralloc/tests/include', '-I' + str(HAL_INCLUDE),
                        '-I' + str(FORMAT_INCLUDE), RECOVER[1],
-                       'device/amazon/pw3/epdc/Panel.cpp', 'device/amazon/pw3/epdc/Tone.cpp',
-                       'device/amazon/pw3/epdc/Luma.cpp', 'device/amazon/pw3/epdc/Dither.cpp',
-                       'device/amazon/pw3/epdc/Picture.cpp',
-                       'device/amazon/pw3/epdc/SleepText.cpp'], True))
+                       'device/amazon/duet/epdc/Panel.cpp', 'device/amazon/duet/epdc/Tone.cpp',
+                       'device/amazon/duet/epdc/Luma.cpp', 'device/amazon/duet/epdc/Dither.cpp',
+                       'device/amazon/duet/epdc/Picture.cpp',
+                       'device/amazon/duet/epdc/SleepText.cpp'], True))
     else:
         elsewhere.insert(0, RECOVER)
     if (IMAGE_PRODUCT / 'system').is_dir():
@@ -723,7 +723,7 @@ def main():
         return 2
     passed, failed, skipped = [], [], []
     runners = {'python': run_python, 'c': run_c, 'cpp': run_cpp, 'steps': run_steps}
-    with tempfile.TemporaryDirectory(prefix='pw3-tests-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='duet-tests-') as temporary:
         work = Path(temporary)
         (work / 'screen-payload.json').write_text(json.dumps(SCREEN_PAYLOAD))
         no_cpp = cpp_compiler_works(args.cxx, work)

@@ -32,7 +32,7 @@
 #include "payload.h"
 #include "devicedata.h"
 #include "userlog.h"
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
 #include "install.h"
 #include "kindle.h"
 #include "release.h"
@@ -67,14 +67,14 @@
  * store and removes nothing -- deleting by prefix at the top of someone's drive
  * is not a thing this project does. That build never reaches a device, and
  * build_entry.py will not make an entry out of it. */
-#ifdef PW3_INSTALLER
-#define PW3_ANDROID_DIR "/mnt/us/android"
-#define PW3_LOG_DIR PW3_ANDROID_DIR "/logs"
-#define PW3_OUTPUT_PREFIX PW3_LOG_DIR "/"
-#define PW3_LOGS_KEPT 5
-#define PW3_REPORT_PATH PW3_ANDROID_DIR "/" PW3_REPORT_NAME
+#ifdef DUET_INSTALLER
+#define DUET_ANDROID_DIR "/mnt/us/android"
+#define DUET_LOG_DIR DUET_ANDROID_DIR "/logs"
+#define DUET_OUTPUT_PREFIX DUET_LOG_DIR "/"
+#define DUET_LOGS_KEPT 5
+#define DUET_REPORT_PATH DUET_ANDROID_DIR "/" DUET_REPORT_NAME
 #else
-#define PW3_OUTPUT_PREFIX "/mnt/us/pw3-first-kernel-"
+#define DUET_OUTPUT_PREFIX "/mnt/us/duet-first-kernel-"
 #endif
 _Static_assert(sizeof(struct pws_native_report)==260,"native report ABI");
 _Static_assert(sizeof(void *) == 4 && sizeof(size_t) == 4, "ARM32 required");
@@ -96,7 +96,7 @@ static int original_boot(void);
 static int root_readonly(void);
 static void notice(int signal_number) { if (signal_number != SIGALRM) terminated = 1; interrupted = 1; }
 static void require(int condition, const char *message);
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
 /* The installer's screens (installer/install/screen.h): their picture lives in a
  * private directory for the whole run. */
 static struct screen screen; static char screen_dir[64]; static int screen_ready, stopping, stop_shown;
@@ -108,7 +108,7 @@ static struct screen screen; static char screen_dir[64]; static int screen_ready
  * could not be opened, /tmp had no room for the picture, the failure came
  * before open_screens() -- must therefore not exit 3, or the tap explains
  * itself nowhere at all. */
-static int show(enum pw3_screen id) {
+static int show(enum duet_screen id) {
     if (!screen_ready) return 0;
 #if CHECK_STOCK
     /* These screens too, not only the installer's: a run that finds the
@@ -117,14 +117,14 @@ static int show(enum pw3_screen id) {
      * (kindle_take_touch, kindle.h). */
     kindle_take_touch();
 #endif
-    if (screen_show(&screen, id, -1, 0)) { printf("PW3_INSTALL cannot show screen %d\n", (int)id); return 0; }
+    if (screen_show(&screen, id, -1, 0)) { printf("DUET_INSTALL cannot show screen %d\n", (int)id); return 0; }
     return 1;
 }
 /* Stop, with that screen if it is the first stop of this run, and with an exit
  * status that says whether anybody can read the reason. `stop_shown` is the
  * answer for the screen that explains the stop -- not for a screen drawn
  * earlier, because a panel still showing "preparing" explains nothing. */
-static void stop_now(enum pw3_screen id) {
+static void stop_now(enum duet_screen id) {
     if (!stopping) { stopping = 1; stop_shown = show(id); }
     exit(stop_shown ? 3 : 1);
 }
@@ -136,7 +136,7 @@ static int present(void) {
     if (!stream) return -1;
     char line[1024], name[128]; int found = 0;
     while (fgets(line, sizeof(line), stream))
-        if (sscanf(line, "%127s", name) == 1 && !strcmp(name, "pw3_first_kernel")) found++;
+        if (sscanf(line, "%127s", name) == 1 && !strcmp(name, "duet_first_kernel")) found++;
     int error = ferror(stream); fclose(stream);
     return error ? -1 : found;
 }
@@ -148,16 +148,16 @@ static int cleanup_module(void) {
         control = -1;
     }
     if (loaded) {
-        FILE *stream = fopen("/sys/module/pw3_first_kernel/parameters/live_pages", "r");
+        FILE *stream = fopen("/sys/module/duet_first_kernel/parameters/live_pages", "r");
         unsigned remaining = ~0u; char extra;
         int pages_valid = stream && fscanf(stream, "%u %c", &remaining, &extra) == 1;
         if (stream) fclose(stream);
         if (!pages_valid || remaining != 0) {
-            fprintf(stderr, "PW3_FIRST_KERNEL_CLEANUP page accounting did not return to zero\n");
+            fprintf(stderr, "DUET_FIRST_KERNEL_CLEANUP page accounting did not return to zero\n");
             okay = 0;
         } else {
-            puts("PW3_FIRST_KERNEL_CLEANUP owned_pages=0");
-            if (syscall(SYS_delete_module, "pw3_first_kernel", O_NONBLOCK)) okay = 0;
+            puts("DUET_FIRST_KERNEL_CLEANUP owned_pages=0");
+            if (syscall(SYS_delete_module, "duet_first_kernel", O_NONBLOCK)) okay = 0;
             else loaded = 0;
         }
     }
@@ -167,9 +167,9 @@ static void cleanup(void) {
     if(pm_test_changed && !restore_pm_test())fprintf(stderr,"Cannot restore pm_test; normal restart resets it\n");
     int module_ok=cleanup_module();
     if (!module_ok) fprintf(stderr,"First-kernel cleanup incomplete; normal restart clears remaining module\n");
-    printf("PW3_FIRST_KERNEL_CLEANUP module_unloaded=%d original_boot_verified=%d root_readonly_verified=%d pm_restore_pending=%d\n",module_ok && !loaded && present()==0,original_boot(),root_readonly(),pm_test_changed);
+    printf("DUET_FIRST_KERNEL_CLEANUP module_unloaded=%d original_boot_verified=%d root_readonly_verified=%d pm_restore_pending=%d\n",module_ok && !loaded && present()==0,original_boot(),root_readonly(),pm_test_changed);
     fflush(stdout);fsync(STDOUT_FILENO);
-#if defined(PW3_INSTALLER) && CHECK_STOCK
+#if defined(DUET_INSTALLER) && CHECK_STOCK
     /* A run that stopped with its reason on the screen keeps it there until
      * the reader taps (kindle.h): the launcher that started this script paints
      * the library over the screen about a second after the script exits. After
@@ -178,7 +178,7 @@ static void cleanup(void) {
     if (stopping && stop_shown) { kindle_hold_screen(&terminated); fflush(stdout); fsync(STDOUT_FILENO); }
 #endif
     if (workspace_created) { if (node[0]) unlink(node); rmdir(workspace); }
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     if (screen_ready) { screen_free(&screen); rmdir(screen_dir); screen_ready = 0; }
 #endif
     if (output >= 0) { fsync(output); close(output); output = -1; }
@@ -186,9 +186,9 @@ static void cleanup(void) {
 static void require(int condition, const char *message) {
     checks++;
     if (condition) return;
-    fprintf(stderr, "PW3_FIRST_KERNEL_CHECK_FAIL check=%s errno=%d checks=%u\n", message, errno, checks);
-#ifdef PW3_INSTALLER
-    stop_now(PW3_SCREEN_STOPPED);
+    fprintf(stderr, "DUET_FIRST_KERNEL_CHECK_FAIL check=%s errno=%d checks=%u\n", message, errno, checks);
+#ifdef DUET_INSTALLER
+    stop_now(DUET_SCREEN_STOPPED);
 #endif
     exit(1);
 }
@@ -199,10 +199,10 @@ static void require(int condition, const char *message) {
  * restart and tap again, which for them is for ever; E101 says the model or
  * the software version is not supported and that nothing was changed. */
 __attribute__((noreturn)) static void device_data_failed(const struct dd_why *why, const char *check) {
-    fprintf(stderr, "PW3_DEVICE_DATA %s\n", why->text);
-#ifdef PW3_INSTALLER
+    fprintf(stderr, "DUET_DEVICE_DATA %s\n", why->text);
+#ifdef DUET_INSTALLER
     if (why->other_device) {
-        stop_now(PW3_SCREEN_E101);
+        stop_now(DUET_SCREEN_E101);
     }
 #endif
     require(0, check);
@@ -262,7 +262,7 @@ static int root_readonly(void) {
     return 1;
 #endif
 }
-#ifndef PW3_INSTALLER   /* the installer's builds show screen.h's screens */
+#ifndef DUET_INSTALLER   /* the installer's builds show screen.h's screens */
 static void display(const char *message) {
 #if CHECK_STOCK
     pid_t pid = fork(); require(pid >= 0, "display_fork");
@@ -271,12 +271,12 @@ static void display(const char *message) {
     do { got = waitpid(pid, &status, 0); } while (got < 0 && errno == EINTR);
     require(got == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0, "display_exit");
 #else
-    printf("PW3_FIRST_KERNEL_TEST_DISPLAY %s\n", message);
+    printf("DUET_FIRST_KERNEL_TEST_DISPLAY %s\n", message);
 #endif
 }
 #endif
 static void report(const char *phase, const struct pws_status *s) {
-    printf("PW3_FIRST_KERNEL_STAGE phase=%s state=%u payload_pages=%u control_pages=%u collision_pages=%u execute_available=%u\n",
+    printf("DUET_FIRST_KERNEL_STAGE phase=%s state=%u payload_pages=%u control_pages=%u collision_pages=%u execute_available=%u\n",
            phase, s->state, s->payload_pages, s->control_pages, s->collision_pages, s->execute_available);
 }
 static struct pws_status status(unsigned state) {
@@ -285,7 +285,7 @@ static struct pws_status status(unsigned state) {
     return s;
 }
 static unsigned live_pages(void) {
-    FILE *stream = fopen("/sys/module/pw3_first_kernel/parameters/live_pages", "r"); unsigned n = ~0u; char extra;
+    FILE *stream = fopen("/sys/module/duet_first_kernel/parameters/live_pages", "r"); unsigned n = ~0u; char extra;
     require(stream != NULL, "live_pages_open");
     require(fscanf(stream, "%u %c", &n, &extra) == 1, "live_pages_value"); fclose(stream); return n;
 }
@@ -306,17 +306,17 @@ static void write_result(const char *filename,const char *text) {
 /* A file in this run's folder taking a filtered kernel log (userlog.h), opened
  * and closed here because only this program knows which failures matter. Both
  * halves report instead of stopping; the caller decides. */
-struct klog_file { struct pw3_klog_out out; FILE *stream; int fd; };
+struct klog_file { struct duet_klog_out out; FILE *stream; int fd; };
 static int klog_begin(struct klog_file *f, const char *filename, const char *source) {
     f->fd = openat(output, filename, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
     if (f->fd < 0) return -1;
     f->stream = fdopen(f->fd, "w");
     if (!f->stream) { close(f->fd); return -1; }
-    pw3_klog_begin(&f->out, f->stream, source);
+    duet_klog_begin(&f->out, f->stream, source);
     return 0;
 }
 static int klog_finish(struct klog_file *f) {
-    int bad = pw3_klog_end(&f->out);
+    int bad = duet_klog_end(&f->out);
     if (fflush(f->stream) || fsync(f->fd)) bad = -1;
     if (fclose(f->stream) || fsync(output)) bad = -1;
     return bad;
@@ -326,7 +326,7 @@ static void write_kernel_log(const char *filename,const char *text) {
      * whether the suspend came back, so failing to write one is failing. */
     struct klog_file f;
     require(klog_begin(&f, filename, "klogctl") == 0, "kernel_log_create");
-    pw3_klog_feed(&f.out, text, strlen(text));
+    duet_klog_feed(&f.out, text, strlen(text));
     require(klog_finish(&f) == 0, "kernel_log_write");
 }
 /* What the kernel of the last session said, which on this device is the only
@@ -342,23 +342,23 @@ static void write_kernel_log(const char *filename,const char *text) {
  * check comes later, with E401 and the shortfall on the screen). A start that
  * died here would die before the screen that explains why. So the store is
  * asked for room first and the courtesy is skipped when it is nearly full
- * (pw3_store_has_room), because the files this run cannot do without are
+ * (duet_store_has_room), because the files this run cannot do without are
  * written after it and have no way to carry on; and a failure anyway takes the
  * half written file with it and says so in this run's log. */
 #define PREVIOUS_KERNEL_LOG "previous-kernel.txt"
 #define PREVIOUS_KERNEL_LOG_MAX 262144u
 static void save_previous_kernel_log(void) {
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     uint64_t room;
-    if (!pw3_store_has_room(PW3_LOG_DIR, PREVIOUS_KERNEL_LOG_MAX, &room)) {
-        printf("PW3_PREVIOUS_LOG not_written free=%llu\n", (unsigned long long)room); return;
+    if (!duet_store_has_room(DUET_LOG_DIR, PREVIOUS_KERNEL_LOG_MAX, &room)) {
+        printf("DUET_PREVIOUS_LOG not_written free=%llu\n", (unsigned long long)room); return;
     }
 #endif
     int fd = open("/proc/printkbuf", O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-    if (fd < 0) { printf("PW3_PREVIOUS_LOG absent errno=%d\n", errno); return; }
+    if (fd < 0) { printf("DUET_PREVIOUS_LOG absent errno=%d\n", errno); return; }
     struct klog_file f;
     if (klog_begin(&f, PREVIOUS_KERNEL_LOG, "/proc/printkbuf (raw ring, not in order)")) {
-        printf("PW3_PREVIOUS_LOG not_written errno=%d\n", errno); close(fd); return;
+        printf("DUET_PREVIOUS_LOG not_written errno=%d\n", errno); close(fd); return;
     }
     /* A read that fails is not the end of the ring. Stopping on both and then
      * writing the file out cleanly presented however much had been collected as
@@ -369,23 +369,23 @@ static void save_previous_kernel_log(void) {
         if (n < 0 && errno == EINTR) continue;
         if (n < 0) { source = errno; break; }
         if (n == 0) break;
-        total += (size_t)n; pw3_klog_feed(&f.out, chunk, (size_t)n);
+        total += (size_t)n; duet_klog_feed(&f.out, chunk, (size_t)n);
     }
     close(fd);
     unsigned kept = f.out.kept;
     if (klog_finish(&f)) {
-        printf("PW3_PREVIOUS_LOG incomplete errno=%d; removed\n", errno);
+        printf("DUET_PREVIOUS_LOG incomplete errno=%d; removed\n", errno);
         unlinkat(output, PREVIOUS_KERNEL_LOG, 0);
         return;
     }
     if (source)
-        printf("PW3_PREVIOUS_LOG partial bytes=%u kept=%u read_errno=%d\n", (unsigned)total, kept, source);
+        printf("DUET_PREVIOUS_LOG partial bytes=%u kept=%u read_errno=%d\n", (unsigned)total, kept, source);
     else
-        printf("PW3_PREVIOUS_LOG bytes=%u kept=%u\n", (unsigned)total, kept);
+        printf("DUET_PREVIOUS_LOG bytes=%u kept=%u\n", (unsigned)total, kept);
 }
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
 /* What the last Android start left behind: the report area the installer makes
- * on the user store (device/amazon/pw3/report/ReportArea.h), copied into this
+ * on the user store (device/amazon/duet/report/ReportArea.h), copied into this
  * tap's folder as text. It is the other half of the previous kernel log --
  * that one says what the kernel saw, this one what user space did, which on a
  * release build is otherwise unreachable: no adb, and nothing of
@@ -397,10 +397,10 @@ static void save_previous_kernel_log(void) {
  * two folders with the same number are two reads of one report rather than two
  * reports that happen to agree.
  *
- * Filtered line by line like everything else written here (pw3_report_write),
+ * Filtered line by line like everything else written here (duet_report_write),
  * and a courtesy on the same terms as the previous kernel log: the installer's
  * space check has not run yet, so a nearly full store keeps its room instead
- * (pw3_store_has_room); nothing in here stops a start; and a half written file
+ * (duet_store_has_room); nothing in here stops a start; and a half written file
  * is removed and said so in this run's log. */
 #define ANDROID_REPORT_LOG "android-report.txt"
 /* The greatest boot counter any previous tap recorded. 1 with *boot set, 0 when
@@ -409,17 +409,17 @@ static void save_previous_kernel_log(void) {
  * into a signed return with sentinels, so that every value the writer can
  * produce -- it saturates at UINT32_MAX -- comes through as itself. */
 static int previous_report_boot(const char *current, unsigned *boot) {
-    const int r = pw3_logs_report_max(PW3_LOG_DIR, current, ANDROID_REPORT_LOG, boot);
+    const int r = duet_logs_report_max(DUET_LOG_DIR, current, ANDROID_REPORT_LOG, boot);
     return r < 0 ? -1 : r;
 }
 static void save_android_report(int found, unsigned before) {
-    static unsigned char area[PW3_REPORT_BYTES];
+    static unsigned char area[DUET_REPORT_BYTES];
     uint64_t room;
-    if (!pw3_store_has_room(PW3_LOG_DIR, PW3_REPORT_BYTES, &room)) {
-        printf("PW3_ANDROID_REPORT not_written free=%llu\n", (unsigned long long)room); return;
+    if (!duet_store_has_room(DUET_LOG_DIR, DUET_REPORT_BYTES, &room)) {
+        printf("DUET_ANDROID_REPORT not_written free=%llu\n", (unsigned long long)room); return;
     }
-    int fd = open(PW3_REPORT_PATH, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-    if (fd < 0) { printf("PW3_ANDROID_REPORT absent errno=%d\n", errno); return; }
+    int fd = open(DUET_REPORT_PATH, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) { printf("DUET_ANDROID_REPORT absent errno=%d\n", errno); return; }
     size_t got = 0; int source = 0;
     while (got < sizeof(area)) {
         ssize_t n = read(fd, area + got, sizeof(area) - got);
@@ -429,35 +429,35 @@ static void save_android_report(int found, unsigned before) {
         got += (size_t)n;
     }
     close(fd);
-    struct pw3_report rep;
+    struct duet_report rep;
     /* "no valid report" and "the store would not let me read the area" are not
      * the same finding, and the second one is about the store rather than about
      * Android. */
-    if (!pw3_report_parse(area, got, &rep)) {
-        if (source) printf("PW3_ANDROID_REPORT unreadable bytes=%u errno=%d\n", (unsigned)got, source);
-        else printf("PW3_ANDROID_REPORT none bytes=%u\n", (unsigned)got);
+    if (!duet_report_parse(area, got, &rep)) {
+        if (source) printf("DUET_ANDROID_REPORT unreadable bytes=%u errno=%d\n", (unsigned)got, source);
+        else printf("DUET_ANDROID_REPORT none bytes=%u\n", (unsigned)got);
         return;
     }
     int out = openat(output, ANDROID_REPORT_LOG, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
-    if (out < 0) { printf("PW3_ANDROID_REPORT not_written errno=%d\n", errno); return; }
+    if (out < 0) { printf("DUET_ANDROID_REPORT not_written errno=%d\n", errno); return; }
     FILE *stream = fdopen(out, "w");
-    if (!stream) { printf("PW3_ANDROID_REPORT not_written errno=%d\n", errno); close(out); return; }
+    if (!stream) { printf("DUET_ANDROID_REPORT not_written errno=%d\n", errno); close(out); return; }
     unsigned kept, left_out;
-    int bad = pw3_report_write(stream, rep.text, rep.bytes, rep.boot, &kept, &left_out) || fsync(out);
+    int bad = duet_report_write(stream, rep.text, rep.bytes, rep.boot, &kept, &left_out) || fsync(out);
     if (fclose(stream) || fsync(output)) bad = 1;
     if (bad) {
-        printf("PW3_ANDROID_REPORT incomplete errno=%d; removed\n", errno);
+        printf("DUET_ANDROID_REPORT incomplete errno=%d; removed\n", errno);
         unlinkat(output, ANDROID_REPORT_LOG, 0);
         return;
     }
-    printf("PW3_ANDROID_REPORT boot=%u kept=%u left_out=%u\n", rep.boot, kept, left_out);
+    printf("DUET_ANDROID_REPORT boot=%u kept=%u left_out=%u\n", rep.boot, kept, left_out);
     /* And what these folders could not say before: whether anything ran between
      * the previous tap and this one.
      *
      * What the counter proves, exactly: it goes up when Android got as far as
-     * pw3-boot-report and that program's write to the report area succeeded. It
-     * is deliberately not boot_completed -- pw3-boot-report.rc starts on
-     * sys.pw3.storage_ready because a boot that never completes is the boot
+     * duet-boot-report and that program's write to the report area succeeded. It
+     * is deliberately not boot_completed -- duet-boot-report.rc starts on
+     * sys.duet.storage_ready because a boot that never completes is the boot
      * whose report is worth having -- so a greater counter is not proof that the
      * framework came up, and an unchanged counter is not proof that nothing ran:
      * a start that reached Android and then failed to write, or was cut off
@@ -468,19 +468,19 @@ static void save_android_report(int found, unsigned before) {
      * reading of it to the two cases in readom:docs/known-issues.md. The first version
      * of this printed `started` and `not_started`, which asserted both of the
      * things the counter cannot settle. */
-    const char *word = pw3_logs_start_word(found, before, rep.boot);
+    const char *word = duet_logs_start_word(found, before, rep.boot);
     if (found > 0)
-        printf("PW3_ANDROID_START %s previous_boot=%u this_boot=%u\n", word, before, rep.boot);
+        printf("DUET_ANDROID_START %s previous_boot=%u this_boot=%u\n", word, before, rep.boot);
     else if (found == 0)
-        printf("PW3_ANDROID_START %s this_boot=%u\n", word, rep.boot);
+        printf("DUET_ANDROID_START %s this_boot=%u\n", word, rep.boot);
     else
-        printf("PW3_ANDROID_START %s this_boot=%u errno=%d\n", word, rep.boot, errno);
+        printf("DUET_ANDROID_START %s this_boot=%u errno=%d\n", word, rep.boot, errno);
 }
 #endif
 #include "client-pm.inc"
 static unsigned long allocation_parameter(const char *name) {
     char path[160],text[64],extra;unsigned long value;
-    snprintf(path,sizeof(path),"/sys/module/pw3_first_kernel/parameters/allocation_failure_%s",name);
+    snprintf(path,sizeof(path),"/sys/module/duet_first_kernel/parameters/allocation_failure_%s",name);
     require(read_pm(path,text,sizeof(text)) && sscanf(text,"%lu %c",&value,&extra)==1,"allocation_failure_parameter");
     return value;
 }
@@ -504,17 +504,17 @@ static void begin_with_retry(struct pws_begin *begin) {
         struct pws_status s=status(PWS_EMPTY);
         require(!s.payload_pages && !s.control_pages && !s.collision_pages && live_pages()==0,"allocation_failure_fully_released");
         char filename[80],record[512];snprintf(filename,sizeof(filename),"allocation-%u-failure.txt",attempt);
-        snprintf(record,sizeof(record),"schema=pw3-allocation-failure-v2\nattempt=%u\nerrno=%d\nreason=%lu\norder=%lu\naccepted_before_cleanup=%lu\nrejected_before_cleanup=%lu\nset_aside_limit=%lu\nowned_pages_after_cleanup=0\nmaximum_attempts=3\n",attempt,saved,reason,order,accepted,rejected,limit);
+        snprintf(record,sizeof(record),"schema=duet-allocation-failure-v2\nattempt=%u\nerrno=%d\nreason=%lu\norder=%lu\naccepted_before_cleanup=%lu\nrejected_before_cleanup=%lu\nset_aside_limit=%lu\nowned_pages_after_cleanup=0\nmaximum_attempts=3\n",attempt,saved,reason,order,accepted,rejected,limit);
         write_result(filename,record);allocation_memory_record(attempt);
-        printf("PW3_FIRST_KERNEL_ALLOCATION_RETRY attempt=%u reason=%lu order=%lu accepted=%lu rejected=%lu limit=%lu owned_pages=0\n",attempt,reason,order,accepted,rejected,limit);
+        printf("DUET_FIRST_KERNEL_ALLOCATION_RETRY attempt=%u reason=%lu order=%lu accepted=%lu rejected=%lu limit=%lu owned_pages=0\n",attempt,reason,order,accepted,rejected,limit);
         if(attempt==3){
             errno=saved;
             /* The one start failure the person holding the Kindle can do
              * something about: the stock system had no memory to spare for
              * the pages the jump needs, and a restart gives it back. Set
              * before require(), which shows the general screen otherwise. */
-#ifdef PW3_INSTALLER
-            if(!stopping){stopping=1;stop_shown=show(PW3_SCREEN_E403);}
+#ifdef DUET_INSTALLER
+            if(!stopping){stopping=1;stop_shown=show(DUET_SCREEN_E403);}
 #endif
             require(0,"begin_owned_allocation_after_three_attempts");
         }
@@ -525,11 +525,11 @@ static void begin_with_retry(struct pws_begin *begin) {
  * before anything is loaded. Held for the rest of the run: the android folder's lock,
  * so a second tap cannot work on the same files. Exit status 3: the reason is on
  * the screen. */
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
 static int install_lock = -1, install_upgraded;
 static void open_screens(void) {
-    snprintf(screen_dir, sizeof(screen_dir), "/tmp/pw3-screen-%ld", (long)getpid());
-    if (!mkdir(screen_dir, 0700)) { screen_init(&screen, pw3_screens, screen_dir); screen_ready = 1; }
+    snprintf(screen_dir, sizeof(screen_dir), "/tmp/duet-screen-%ld", (long)getpid());
+    if (!mkdir(screen_dir, 0700)) { screen_init(&screen, duet_screens, screen_dir); screen_ready = 1; }
 }
 /* What this tap is allowed to touch, settled before it touches any of it: this
  * Kindle is the right one, and no other tap holds the android folder. Split out
@@ -548,13 +548,13 @@ static void install_prepare(void) {
      * having a lock file left on its user store. */
     struct dd_why why = {{0}, 0};
     if (dd_device_matches("/", &DD_PROFILE, &why)) {
-        fprintf(stderr, "PW3_DEVICE_DATA %s\n", why.text);
-        stop_now(why.other_device ? PW3_SCREEN_E101 : PW3_SCREEN_STOPPED);
+        fprintf(stderr, "DUET_DEVICE_DATA %s\n", why.text);
+        stop_now(why.other_device ? DUET_SCREEN_E101 : DUET_SCREEN_STOPPED);
     }
     install_lock = kindle_lock("/mnt/us");
     if (install_lock < 0) {
         r.code = errno == EWOULDBLOCK ? INST_E_RUNNING : INST_E_IO; r.sys_errno = errno;
-        printf("PW3_INSTALL lock: %s\n", strerror(errno));
+        printf("DUET_INSTALL lock: %s\n", strerror(errno));
         if (!stopping) { stopping = 1; stop_shown = kindle_show_error(&k, &r); }
         exit(stop_shown ? 3 : 1);
     }
@@ -562,11 +562,11 @@ static void install_prepare(void) {
 static void install(void) {
     struct kindle k; struct inst_ops ops; struct inst_result r = {0};
     kindle_ops(&k, &screen, &ops);
-    char work[64]; snprintf(work, sizeof(work), "/tmp/pw3-install-%ld", (long)getpid());
+    char work[64]; snprintf(work, sizeof(work), "/tmp/duet-install-%ld", (long)getpid());
     require(mkdir(work, 0700) == 0, "install_workspace");
     const struct inst_paths paths = {"/mnt/us", work};
     kindle_keep_awake(&k);
-    enum inst_code code = inst_ensure(&pw3_release, &paths, &ops, &r);
+    enum inst_code code = inst_ensure(&duet_release, &paths, &ops, &r);
     kindle_restore_awake(&k);
     rmdir(work);
     if (code) {
@@ -586,9 +586,9 @@ static void install(void) {
 static void no_computer_on_usb(void) {
     char text[8];
     if (!read_pm("/sys/devices/platform/fsl-usb2-udc/gadget/connected", text, sizeof(text)) || text[0] != '1') return;
-    puts("PW3_FIRST_KERNEL_STOP computer_on_usb=1");
-#ifdef PW3_INSTALLER
-    stop_now(PW3_SCREEN_E104);
+    puts("DUET_FIRST_KERNEL_STOP computer_on_usb=1");
+#ifdef DUET_INSTALLER
+    stop_now(DUET_SCREEN_E104);
 #else
     display("USB CABLE TO A COMPUTER. UNPLUG IT, TAP AGAIN.");
     exit(3);
@@ -602,7 +602,7 @@ int main(int argc, char **argv) {
      * nothing else: no folder, no module, no lock. A build that draws no
      * installer screens has nothing to hold and answers at once. */
     if (argc == 2 && !strcmp(argv[1], "--hold-screen")) {
-#if defined(PW3_INSTALLER) && CHECK_STOCK
+#if defined(DUET_INSTALLER) && CHECK_STOCK
         signal(SIGTERM, notice); signal(SIGINT, notice); signal(SIGHUP, notice);
         kindle_hold_screen(&terminated);
 #endif
@@ -611,7 +611,7 @@ int main(int argc, char **argv) {
     require(atexit(cleanup) == 0, "cleanup_registration");
     signal(SIGALRM, notice); signal(SIGTERM, notice); signal(SIGINT, notice); signal(SIGHUP, notice); alarm(90);
     require(argc == 2 && getuid() == 0 && geteuid() == 0, "explicit_root_invocation");
-    const char *prefix = PW3_OUTPUT_PREFIX;
+    const char *prefix = DUET_OUTPUT_PREFIX;
     require(!strncmp(argv[1], prefix, strlen(prefix)), "output_prefix");
     const char *suffix = argv[1] + strlen(prefix); require(strlen(suffix) >= 2 && strlen(suffix) <= 80, "output_length");
     for (const char *p = suffix; *p; p++) require((*p >= '0' && *p <= '9') || *p == 'T' || *p == 'Z' || *p == '-', "output_characters");
@@ -631,18 +631,18 @@ int main(int argc, char **argv) {
      * was protecting it. A 1 says this store gives the lock; a 0 says only
      * that it was not given in five tries, which on this kernel can be a
      * refused allocation rather than anything about the store. */
-    printf("PW3_LOGS_HOLD held=%d\n", pw3_logs_hold(output, argv[1]));
+    printf("DUET_LOGS_HOLD held=%d\n", duet_logs_hold(output, argv[1]));
     /* The counter any earlier tap recorded is read before rotation, not after.
      * Rotation keeps the newest folders by name, and a clock that went back puts
      * the newest run under the smallest name -- so it can delete the very folder
      * whose counter the comparison needs, and the comparison would then find a
      * smaller one and call a report it has already seen a new one. */
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     unsigned previous_boot = 0;
     const int previous_found = previous_report_boot(suffix, &previous_boot);
 #endif
     save_previous_kernel_log();
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     save_android_report(previous_found, previous_boot);
 #endif
     struct utsname u; require(uname(&u) == 0, "uname");
@@ -654,7 +654,7 @@ int main(int argc, char **argv) {
      * too, so this one exits 1 -- 3 would tell the launcher a reason is on the
      * screen when none is. */
     if (!exact_file("/usr/sbin/eips", STOCK_EIPS_SHA256, STOCK_EIPS_BYTES)) {
-        fprintf(stderr, "PW3_FIRST_KERNEL_CHECK_FAIL check=display_identity errno=%d checks=%u\n", errno, ++checks);
+        fprintf(stderr, "DUET_FIRST_KERNEL_CHECK_FAIL check=display_identity errno=%d checks=%u\n", errno, ++checks);
         exit(1);
     }
 #endif
@@ -665,23 +665,23 @@ int main(int argc, char **argv) {
      * exited 3, which the launcher reads as "the reason is on the screen" -- so
      * the one case this project knows a stranger will hit, and has an E101
      * screen for, was the one case that said nothing. */
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     open_screens();
 #endif
 #if CHECK_STOCK
     if (strcmp(u.release, "3.0.35-lab126") || strcmp(u.version, STOCK_KERNEL_VERSION) ||
         strcmp(u.machine, "armv7l")) {
-        fprintf(stderr, "PW3_FIRST_KERNEL_CHECK_FAIL check=stock_profile errno=%d checks=%u\n", errno, ++checks);
+        fprintf(stderr, "DUET_FIRST_KERNEL_CHECK_FAIL check=stock_profile errno=%d checks=%u\n", errno, ++checks);
         /* Not this Kindle, or not this firmware: the same answer the device data
          * gives for it (device_data_failed), and for the same reason -- what put
          * this file in their library is the jailbreak, not us. */
-#ifdef PW3_INSTALLER
-        stop_now(PW3_SCREEN_E101);
+#ifdef DUET_INSTALLER
+        stop_now(DUET_SCREEN_E101);
 #endif
         exit(1);
     }
 #else
-    (void)exact_file; require(strstr(u.release, "-pw3-core-smoke") != NULL, "virtual_profile");
+    (void)exact_file; require(strstr(u.release, "-duet-core-smoke") != NULL, "virtual_profile");
 #endif
     require(original_boot() && root_readonly(), "original_boot_and_readonly_root_before");
     /* Which Kindle this is, and then the android folder's lock, before the
@@ -693,7 +693,7 @@ int main(int argc, char **argv) {
      * the first had just loaded, and the first then failed at the misc device
      * or at the control open. The kernel's own refusal covers a running
      * instance; it does not cover a starting one, and the lock covers both. */
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     install_prepare();
 #endif
     /* Now that no other tap can rotate, the one place where this folder's
@@ -708,7 +708,7 @@ int main(int argc, char **argv) {
      * every file this run has to write with it, one at a time, each failing
      * somewhere that says nothing about why. The next tap makes a new folder
      * and is not in this position, so nothing is lost by stopping. */
-    require(pw3_logs_hold(output, argv[1]) >= 0, "output_directory_gone");
+    require(duet_logs_hold(output, argv[1]) >= 0, "output_directory_gone");
     /* And rotation under that same lock. A drive that holds someone's books does
      * not gain one folder per tap for ever, so a tap keeps the newest few and
      * deletes the rest -- but a folder another tap is still writing is not this
@@ -728,8 +728,8 @@ int main(int argc, char **argv) {
      * no rotation can run -- whether this folder survived that stretch at all.
      * The count is its own line in the log because a report with five folders
      * should say so. */
-#ifdef PW3_INSTALLER
-    printf("PW3_LOGS removed=%d kept=%d\n", pw3_logs_rotate(PW3_LOG_DIR, suffix, PW3_LOGS_KEPT), PW3_LOGS_KEPT);
+#ifdef DUET_INSTALLER
+    printf("DUET_LOGS removed=%d kept=%d\n", duet_logs_rotate(DUET_LOG_DIR, suffix, DUET_LOGS_KEPT), DUET_LOGS_KEPT);
 #endif
     /* A module left behind by a start that was killed outright: the stock system
      * runs short of memory, the OOM killer takes this program, and the atexit
@@ -742,11 +742,11 @@ int main(int argc, char **argv) {
      * control file holds a reference to the module while it is open, so this
      * fails against an instance that is still running, and the check below then
      * refuses exactly as it did before. */
-    if (present() == 1 && !syscall(SYS_delete_module, "pw3_first_kernel", O_NONBLOCK))
-        puts("PW3_FIRST_KERNEL_STALE_MODULE unloaded=1");
+    if (present() == 1 && !syscall(SYS_delete_module, "duet_first_kernel", O_NONBLOCK))
+        puts("DUET_FIRST_KERNEL_STALE_MODULE unloaded=1");
     require(present() == 0, "no_existing_stage_module");
     no_computer_on_usb();
-#ifdef PW3_INSTALLER
+#ifdef DUET_INSTALLER
     alarm(0); install(); alarm(90);
 #endif
     preflight_pm();
@@ -777,21 +777,21 @@ int main(int argc, char **argv) {
         for (unsigned k = 0; k < 3; k++) { sha256_update(&ctx, slots[i][k].data, slots[i][k].bytes); slot_bytes[i] += slots[i][k].bytes; }
         sha256_final(&ctx, begin.images[i].sha256); begin.images[i].bytes = slot_bytes[i];
     }
-    printf("PW3_DEVICE_DATA atags=%u archive=%u initramfs=%u\n", (unsigned)atags.size, (unsigned)archive.size, (unsigned)initramfs_bytes);
+    printf("DUET_DEVICE_DATA atags=%u archive=%u initramfs=%u\n", (unsigned)atags.size, (unsigned)archive.size, (unsigned)initramfs_bytes);
     checkpoint("before_load");
-#if defined(PW3_INSTALLER)
-    show(PW3_SCREEN_PREPARE);
-#elif defined(PW3_ANDROID_FIRST_BOOT)
+#if defined(DUET_INSTALLER)
+    show(DUET_SCREEN_PREPARE);
+#elif defined(DUET_ANDROID_FIRST_BOOT)
     display("ANDROID PREPARING. PLEASE WAIT.");
 #else
     display("FIRST KERNEL CHECK. PLEASE WAIT.");
 #endif
-    snprintf(workspace, sizeof(workspace), "/tmp/pw3-first-kernel-%ld", (long)getpid());
+    snprintf(workspace, sizeof(workspace), "/tmp/duet-first-kernel-%ld", (long)getpid());
     require(mkdir(workspace, 0700) == 0, "new_private_workspace"); workspace_created = 1;
     require(syscall(SYS_init_module, module_payload, (size_t)MODULE_BYTES, "") == 0, "module_load"); loaded = 1;
     FILE *stream = fopen("/proc/misc", "r"); require(stream != NULL, "misc_listing");
     unsigned number = 0, candidate, seen = 0; char name[128], line[256];
-    while (fgets(line, sizeof(line), stream)) if (sscanf(line, "%u %127s", &candidate, name) == 2 && !strcmp(name, "pw3-first-kernel")) { number = candidate; seen++; }
+    while (fgets(line, sizeof(line), stream)) if (sscanf(line, "%u %127s", &candidate, name) == 2 && !strcmp(name, "duet-first-kernel")) { number = candidate; seen++; }
     require(!ferror(stream), "misc_listing_read"); fclose(stream); require(seen == 1 && number < 255, "unique_misc_device");
     snprintf(node, sizeof(node), "%s/control", workspace);
     require(mknod(node, S_IFCHR | 0600, makedev(10, number)) == 0, "private_control_node");
@@ -817,11 +817,11 @@ int main(int argc, char **argv) {
     require(mlockall(MCL_CURRENT|MCL_FUTURE)==0,"lock_client_memory");
     sleep(1);run_native_cycle(0);
     require(original_boot() && root_readonly(),"original_boot_and_root_after_probe");
-    write_result("preflight-complete.txt","schema=pw3-first-kernel-preflight-v1\ncore_roundtrip_and_hardware_guard=1\noriginal_boot_verified=1\nroot_readonly=1\nnew_kernel_attempted=0\n");
+    write_result("preflight-complete.txt","schema=duet-first-kernel-preflight-v1\ncore_roundtrip_and_hardware_guard=1\noriginal_boot_verified=1\nroot_readonly=1\nnew_kernel_attempted=0\n");
     checkpoint("before_commit");
-#if defined(PW3_INSTALLER)
-    show(install_upgraded ? PW3_SCREEN_BOOT_UPGRADE : PW3_SCREEN_BOOT);
-#elif defined(PW3_ANDROID_FIRST_BOOT)
+#if defined(DUET_INSTALLER)
+    show(install_upgraded ? DUET_SCREEN_BOOT_UPGRADE : DUET_SCREEN_BOOT);
+#elif defined(DUET_ANDROID_FIRST_BOOT)
     display("ANDROID BOOT 3 MIN. IF STUCK HOLD POWER 20S.");
 #else
     display("BOOT ATTEMPT. WAIT 30S THEN USB.");

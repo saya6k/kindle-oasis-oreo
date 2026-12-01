@@ -27,16 +27,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         raise RuntimeError('Run as builder inside the project VM')
     output = args.output.resolve()
     if output.exists():
         raise RuntimeError('Refusing to overwrite an export')
     source = Path('/home/builder/android-src')
-    product = source / 'out/target/product/pw3'
+    product = source / 'out/target/product/duet'
     share = Path('/mnt/build-share')
     port = Path('/mnt/port')
-    with Path('/home/builder/pw3-build/aosp-build.lock').open('a') as lock:
+    with Path('/home/builder/duet-build/aosp-build.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
         receipt = share / 'logs/aosp-system-job.json'
         build_log = share / 'logs/aosp-system-build.log'
@@ -71,10 +71,10 @@ def main():
             if not converter.is_file():
                 raise RuntimeError('This tree has no host simg2img; build it first')
         else:
-            converter = Path('/home/builder/pw3-preinit-check/format-tools/simg2img')
+            converter = Path('/home/builder/duet-preinit-check/format-tools/simg2img')
             if sha(converter) != '2fe2432c68f0f864b4a952211ac46b19254a54e30a0e70406af157196a21a460':
                 raise RuntimeError('Unverified sparse-image converter')
-        spec = importlib.util.spec_from_file_location('pw3_pack', port / 'tools/preinit-pack/pack.py')
+        spec = importlib.util.spec_from_file_location('duet_pack', port / 'tools/preinit-pack/pack.py')
         pack = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = pack
         spec.loader.exec_module(pack)
@@ -94,14 +94,14 @@ def main():
         for name in keyboard_files:
             if not (product / 'system' / name).is_file():
                 raise RuntimeError('Missing platform keyboard file: ' + name)
-        component = source / 'vendor/amazon/pw3-hardware'
+        component = source / 'vendor/amazon/duet-hardware'
         manifest = json.loads((component / 'component-manifest.json').read_text())
         # The kernel this image was staged for (tools/build-kernel.sh names its output).
         kernel_hash = sha(share / 'android-core-kernel-duet' / 'build-result.json')
         if manifest['build_receipt_sha256'] != kernel_hash:
             raise RuntimeError('The image component uses a different kernel build')
         spec = importlib.util.spec_from_file_location(
-            'pw3_series', port / 'tools/verify-tree-matches-series.py')
+            'duet_series', port / 'tools/verify-tree-matches-series.py')
         series_check = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = series_check
         spec.loader.exec_module(series_check)
@@ -111,7 +111,7 @@ def main():
         for relative, series in patch_sources.items():
             files = sorted((port / 'patches' / series).glob('*.patch'))
             expected = [{'name': p.name, 'sha256': sha(p)} for p in files]
-            recorded = json.loads((source / relative / '.pw3-applied-patches.json').read_text())
+            recorded = json.loads((source / relative / '.duet-applied-patches.json').read_text())
             if not expected or recorded != expected:
                 raise RuntimeError('Patch ledger mismatch: ' + relative)
             # The ledger says which patches were applied, not that the tree holds
@@ -124,16 +124,16 @@ def main():
                                    + relative + '\n  ' + '\n  '.join(problems))
             patches[relative] = recorded
         device_files = {}
-        for path in sorted((port / 'device/amazon/pw3').rglob('*')):
+        for path in sorted((port / 'device/amazon/duet').rglob('*')):
             if path.is_file():
-                relative = path.relative_to(port / 'device/amazon/pw3')
+                relative = path.relative_to(port / 'device/amazon/duet')
                 digest = sha(path)
-                copied = source / 'device/amazon/pw3' / relative
+                copied = source / 'device/amazon/duet' / relative
                 if not copied.is_file() or sha(copied) != digest:
                     raise RuntimeError('Device sources changed since synchronization: ' + str(relative))
                 device_files[str(relative)] = digest
         output.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix='.pw3-image-export-', dir=output.parent) as temp:
+        with tempfile.TemporaryDirectory(prefix='.duet-image-export-', dir=output.parent) as temp:
             stage = Path(temp) / 'images'
             stage.mkdir()
             records = {}
@@ -188,7 +188,7 @@ def main():
                 'variant': job.get('variant'), 'installclean': job.get('installclean'),
                 # The value the image was stamped with: ro.build.date.utc and
                 # the fingerprint built from it. Passing it back as
-                # PW3_BUILD_DATETIME rebuilds an image holding the same files,
+                # DUET_BUILD_DATETIME rebuilds an image holding the same files,
                 # not the same bytes -- the ext4 container is not reproducible
                 # either way, because the plain systemimage path hands
                 # make_ext4fs no timestamp and it writes the time of the run.
@@ -199,7 +199,7 @@ def main():
                 # number (ro.build.display.id). It is the only release name any
                 # file in the image carries, and the one a reader can read out.
                 'build_version': job.get('build_version'),
-                'scope': 'AOSP pw3-%s files; not installable firmware or a device boot'
+                'scope': 'AOSP duet-%s files; not installable firmware or a device boot'
                          % (job.get('variant') or 'userdebug'),
                 'private_firmware_injected': False, 'ramdisk_structure_verified': True,
                 'aosp_patches': patches,

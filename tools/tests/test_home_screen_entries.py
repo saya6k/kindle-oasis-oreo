@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """The home screen's layout and the code that answers it have to agree.
 
-`res/xml/default_workspace_pw3.xml` is read once, when the workspace database is
+`res/xml/default_workspace_duet.xml` is read once, when the workspace database is
 created, and a row it cannot build is **dropped without a word** on the screen or
 in any log a reader will see. The layout the image uses is the device overlay's
-(`overlay/packages/apps/Launcher3/res/xml/default_workspace_pw3.xml`), which
+(`overlay/packages/apps/Launcher3/res/xml/default_workspace_duet.xml`), which
 replaces the one the patch series writes, and so is its version
 (`overlay/packages/apps/Launcher3/res/values/config.xml`). One of its rows cannot
 be checked any other way before the device is in front of you: the entry for all
@@ -25,7 +25,7 @@ after it happened:
     resources, or `ShortcutParser` returns -1 and the row is dropped
     (AutoInstallsLayout);
   * an edit to the layout reaches a device that already has a home screen only
-    if `pw3_workspace_layout_version` moves with it (0015). Nothing in a build
+    if `duet_workspace_layout_version` moves with it (0015). Nothing in a build
     notices a version that stayed behind, so the version is held here against a
     hash of the layout: change the file and this test says which number to move.
     0011 moved the number and not the layout, 0012 moved it again to undo that;
@@ -48,7 +48,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PORT = Path(__file__).resolve().parents[2]
-OVERLAY = PORT / 'device/amazon/pw3/overlay/packages/apps/Launcher3/res'
+OVERLAY = PORT / 'device/amazon/duet/overlay/packages/apps/Launcher3/res'
 LAUNCHER_NS = '{http://schemas.android.com/apk/res-auto/com.android.launcher3}'
 # The home screen layout and the version of it in the overlay's
 # res/values/config.xml, which have to move together (0015). Whoever edits the
@@ -79,7 +79,7 @@ def attribute(element, name):
 class HomeScreenEntries(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.layout_path = OVERLAY / 'xml/default_workspace_pw3.xml'
+        cls.layout_path = OVERLAY / 'xml/default_workspace_duet.xml'
         cls.layout_text = cls.layout_path.read_text()
         cls.layout = ET.fromstring(cls.layout_text)       # also the "--" check
         cls.utilities = (TREE / 'src/com/android/launcher3/Utilities.java').read_text()
@@ -165,7 +165,7 @@ class HomeScreenEntries(unittest.TestCase):
         nobody reads.
         """
         config = (OVERLAY / 'values/config.xml').read_text()
-        version = re.search(r'<integer name="pw3_workspace_layout_version">(\d+)</integer>',
+        version = re.search(r'<integer name="duet_workspace_layout_version">(\d+)</integer>',
                             config)
         self.assertIsNotNone(version, 'the overlay\'s res/values/config.xml has no layout version (0015)')
         digest = hashlib.sha256(self.layout_path.read_bytes()).hexdigest()
@@ -175,10 +175,10 @@ class HomeScreenEntries(unittest.TestCase):
                          'at version %s; the pair recorded in this file is version %d and\n'
                          '  %s\n'
                          'So either the version in res/values/config.xml has not moved with the\n'
-                         'edit to res/xml/default_workspace_pw3.xml -- and the edit reaches\n'
+                         'edit to res/xml/default_workspace_duet.xml -- and the edit reaches\n'
                          'nobody who already has the system -- or it has, and LAYOUT_PIN here\n'
                          'has to say so.' % (digest, version.group(1), LAYOUT_PIN[0], LAYOUT_PIN[1]))
-        self.assertIn('R.integer.pw3_workspace_layout_version', self.provider,
+        self.assertIn('R.integer.duet_workspace_layout_version', self.provider,
                       'LauncherProvider does not read the layout version')
         self.assertIn('WorkspaceLayoutDifference.read(', self.provider,
                       'nothing works out what a newer layout added (0015)')

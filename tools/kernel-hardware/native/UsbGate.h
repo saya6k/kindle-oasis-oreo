@@ -2,7 +2,7 @@
 #pragma once
 #include <string>
 
-namespace pw3 {
+namespace duet {
 enum class Presence { Absent, Present, Error };
 class Platform {
  public:

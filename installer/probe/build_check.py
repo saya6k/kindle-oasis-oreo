@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Build the installer check (check-template.sh) in the build VM: one scriptlet for
-the Kindle library that carries pw3-unpack, a 64 MiB test image, the installer's CA
+the Kindle library that carries duet-unpack, a 64 MiB test image, the installer's CA
 bundle and two installer screens drawn by screen.c, each checked by SHA-256 on the
 device before use.
 
@@ -29,16 +29,16 @@ def main():
     for name in ['unpack', 'screens', 'ca-bundle', 'zstd-archive', 'output']:
         ap.add_argument('--' + name, type=Path, required=True)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     lock = json.loads((ROOT / 'source-lock.json').read_text())
     ca = a.ca_bundle.read_bytes()
     if sha(ca) != lock['installer_ca_bundle']['sha256']:
         sys.exit('the CA bundle is not the one in source-lock.json')
     unpack_receipt = json.loads((a.unpack / 'build-result.json').read_text())
-    unpack = (a.unpack / 'pw3-unpack').read_bytes()
+    unpack = (a.unpack / 'duet-unpack').read_bytes()
     if sha(unpack) != unpack_receipt['sha256']:
-        sys.exit('pw3-unpack is not its build receipt\'s')
+        sys.exit('duet-unpack is not its build receipt\'s')
     screens = json.loads((a.screens / 'build-result.json').read_text())
 
     rnd = random.Random(23)
@@ -49,7 +49,7 @@ def main():
     ts = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ts)
     pngs = {}
-    with tempfile.TemporaryDirectory(prefix='pw3-check-') as t:
+    with tempfile.TemporaryDirectory(prefix='duet-check-') as t:
         tmp = Path(t)
         binary = ts.build(tmp, a.zstd_archive, a.screens)
         for key, (screen, permille, number) in {'a': ('DOWNLOAD', 370, 0), 'b': ('E401', -1, 812)}.items():
@@ -78,7 +78,7 @@ def main():
     subprocess.run(['/bin/sh', '-n', str(out / NAME)], check=True)
     result = {'schema': 1, 'script': NAME, 'bytes': len(script.encode()), 'sha256': sha(script.encode()),
               'files_sha256': {k: sha(v) for k, v in files.items()}, 'test_image': {'bytes': len(image), 'packed': len(packed)},
-              'download_url': DOWNLOAD_URL, 'pw3_unpack_sha256': unpack_receipt['sha256'],
+              'download_url': DOWNLOAD_URL, 'duet_unpack_sha256': unpack_receipt['sha256'],
               'screens_bin_sha256': screens['screens_bin']['sha256'], 'contains_device_data': False}
     (out / 'build-result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=1))

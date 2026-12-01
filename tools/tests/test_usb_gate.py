@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The USB gate's invariants, read out of init.pw3.usb.rc.
+"""The USB gate's invariants, read out of init.duet.usb.rc.
 
 USB is the only channel this device has to a computer, and the file that decides
 whether it works has now cost two incidents:
@@ -27,7 +27,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-RC = ROOT / 'device/amazon/pw3/rootdir/init.pw3.usb.rc'
+RC = ROOT / 'device/amazon/duet/rootdir/init.duet.usb.rc'
 failures = []
 
 
@@ -64,9 +64,9 @@ for config in configs:
           f'exactly one section should start adbd for sys.usb.config={config}; found {starts}')
     for header in starts:
         checked += 1
-        check('sys.pw3.ffs_ready=1' in header,
-              f'{header}: adbd must not start unless pw3-ffs-check has passed '
-              f'(sys.pw3.ffs_ready=1); without that gate adbd runs against whatever '
+        check('sys.duet.ffs_ready=1' in header,
+              f'{header}: adbd must not start unless duet-ffs-check has passed '
+              f'(sys.duet.ffs_ready=1); without that gate adbd runs against whatever '
               f'/dev/usb-ffs/adb happens to be')
 
     # Step two: the gadget is enabled only once adbd has written the descriptors.
@@ -151,7 +151,7 @@ for message in failures:
     print('FAIL', message)
 if failures:
     sys.exit(1)
-print(f'PW3_USB_GATE_PASS  {checked} gates: adb starts behind this port\'s FunctionFS check, '
+print(f'DUET_USB_GATE_PASS  {checked} gates: adb starts behind this port\'s FunctionFS check, '
       f'the gadget is enabled only after the descriptors are written, a restart puts the '
       f'property back rather than leaving it claiming descriptors that have gone, and '
       f'nothing touches the gadget on the 0')

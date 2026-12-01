@@ -8,7 +8,7 @@ other is "what is true of this machine": whether it has the Wi-Fi chip whose
 firmware policy a patch here implements, how many bits of mmap randomisation its
 address-space split allows, and which model the kernel should call itself. Those
 belong to the model, and keeping them in the one list is how a kernel built for
-another Kindle came out calling itself `-lab126-pw3-android81` while asking for a
+another Kindle came out calling itself `-lab126-duet-android81` while asking for a
 chip that board does not have (readom:docs/design/porting-to-other-models.md).
 
 An option named by two fragments is refused rather than resolved by order. The

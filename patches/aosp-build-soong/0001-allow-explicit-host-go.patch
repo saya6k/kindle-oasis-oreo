@@ -5,7 +5,7 @@
  case $(uname) in
      Linux)
 -        export GOROOT="${TOP}/prebuilts/go/linux-x86/"
-+        export GOROOT="${PW3_BUILD_GOROOT:-${TOP}/prebuilts/go/linux-x86/}"
++        export GOROOT="${DUET_BUILD_GOROOT:-${TOP}/prebuilts/go/linux-x86/}"
          ;;
      Darwin)
          export GOROOT="${TOP}/prebuilts/go/darwin-x86/"
@@ -16,7 +16,7 @@
      *) echo "unknown OS:" $(uname) && exit 1;;
  esac
 -export GOROOT="${SRCDIR}/prebuilts/go/$PREBUILTOS/"
-+export GOROOT="${PW3_BUILD_GOROOT:-${SRCDIR}/prebuilts/go/$PREBUILTOS/}"
++export GOROOT="${DUET_BUILD_GOROOT:-${SRCDIR}/prebuilts/go/$PREBUILTOS/}"
  export GOARCH="amd64"
  export GOCHAR="6"
  

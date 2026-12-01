@@ -1,0 +1,390 @@
+From: Oasis 1 port
+Subject: [duet] the navigation bar repaints the panel
+
+0077 gave the page-key chord a full GC16 of the screen through
+debug.duet.epdc.refresh. RIDI PAPER PRO also has a navigation bar key for it
+(ridi_nav_refresh.xml, NavigationBarFragment.onRidiRefreshClick); this is that
+key, gated by ro.duet.reader_nav_keys (default false, set only by the Oasis 1
+test image), in config_duetReaderNavBarLayout next to Overview.
+
+SystemUI runs as platform_app, which AOSP's policy does not allow to set
+debug_prop; system_server may (system_server.te). Rather than widen the policy
+for every platform application -- it is shared with the PW3 image -- SystemUI
+sends a broadcast that PhoneWindowManager registers only with the same
+property, and only a holder of STATUS_BAR_SERVICE may send. The chord's
+counter becomes an AtomicInteger because the request now also arrives on the
+policy's handler thread.
+
+The icon is AOSP's own ic_refresh vector, black, at the size of a navigation
+key. KeyButtonView.setDarkIntensity() cast every drawable to KeyButtonDrawable
+and now passes over a plain one; the bar is white with black keys here
+(config_opaqueSystemBars), so a fixed black icon is right in every state. A new
+ButtonDispatcher starts at visibility -1, which leaves its view neither visible
+nor gone until setDisabledFlags() sets it -- and that only knows the stock
+keys -- so the new one is made VISIBLE when it is created.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/packages/SystemUI/res/drawable/duet_ic_sysbar_refresh.xml b/packages/SystemUI/res/drawable/duet_ic_sysbar_refresh.xml
+new file mode 100644
+index 0000000..c228330
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/duet_ic_sysbar_refresh.xml
+@@ -0,0 +1,26 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright (C) 2016 The Android Open Source Project
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++    you may not use this file except in compliance with the License.
++    You may obtain a copy of the License at
++
++         http://www.apache.org/licenses/LICENSE-2.0
++
++    Unless required by applicable law or agreed to in writing, software
++    distributed under the License is distributed on an "AS IS" BASIS,
++    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++    See the License for the specific language governing permissions and
++    limitations under the License.
++-->
++<!-- PW3: core/res/res/drawable/ic_refresh.xml at the size of a navigation key. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:width="28dp"
++        android:height="28dp"
++        android:viewportWidth="24.0"
++        android:viewportHeight="24.0">
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M17.65,6.35c-1.63,-1.63 -3.94,-2.57 -6.48,-2.31c-3.67,0.37 -6.69,3.35 -7.1,7.02C3.52,15.91 7.27,20 12,20c3.19,0 5.93,-1.87 7.21,-4.57c0.31,-0.66 -0.16,-1.43 -0.89,-1.43h-0.01c-0.37,0 -0.72,0.2 -0.88,0.53c-1.13,2.43 -3.84,3.97 -6.81,3.32c-2.22,-0.49 -4.01,-2.3 -4.49,-4.52C5.31,9.44 8.26,6 12,6c1.66,0 3.14,0.69 4.22,1.78l-2.37,2.37C13.54,10.46 13.76,11 14.21,11H19c0.55,0 1,-0.45 1,-1V5.21c0,-0.45 -0.54,-0.67 -0.85,-0.35L17.65,6.35z"/>
++</vector>
+diff --git a/packages/SystemUI/res/layout/duet_nav_refresh.xml b/packages/SystemUI/res/layout/duet_nav_refresh.xml
+new file mode 100644
+index 0000000..e697595
+--- /dev/null
++++ b/packages/SystemUI/res/layout/duet_nav_refresh.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2026 The PW3 port authors
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<!-- No key code: NavigationBarFragment asks the policy for the repaint. -->
++<com.android.systemui.statusbar.policy.KeyButtonView
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:systemui="http://schemas.android.com/apk/res-auto"
++    android:id="@+id/duet_refresh"
++    android:layout_width="@dimen/navigation_key_width"
++    android:layout_height="match_parent"
++    android:layout_weight="0"
++    android:scaleType="center"
++    android:src="@drawable/duet_ic_sysbar_refresh"
++    android:contentDescription="@string/duet_accessibility_refresh"
++    android:paddingStart="@dimen/navigation_key_padding"
++    android:paddingEnd="@dimen/navigation_key_padding"
++    systemui:playSound="false"
++    />
+diff --git a/packages/SystemUI/res/values-ko/duet_strings.xml b/packages/SystemUI/res/values-ko/duet_strings.xml
+new file mode 100644
+index 0000000..dcade5c
+--- /dev/null
++++ b/packages/SystemUI/res/values-ko/duet_strings.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2026 The PW3 port authors
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <string name="duet_accessibility_refresh">화면 새로고침</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-zh-rCN/duet_strings.xml b/packages/SystemUI/res/values-zh-rCN/duet_strings.xml
+new file mode 100644
+index 0000000..f201404
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rCN/duet_strings.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2026 The PW3 port authors
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <string name="duet_accessibility_refresh">刷新屏幕</string>
++</resources>
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index 07967ab..ba46129 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -341,6 +341,10 @@
+     <!-- Nav bar button default ordering/layout -->
+     <string name="config_navBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],right[.5W]</string>
+ 
++    <!-- PW3: the navigation bar with ro.duet.reader_nav_keys, with a key that
++         repaints the whole E Ink panel. -->
++    <string name="config_duetReaderNavBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],duet_refresh[1WC],right[.5W]</string>
++
+     <bool name="quick_settings_show_full_alarm">false</bool>
+ 
+     <!-- Whether to show a warning notification when the device reaches a certain temperature. -->
+diff --git a/packages/SystemUI/res/values/duet_strings.xml b/packages/SystemUI/res/values/duet_strings.xml
+new file mode 100644
+index 0000000..11b9725
+--- /dev/null
++++ b/packages/SystemUI/res/values/duet_strings.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2026 The PW3 port authors
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <string name="duet_accessibility_refresh">Repaint the screen</string>
++</resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/duet/DuetPanel.java b/packages/SystemUI/src/com/android/systemui/duet/DuetPanel.java
+new file mode 100644
+index 0000000..6435ddf
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/duet/DuetPanel.java
+@@ -0,0 +1,39 @@
++/*
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.duet;
++
++import android.content.Context;
++import android.content.Intent;
++import android.os.SystemProperties;
++
++/** The reader's E Ink panel, as SystemUI's keys reach it. */
++public final class DuetPanel {
++    /** The navigation bar has the reader's keys (config_duetReaderNavBarLayout). */
++    public static final boolean READER_NAV_KEYS =
++            SystemProperties.getBoolean("ro.duet.reader_nav_keys", false);
++
++    private DuetPanel() {}
++
++    /**
++     * One GC16 of the whole screen, as both page keys give. The policy in the system
++     * server sets debug.duet.epdc.refresh for it (PhoneWindowManager).
++     */
++    public static void requestRepaint(Context context) {
++        context.sendBroadcast(new Intent("com.android.server.policy.action.DUET_REPAINT_PANEL")
++                .setPackage("android"));
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarFragment.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarFragment.java
+index c44e1db..9fe8474 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarFragment.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarFragment.java
+@@ -74,6 +74,7 @@ import com.android.systemui.SysUiServiceProvider;
+ import com.android.systemui.assist.AssistManager;
+ import com.android.systemui.fragments.FragmentHostManager;
+ import com.android.systemui.fragments.FragmentHostManager.FragmentListener;
++import com.android.systemui.duet.DuetPanel;
+ import com.android.systemui.recents.Recents;
+ import com.android.systemui.stackdivider.Divider;
+ import com.android.systemui.statusbar.CommandQueue;
+@@ -401,6 +402,9 @@ public class NavigationBarFragment extends Fragment implements Callbacks {
+         accessibilityButton.setOnClickListener(this::onAccessibilityClick);
+         accessibilityButton.setOnLongClickListener(this::onAccessibilityLongClick);
+         updateAccessibilityServicesState(mAccessibilityManager);
++
++        mNavigationBarView.getDuetRefreshButton().setOnClickListener(
++                v -> DuetPanel.requestRepaint(getContext()));
+     }
+ 
+     private boolean onHomeTouch(View v, MotionEvent event) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
+index 4e79314..8a5f91c 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
+@@ -37,6 +37,7 @@ import com.android.systemui.R;
+ import com.android.systemui.plugins.PluginListener;
+ import com.android.systemui.plugins.PluginManager;
+ import com.android.systemui.plugins.statusbar.phone.NavBarButtonProvider;
++import com.android.systemui.duet.DuetPanel;
+ import com.android.systemui.statusbar.phone.ReverseLinearLayout.ReverseFrameLayout;
+ import com.android.systemui.statusbar.policy.KeyButtonView;
+ import com.android.systemui.tuner.TunerService;
+@@ -64,6 +65,8 @@ public class NavigationBarInflaterView extends FrameLayout
+     public static final String NAVSPACE = "space";
+     public static final String CLIPBOARD = "clipboard";
+     public static final String KEY = "key";
++    /** PW3: repaints the whole E Ink panel. */
++    public static final String DUET_REFRESH = "duet_refresh";
+     public static final String LEFT = "left";
+     public static final String RIGHT = "right";
+ 
+@@ -134,6 +137,9 @@ public class NavigationBarInflaterView extends FrameLayout
+     }
+ 
+     protected String getDefaultLayout() {
++        if (DuetPanel.READER_NAV_KEYS) {
++            return mContext.getString(R.string.config_duetReaderNavBarLayout);
++        }
+         return mContext.getString(R.string.config_navBarLayout);
+     }
+ 
+@@ -334,6 +340,8 @@ public class NavigationBarInflaterView extends FrameLayout
+             v = inflater.inflate(R.layout.nav_key_space, parent, false);
+         } else if (CLIPBOARD.equals(button)) {
+             v = inflater.inflate(R.layout.clipboard, parent, false);
++        } else if (DUET_REFRESH.equals(button)) {
++            v = inflater.inflate(R.layout.duet_nav_refresh, parent, false);
+         } else if (button.startsWith(KEY)) {
+             String uri = extractImage(button);
+             int code = extractKeycode(button);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
+index 9a7039a..acffdae 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
+@@ -221,6 +221,11 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         mButtonDispatchers.put(R.id.ime_switcher, new ButtonDispatcher(R.id.ime_switcher));
+         mButtonDispatchers.put(R.id.accessibility_button,
+                 new ButtonDispatcher(R.id.accessibility_button));
++        // PW3: a dispatcher's first visibility is -1, which makes the view it is given
++        // neither visible nor gone; the stock keys are put right by setDisabledFlags,
++        // which does not know these.
++        mButtonDispatchers.put(R.id.duet_refresh, new ButtonDispatcher(R.id.duet_refresh));
++        getDuetRefreshButton().setVisibility(View.VISIBLE);
+     }
+ 
+     public BarTransitions getBarTransitions() {
+@@ -276,6 +281,10 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         return mButtonDispatchers.get(R.id.recent_apps);
+     }
+ 
++    public ButtonDispatcher getDuetRefreshButton() {
++        return mButtonDispatchers.get(R.id.duet_refresh);
++    }
++
+     public ButtonDispatcher getMenuButton() {
+         return mButtonDispatchers.get(R.id.menu);
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonView.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonView.java
+index 0501771..222bef1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyButtonView.java
+@@ -290,7 +290,8 @@ public class KeyButtonView extends ImageView implements ButtonInterface {
+     @Override
+     public void setDarkIntensity(float darkIntensity) {
+         Drawable drawable = getDrawable();
+-        if (drawable != null) {
++        // PW3: the reader's keys (duet_nav_*.xml) carry a plain black vector.
++        if (drawable instanceof KeyButtonDrawable) {
+             ((KeyButtonDrawable) getDrawable()).setDarkIntensity(darkIntensity);
+ 
+             // Since we reuse the same drawable for multiple views, we need to invalidate the view
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index d819e7a..8afd73e 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -253,6 +253,7 @@ import java.io.FileReader;
+ import java.io.IOException;
+ import java.io.PrintWriter;
+ import java.util.List;
++import java.util.concurrent.atomic.AtomicInteger;
+ 
+ /**
+  * WindowManagerPolicy implementation for the Android phone UI.  This
+@@ -2044,6 +2045,20 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         filter = new IntentFilter(Intent.ACTION_USER_SWITCHED);
+         context.registerReceiver(mMultiuserReceiver, filter);
+ 
++        // PW3: SystemUI's keys for the same repaint as both page keys
++        // (ro.duet.reader_nav_keys). SELinux lets the system server set debug.*
++        // properties and not SystemUI, so SystemUI asks here; only a holder of
++        // STATUS_BAR_SERVICE can.
++        if (SystemProperties.getBoolean("ro.duet.reader_nav_keys", false)) {
++            context.registerReceiver(new BroadcastReceiver() {
++                @Override
++                public void onReceive(Context context, Intent intent) {
++                    requestDuetRepaint();
++                }
++            }, new IntentFilter("com.android.server.policy.action.DUET_REPAINT_PANEL"),
++                    android.Manifest.permission.STATUS_BAR_SERVICE, mHandler);
++        }
++
+         // monitor for system gestures
+         mSystemGestures = new SystemGesturesPointerEventListener(context,
+                 new SystemGesturesPointerEventListener.Callbacks() {
+@@ -5949,7 +5964,12 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     // first one has already turned a page and its release still goes through.
+     private boolean mDuetPageUpHeld, mDuetPageDownHeld;
+     private int mDuetChordKey;
+-    private int mDuetRefreshCount;
++    private final AtomicInteger mDuetRefreshCount = new AtomicInteger();
++
++    private void requestDuetRepaint() {
++        SystemProperties.set("debug.duet.epdc.refresh",
++                Integer.toString(mDuetRefreshCount.incrementAndGet()));
++    }
+ 
+     private boolean interceptDuetRefreshChord(KeyEvent event) {
+         final int keyCode = event.getKeyCode();
+@@ -5967,7 +5987,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         }
+         if (!down || event.getRepeatCount() != 0 || !otherHeld) return false;
+         mDuetChordKey = keyCode;
+-        SystemProperties.set("debug.duet.epdc.refresh", Integer.toString(++mDuetRefreshCount));
++        requestDuetRepaint();
+         return true;
+     }
+ 

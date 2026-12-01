@@ -30,14 +30,14 @@ LGPL = '\n  GNU LESSER GENERAL PUBLIC LICENSE\n Version 2.1\n'
 APACHE = 'Apache License\n Version 2.0, January 2004\n'
 
 MODULES = {
-    'iptables': {'path': ['external/iptables/iptables'], 'installed': ['out/target/product/pw3/system/bin/iptables']},
+    'iptables': {'path': ['external/iptables/iptables'], 'installed': ['out/target/product/duet/system/bin/iptables']},
     'libnl': {'path': ['external/libnl'], 'installed': []},
-    'pw3-kmod-g-ffs': {'path': ['vendor/amazon/pw3-hardware'],
-                       'installed': ['out/target/product/pw3/system/vendor/lib/modules/g_ffs.ko']},
-    'SystemWebView': {'path': ['device/amazon/pw3/apps/SystemWebView'],
-                      'installed': ['out/target/product/pw3/system/app/SystemWebView/SystemWebView.apk']},
-    'gdbserver': {'path': ['prebuilts/misc/android-arm/gdbserver'], 'installed': ['out/target/product/pw3/system/bin/gdbserver']},
-    'toybox': {'path': ['external/toybox'], 'installed': ['out/target/product/pw3/system/bin/toybox']},
+    'duet-kmod-g-ffs': {'path': ['vendor/amazon/duet-hardware'],
+                       'installed': ['out/target/product/duet/system/vendor/lib/modules/g_ffs.ko']},
+    'SystemWebView': {'path': ['device/amazon/duet/apps/SystemWebView'],
+                      'installed': ['out/target/product/duet/system/app/SystemWebView/SystemWebView.apk']},
+    'gdbserver': {'path': ['prebuilts/misc/android-arm/gdbserver'], 'installed': ['out/target/product/duet/system/bin/gdbserver']},
+    'toybox': {'path': ['external/toybox'], 'installed': ['out/target/product/duet/system/bin/toybox']},
 }
 PROJECTS = {'external/iptables': 'a' * 40, 'external/libnl': 'b' * 40, 'external/toybox': 'c' * 40}
 UPSTREAMS = {'SystemWebView': {'attach': []}}
@@ -80,7 +80,7 @@ class Trace(unittest.TestCase):
         self.assertIn('module SystemWebView of this repository has no entry', message)
 
     def test_a_directory_outside_every_project(self):
-        modules = {'x': {'path': ['vendor/other'], 'installed': ['out/target/product/pw3/system/bin/x']}}
+        modules = {'x': {'path': ['vendor/other'], 'installed': ['out/target/product/duet/system/bin/x']}}
         with self.assertRaises(collect.Untraceable):
             collect.trace([(['/system/bin/x'], 'GPL')], modules, PROJECTS, {})
 
@@ -128,7 +128,7 @@ class Stage(unittest.TestCase):
         self.assertEqual(changed, 2)
         self.assertEqual((target / 'value').read_text(), 'patched\n')
         self.assertEqual((target / 'added').read_text(), 'new\n')
-        self.assertFalse((target / '.pw3-applied-patches.json').exists())
+        self.assertFalse((target / '.duet-applied-patches.json').exists())
 
     def test_a_stray_file_in_the_built_tree(self):
         (self.tree / 'stray.c').write_text('int x;\n')

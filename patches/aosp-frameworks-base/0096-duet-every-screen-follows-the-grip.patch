@@ -1,0 +1,39 @@
+From: Oasis 1 port
+Subject: [duet] every screen follows the grip
+
+With the accelerometer reading the right way round (duet.mk:
+ro.vendor.duet.accel.place=7), the orientation listener proposes 180 degrees each
+time the Oasis 1 is turned over, and still nothing turned on koa1-dev36: the
+home screen (Launcher3) asks for SCREEN_ORIENTATION_NOSENSOR, the reader
+settings and many readers for SCREEN_ORIENTATION_PORTRAIT, and both mean 0
+degrees only. The Kindle turns every screen between the two ways it is held.
+
+With ro.duet.rotation_flip_only (0084), those two requests now follow the sensor
+between upright and upside down when auto-rotation is on; a rotation the user
+has locked is kept, and an application that asks for landscape, reverse
+portrait or anything else is treated as before.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index e41ca1c..90ec674 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -7223,6 +7223,17 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 // and ignored any orientation lock that the user has set (this conditional
+                 // should remain above the ORIENTATION_LOCKED conditional below).
+                 preferredRotation = mPortraitRotation;
++            } else if (DUET_FLIP_ONLY && mSupportAutoRotation
++                    && mUserRotationMode == WindowManagerPolicy.USER_ROTATION_FREE
++                    && (orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
++                            || orientation == ActivityInfo.SCREEN_ORIENTATION_NOSENSOR)) {
++                // PW3: on the Kindle every screen follows the grip the reader holds,
++                // upright or upside down. A home screen that asks for no sensor and a
++                // reader that asks for portrait would otherwise stay at 0 degrees
++                // with the device turned over; between the two portraits they turn
++                // with the sensor too (sensorRotation is a portrait one here), unless
++                // the user has locked the rotation.
++                preferredRotation = isAnyPortrait(sensorRotation) ? sensorRotation : lastRotation;
+             } else if (orientation == ActivityInfo.SCREEN_ORIENTATION_LOCKED) {
+                 // Application just wants to remain locked in the last rotation.
+                 preferredRotation = lastRotation;

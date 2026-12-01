@@ -1,0 +1,87 @@
+From: Oasis 1 port
+Subject: [duet] a reader that handles rotation is not relaunched for it
+
+YES24's e-book reader (com.yes24.ebook.einkstore, versionCode 201) handles a
+rotation in its EPUB viewer itself -- its manifest names orientation and
+screenSize -- but leaves out smallestScreenSize, which a rotation changes too.
+So every rotation relaunches the viewer, and RIDI PAPER PRO's port found that a
+relaunched viewer restores its retained EPUB fragments before onCreate has set
+up what they use (INO-33/ridi-paper-pro-android-patches, frameworks/base.patch:
+ActivityInfo.getRealConfigChanged(int) and its two callers).
+
+ActivityInfo.getRealConfigChanged(int changes) is that check, ported as it is:
+for that package, that activity and that version only, and only when the change
+is a rotation the activity already declares, the size class change that comes
+with it counts as handled. ActivityRecord.shouldRelaunchLocked() and
+ActivityThread ask the same method with the same change, so the activity
+manager and the application agree on whether the activity is relaunched.
+
+RIDI gates it on ro.ridi.eink_mode; here it is ro.duet.reader_app_compat,
+default false, set by duet.mk.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/core/java/android/app/ActivityThread.java b/core/java/android/app/ActivityThread.java
+index 39ebe8e..b4fc1c9 100644
+--- a/core/java/android/app/ActivityThread.java
++++ b/core/java/android/app/ActivityThread.java
+@@ -4891,7 +4891,7 @@ public final class ActivityThread {
+                 // this activity doesn't handle any of the config changes, then don't bother
+                 // calling onConfigurationChanged as we're going to destroy it.
+                 if (!mUpdatingSystemConfig
+-                        || (~activity.mActivityInfo.getRealConfigChanged() & diff) == 0
++                        || (~activity.mActivityInfo.getRealConfigChanged(diff) & diff) == 0
+                         || !REPORT_TO_ACTIVITY) {
+                     shouldChangeConfig = true;
+                 }
+diff --git a/core/java/android/content/pm/ActivityInfo.java b/core/java/android/content/pm/ActivityInfo.java
+index e0c3f75..ffa99fd 100644
+--- a/core/java/android/content/pm/ActivityInfo.java
++++ b/core/java/android/content/pm/ActivityInfo.java
+@@ -847,6 +847,33 @@ public class ActivityInfo extends ComponentInfo
+                 : configChanges;
+     }
+ 
++    /**
++     * getRealConfigChanged() for a change that differs in {@code changes}: the same,
++     * except for one reader application on a product with ro.duet.reader_app_compat.
++     * @hide
++     */
++    public int getRealConfigChanged(int changes) {
++        int handled = getRealConfigChanged();
++        // PW3, after RIDI PAPER PRO's port: YES24's e-book reader (versionCode 201)
++        // handles rotation itself in its EPUB viewer, but its manifest leaves out
++        // smallestScreenSize, so every rotation relaunches the viewer, and a relaunched
++        // viewer restores its retained EPUB fragments before onCreate has set up what
++        // they use. Only the size class change that comes with a rotation is added; the
++        // activity manager and the application both ask here, so they agree on whether
++        // the activity is relaunched.
++        if ((changes & CONFIG_ORIENTATION) != 0
++                && (changes & CONFIG_SMALLEST_SCREEN_SIZE) != 0
++                && (handled & (CONFIG_ORIENTATION | CONFIG_SCREEN_SIZE))
++                        == (CONFIG_ORIENTATION | CONFIG_SCREEN_SIZE)
++                && applicationInfo.versionCode == 201
++                && "com.yes24.ebook.einkstore".equals(packageName)
++                && "com.keph.crema.lunar.ui.viewer.epub.CremaEPUBActivity".equals(name)
++                && android.os.SystemProperties.getBoolean("ro.duet.reader_app_compat", false)) {
++            handled |= CONFIG_SMALLEST_SCREEN_SIZE;
++        }
++        return handled;
++    }
++
+     /**
+      * Bit mask of kinds of configuration changes that this activity
+      * can handle itself (without being restarted by the system).
+diff --git a/services/core/java/com/android/server/am/ActivityRecord.java b/services/core/java/com/android/server/am/ActivityRecord.java
+index 55cf88c..6cfe240 100644
+--- a/services/core/java/com/android/server/am/ActivityRecord.java
++++ b/services/core/java/com/android/server/am/ActivityRecord.java
+@@ -2536,7 +2536,7 @@ final class ActivityRecord extends ConfigurationContainer implements AppWindowCo
+      *        call to getConfigurationChanges.
+      */
+     private boolean shouldRelaunchLocked(int changes, Configuration changesConfig) {
+-        int configChanged = info.getRealConfigChanged();
++        int configChanged = info.getRealConfigChanged(changes);
+         boolean onlyVrUiModeChanged = onlyVrUiModeChanged(changes, changesConfig);
+ 
+         // Override for apps targeting pre-O sdks

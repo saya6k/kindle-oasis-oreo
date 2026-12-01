@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] ptrace, proc: a thread may reach its own process's /proc/self/fd
 
 Backport of mainline 96d0df79f264 ("proc: make proc_fd_permission()

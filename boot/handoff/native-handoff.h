@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_CONTROLLED_HANDOFF
+#ifndef DUET_CONTROLLED_HANDOFF
 #error "Explicit controlled-candidate build required"
 #endif
 #if !PWS_STOCK && PWS_PROFILE != 2
@@ -66,8 +66,8 @@ static int target_matches(const struct store *s)
 static int native_prepare(struct store *s)
 {
     struct tr_parameters *p;void *control;u32 i;
-    unsigned int blob=pw3_transition_end-pw3_transition_start;
-    unsigned int param=pw3_transition_params-pw3_transition_start;
+    unsigned int blob=duet_transition_end-duet_transition_start;
+    unsigned int param=duet_transition_params-duet_transition_start;
     if(s->state!=PWS_PREPARED || !target_matches(s))return -EPERM;
     if(TARGET_FOOTPRINT_END>PHYS_OFFSET+64u*1024u*1024u)return -EUCLEAN;
     if(blob>PAGE_SIZE || param+sizeof(*p)>blob || audit_plan(s))return -EUCLEAN;
@@ -76,7 +76,7 @@ static int native_prepare(struct store *s)
 #if PWS_PROFILE == 2
     native_stack=page_address(s->allocations[s->control_first+1].page);
 #endif
-    memcpy(control,pw3_transition_start,blob);p=(void *)((u8 *)control+param);memset(p,0,sizeof(*p));
+    memcpy(control,duet_transition_start,blob);p=(void *)((u8 *)control+param);memset(p,0,sizeof(*p));
     p->list=owned_phys(s,s->list_first);p->entry=destination(0);p->machine=TARGET_MACHINE;p->atags=destination(1);
     p->ram_start=PHYS_OFFSET;p->ram_end=PHYS_OFFSET+512u*1024u*1024u;
     p->budget=s->list_entries;p->control=owned_phys(s,s->control_first);p->nr_segments=PWS_SLOTS;p->expected_pages=s->control_first;
@@ -100,7 +100,7 @@ static int native_sample(void)
     __asm__ volatile("mrc p15,0,%0,c10,c2,1":"=r"(nmrr));
     __asm__ volatile("mrc p15,0,%0,c3,c0,0":"=r"(dacr));
     native_report.irq_fiq_masked=(cpsr&0xff)==0xd3;
-    native_report.cpu_profile_valid=native_report.irq_fiq_masked && pw3_identity_profile(sctlr,prrr,nmrr) && !ttbcr && (sctlr&0x1005)==0x1005 && !(sctlr&0x22000000) && (dacr&3)==1;
+    native_report.cpu_profile_valid=native_report.irq_fiq_masked && duet_identity_profile(sctlr,prrr,nmrr) && !ttbcr && (sctlr&0x1005)==0x1005 && !(sctlr&0x22000000) && (dacr&3)==1;
 #if PWS_STOCK
     native_report.cpu_profile_valid&=midr==0x412fc09au && prrr==0x000a81a8u && nmrr==0x40e040e0u;
     for(i=0;i<7;i++)ccgr[i]=readl(native_ccm+0x68+i*4);
@@ -169,13 +169,13 @@ static int native_core_suspend(void)
     native_backend.expected_thread_info=(u32)task_thread_info(native_owner);
     native_report.backend_check_performed=1;
 #if PWS_PROFILE == 2
-    if(native_test_stack)rc=pws_call_on_stack(pw3_cache_backend_check,&native_backend,(u8 *)native_stack+PAGE_SIZE);
+    if(native_test_stack)rc=pws_call_on_stack(duet_cache_backend_check,&native_backend,(u8 *)native_stack+PAGE_SIZE);
     else
 #endif
-    rc=pw3_cache_backend_check(&native_backend);
+    rc=duet_cache_backend_check(&native_backend);
     native_report.backend_result=rc;
     if(rc){native_report.callback_rejected=1;if(!native_commit)rc=0;goto out;}
-    if(native_commit){rc=pw3_cache_backend(&native_backend);native_report.backend_result=rc;}
+    if(native_commit){rc=duet_cache_backend(&native_backend);native_report.backend_result=rc;}
 out:
     preempt_enable();__asm__ volatile("msr cpsr_c,%0"::"r"(flags):"memory","cc");return rc;
 }

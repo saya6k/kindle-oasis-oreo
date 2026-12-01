@@ -12,8 +12,8 @@
 # three tests stopped running for weeks and nothing said so. This is that build,
 # written down.
 set -euo pipefail
-[[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
-ROOT=/home/builder/pw3-build
+[[ "$(uname -s)" == Linux && "$(hostname)" == lima-duet ]] || exit 1
+ROOT=/home/builder/duet-build
 SRC="$ROOT/linux-loader-stage"
 OUT="$ROOT/out-loader-stage"
 ART=/mnt/build-share/loader-stage-kernel
@@ -42,7 +42,7 @@ for name in ['zImage', 'kernel.config', 'patches.json']:
     assert got == proof['sha256'][name], 'The smoke kernel result does not describe ' + name
 assert proof['kernel_interface_suite_passed'], 'The smoke kernel did not pass its suite'
 here = {e['name']: e['sha256'] for e in
-        json.loads((source / '.pw3-applied-patches.json').read_text())}
+        json.loads((source / '.duet-applied-patches.json').read_text())}
 test_only = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(Path('/mnt/port/patches/test-kernel').glob('*.patch'))}
 for name in test_only:
@@ -83,18 +83,18 @@ python3 /mnt/port/tools/make-test-kernel-config.py --profile loader-stage \
   --output "$ROOT/loader-stage.config"
 signature_files=("$ROOT/loader-stage.config" "$OUT/.config" /mnt/port/tools/merge-kconfig.py)
 signature=$(python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}")
-if [[ ! -f "$OUT/.pw3-config-signature" ]] || [[ "$signature" != "$(cat "$OUT/.pw3-config-signature")" ]]; then
+if [[ ! -f "$OUT/.duet-config-signature" ]] || [[ "$signature" != "$(cat "$OUT/.duet-config-signature")" ]]; then
   python3 /mnt/port/tools/merge-kconfig.py "$OUT/.config" "$ROOT/loader-stage.config"
   make -C "$SRC" O="$OUT" oldnoconfig
   python3 /mnt/port/tools/merge-kconfig.py --check "$OUT/.config" "$ROOT/loader-stage.config"
-  python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}" > "$OUT/.pw3-config-signature"
+  python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}" > "$OUT/.duet-config-signature"
 fi
 python3 /mnt/port/tools/merge-kconfig.py --check "$OUT/.config" "$ROOT/loader-stage.config"
 # `modules` for Module.symvers: boot/build_module.py builds against this output.
 make -C "$SRC" O="$OUT" -j3 zImage modules
 cp "$OUT/arch/arm/boot/zImage" "$ART/zImage"
 cp "$OUT/.config" "$ART/kernel.config"
-cp "$SRC/.pw3-applied-patches.json" "$ART/patches.json"
+cp "$SRC/.duet-applied-patches.json" "$ART/patches.json"
 cp "$SMOKE/result.json" "$ART/base-proof.json"
 python3 - "$ART" "$SRC" "$OUT" <<'PY'
 import hashlib, json, sys

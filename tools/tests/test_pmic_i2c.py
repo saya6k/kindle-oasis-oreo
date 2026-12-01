@@ -102,7 +102,7 @@ def main():
     bodies = {label: '\n\n'.join(extract(path.read_text(), name) for name in names)
               for label, path in [('before',args.before),('after',args.after)]}
     results = []
-    with tempfile.TemporaryDirectory(prefix='pw3-pmic-helpers-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='duet-pmic-helpers-') as temporary:
         root=Path(temporary)
         for label, strict in [('before',False),('after',False),('after',True)]:
             case=label + ('-strict' if strict else '-legacy')

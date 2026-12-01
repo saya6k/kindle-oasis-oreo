@@ -19,10 +19,10 @@
  * enumeration alone is 1,476 of those lines; the storage this project writes
  * to is mmc0/mmcblk0.
  *
- * `pw3-` is a prefix, not a tag: it is what this project's own patches and
+ * `duet-` is a prefix, not a tag: it is what this project's own patches and
  * programs print under, so a diagnostic that is added later is in the log that
  * gets read instead of being dropped by a list nobody remembered to extend.
- * Patch 1046 prints the cable and the pull-up under `pw3-usb:`, and that is
+ * Patch 1046 prints the cable and the pull-up under `duet-usb:`, and that is
  * exactly what was missing from the one log that mattered. A tag of ours that
  * does not print its own fixed text goes in DENY below, which is checked first;
  * the identifier check is the second gate either way. */
@@ -30,7 +30,7 @@ static const char *const ALLOW[] = {
 	"PM:", "suspend debug", "add wake up", "remove wake up",	/* the suspend path the handover rides on */
 	"otg udc vbus", "fsl-usb2-udc", "g_file_storage",		/* the cable: a computer on it stops the start */
 	"android_usb", "g_android",					/* and, under Android, the gadget on it */
-	"pw3-",								/* every line this project prints itself (see below) */
+	"duet-",								/* every line this project prints itself (see below) */
 	"mmc0", "mmcblk", "sdhci", "emmc", "EXT3-fs", "EXT4-fs",	/* the storage the images are on */
 	"mxc_epdc", "imx_epdc",						/* the panel */
 	"KERNEL: I pmic:",						/* the stock power events: charger, power button */
@@ -61,26 +61,26 @@ static const char *const ALLOW[] = {
 };
 
 /* Printed by this project and still not a line to hand on. This list is a
- * whitelist -- a `pw3-` tag is handed on only by being named here -- and
- * `pw3-boot-report` is not named for two reasons that have both moved. It used
+ * whitelist -- a `duet-` tag is handed on only by being named here -- and
+ * `duet-boot-report` is not named for two reasons that have both moved. It used
  * to relay up to four whole warning and error lines out of logcat, whose text
  * is whatever an application wrote: a file name, an address, a URL. On
  * 2026-10-29 that became counts per tag, from a fixed list of thirteen names
  * (BootReport.cpp, Relevant()), and the same day the kernel-log sink it wrote
- * to went with androidboot.pw3.diag, so the tag now reaches no kernel log at
+ * to went with androidboot.duet.diag, so the tag now reaches no kernel log at
  * all. It stays out because nothing has to be let in, not because its content
  * is still private; whoever opens that sink again decides then. Every other
- * `pw3-` tag prints this project's own fixed text and numbers, which
+ * `duet-` tag prints this project's own fixed text and numbers, which
  * tools/tests/test_klog_tags.py holds to. */
 static const char *const DENY[] = {
-	"pw3-boot-report",
+	"duet-boot-report",
 };
 
 /* The one diagnostic this project cannot print for itself.
  *
  * V65 installed and then refused to start, and the reason was an SELinux denial
  * on /dev/block/dm-3: the report area's device is labelled apart from the two
- * image devices so that only pw3_boot_report may write it, and pw3_init_check
+ * image devices so that only duet_boot_report may write it, and duet_init_check
  * had no rule for that label, so its stat() failed and the check reported a
  * mismatch of extents that had nothing to do with the cause. The kernel printed
  * the denial. This list dropped it, and the folder a person hands on therefore
@@ -118,7 +118,7 @@ static int denial(const char *s, size_t rest)
 	/* Our own domains only. */
 	const char *scontext = NULL;
 	for (size_t i = 0; i + 17 <= rest; i++)
-		if (!memcmp(s + i, "scontext=u:r:pw3_", 17)) { scontext = s + i; break; }
+		if (!memcmp(s + i, "scontext=u:r:duet_", 17)) { scontext = s + i; break; }
 	if (!scontext)
 		return 0;
 	/* A bare name has nothing bounding it. */
@@ -188,7 +188,7 @@ static int identifier(const char *s, size_t len)
 	return 0;
 }
 
-int pw3_klog_keep(const char *line, size_t len)
+int duet_klog_keep(const char *line, size_t len)
 {
 	/* "<6>[   32.659546] " -- the level and the timestamp say nothing about
 	 * the device, and skipping them is what makes the list below readable. */
@@ -225,21 +225,21 @@ int pw3_klog_keep(const char *line, size_t len)
 	return 0;
 }
 
-int pw3_report_keep(const char *line, size_t len)
+int duet_report_keep(const char *line, size_t len)
 {
 	return !identifier(line, len);
 }
 
-int pw3_report_write(FILE *stream, const char *text, size_t bytes, unsigned boot,
+int duet_report_write(FILE *stream, const char *text, size_t bytes, unsigned boot,
 		     unsigned *kept, unsigned *left_out)
 {
 	*kept = *left_out = 0;
-	fprintf(stream, "pw3-android-report-v1 boot=%u bytes=%zu\n", boot, bytes);
+	fprintf(stream, "duet-android-report-v1 boot=%u bytes=%zu\n", boot, bytes);
 	for (size_t at = 0; at < bytes;) {
 		size_t end = at;
 		while (end < bytes && text[end] != '\n')
 			end++;
-		if (end > at && pw3_report_keep(text + at, end - at)) {
+		if (end > at && duet_report_keep(text + at, end - at)) {
 			++*kept;
 			fprintf(stream, "%.*s\n", (int)(end - at), text + at);
 		} else if (end > at) {
@@ -247,25 +247,25 @@ int pw3_report_write(FILE *stream, const char *text, size_t bytes, unsigned boot
 		}
 		at = end + 1;
 	}
-	fprintf(stream, "pw3-android-report-v1 kept=%u left_out=%u\n", *kept, *left_out);
-	/* Flushed here for the reason pw3_klog_end gives: until the buffer goes
+	fprintf(stream, "duet-android-report-v1 kept=%u left_out=%u\n", *kept, *left_out);
+	/* Flushed here for the reason duet_klog_end gives: until the buffer goes
 	 * out, "it was written" only means nothing has refused it yet. */
 	return fflush(stream) || ferror(stream) ? -1 : 0;
 }
 
-void pw3_klog_begin(struct pw3_klog_out *out, FILE *stream, const char *source)
+void duet_klog_begin(struct duet_klog_out *out, FILE *stream, const char *source)
 {
 	out->stream = stream;
 	out->kept = out->left_out = 0;
 	out->held = 0;
-	fprintf(stream, "pw3-kernel-log-filtered-v1 source=%s\n", source);
+	fprintf(stream, "duet-kernel-log-filtered-v1 source=%s\n", source);
 }
 
-static void klog_line(struct pw3_klog_out *out)
+static void klog_line(struct duet_klog_out *out)
 {
 	if (!out->held)
 		return;
-	if (pw3_klog_keep(out->line, out->held)) {
+	if (duet_klog_keep(out->line, out->held)) {
 		out->kept++;
 		fprintf(out->stream, "%.*s\n", (int)out->held, out->line);
 	} else {
@@ -274,7 +274,7 @@ static void klog_line(struct pw3_klog_out *out)
 	out->held = 0;
 }
 
-void pw3_klog_feed(struct pw3_klog_out *out, const char *text, size_t len)
+void duet_klog_feed(struct duet_klog_out *out, const char *text, size_t len)
 {
 	for (size_t i = 0; i < len; i++) {
 		char c = text[i];
@@ -285,10 +285,10 @@ void pw3_klog_feed(struct pw3_klog_out *out, const char *text, size_t len)
 	}
 }
 
-int pw3_klog_end(struct pw3_klog_out *out)
+int duet_klog_end(struct duet_klog_out *out)
 {
 	klog_line(out);
-	fprintf(out->stream, "pw3-kernel-log-filtered-v1 kept=%u left_out=%u\n",
+	fprintf(out->stream, "duet-kernel-log-filtered-v1 kept=%u left_out=%u\n",
 		out->kept, out->left_out);
 	/* Flushed here, not left to the caller: a full user store refuses the
 	 * write when the buffer goes out, and a C library is free to keep it
@@ -300,7 +300,7 @@ int pw3_klog_end(struct pw3_klog_out *out)
 
 #define COURTESY_FREE_MIN (1ull << 20)
 
-int pw3_store_has_room(const char *dir, uint64_t wanted, uint64_t *free)
+int duet_store_has_room(const char *dir, uint64_t wanted, uint64_t *free)
 {
 	struct statvfs vfs;
 	if (statvfs(dir, &vfs)) {
@@ -370,7 +370,7 @@ static int remove_run(int parent, const char *name)
 	if (fd < 0)
 		return 0;
 	/* Not while somebody is still writing it. A run holds a shared lock on its
-	 * own folder for as long as it lives (pw3_logs_hold, helper.c), and the
+	 * own folder for as long as it lives (duet_logs_hold, helper.c), and the
 	 * kernel takes that lock back when the process goes, so a folder left by a
 	 * run the OOM killer took is free again and is reclaimed here as before.
 	 * Which folder is whose cannot be decided by name: the names are times, and
@@ -446,7 +446,7 @@ static int remove_run(int parent, const char *name)
 	return gone;
 }
 
-int pw3_logs_hold(int fd, const char *path)
+int duet_logs_hold(int fd, const char *path)
 {
 	/* A refusal is one of two different things, and they are not retried the
 	 * same way. EWOULDBLOCK is a rotation holding this folder: it may go on to
@@ -496,7 +496,7 @@ int pw3_logs_hold(int fd, const char *path)
 #define KEEP_MAX 16
 
 /* The counter in one folder's report, taken from the whole header line that
- * pw3_report_write prints above -- the trailing newline has to be there. A
+ * duet_report_write prints above -- the trailing newline has to be there. A
  * report cut short by a flat battery can end at `boot=1` of `boot=12`, and a
  * parse that stopped at the first field read that as the counter 1.
  *
@@ -531,14 +531,14 @@ static int report_boot(int parent, const char *folder, const char *leaf, unsigne
 	unsigned value;
 	unsigned long long bytes;
 	char tail = 0;
-	if (sscanf(line, "pw3-android-report-v1 boot=%u bytes=%llu%c", &value, &bytes, &tail) != 3 || tail != '\n')
+	if (sscanf(line, "duet-android-report-v1 boot=%u bytes=%llu%c", &value, &bytes, &tail) != 3 || tail != '\n')
 		return 0;
 	(void)bytes;
 	*boot = value;
 	return 1;
 }
 
-const char *pw3_logs_start_word(int found, unsigned before, unsigned now)
+const char *duet_logs_start_word(int found, unsigned before, unsigned now)
 {
 	if (found < 0)
 		return "unknown";
@@ -547,7 +547,7 @@ const char *pw3_logs_start_word(int found, unsigned before, unsigned now)
 	return before < now ? "reported" : "no_new_report";
 }
 
-int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, unsigned *boot)
+int duet_logs_report_max(const char *dir, const char *current, const char *leaf, unsigned *boot)
 {
 	if (!boot || !leaf || strchr(leaf, '/'))
 		return -1;
@@ -596,7 +596,7 @@ int pw3_logs_report_max(const char *dir, const char *current, const char *leaf, 
 	return failed ? -1 : found;
 }
 
-int pw3_logs_rotate(const char *dir, const char *current, unsigned keep)
+int duet_logs_rotate(const char *dir, const char *current, unsigned keep)
 {
 	char newest[KEEP_MAX][81];
 	unsigned held = 0;

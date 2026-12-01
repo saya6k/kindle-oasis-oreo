@@ -18,11 +18,11 @@ if 'native_finish_cpu' in syms:
  artifacts['legacy_finish_disassembly']=body('native_finish_cpu')
  checks['c_cache_disable_function_removed']=False
 else:checks['c_cache_disable_function_removed']=True
-for name in ['pw3_cache_finish_and_enter','sim_flush_dcache_all','pw3_enter_private_mapping','pw3_cache_backend_check']:
+for name in ['duet_cache_finish_and_enter','sim_flush_dcache_all','duet_enter_private_mapping','duet_cache_backend_check']:
  checks[name+'_present']=name in syms
  if name in syms:artifacts[name]=body(name)
-if all(checks.get(n+'_present') for n in ['pw3_cache_finish_and_enter','sim_flush_dcache_all','pw3_enter_private_mapping','pw3_cache_backend_check']):
- finish=instructions(artifacts['pw3_cache_finish_and_enter']);raw=instructions(artifacts['sim_flush_dcache_all']);entry=instructions(artifacts['pw3_enter_private_mapping']);check=instructions(artifacts['pw3_cache_backend_check'])
+if all(checks.get(n+'_present') for n in ['duet_cache_finish_and_enter','sim_flush_dcache_all','duet_enter_private_mapping','duet_cache_backend_check']):
+ finish=instructions(artifacts['duet_cache_finish_and_enter']);raw=instructions(artifacts['sim_flush_dcache_all']);entry=instructions(artifacts['duet_enter_private_mapping']);check=instructions(artifacts['duet_cache_backend_check'])
  checks['finish_and_entry_are_stackless']=not any(re.search(r'\bsp\b|\b(push|pop)\b',x) for x in finish+entry)
  checks['final_clean_body_has_no_stack_or_stores']=not any(re.search(r'\bsp\b|^(push|pop|str|stm)',x) for x in raw)
  checks['raw_clean_preserves_entry_registers']=not any(re.search(r'\br[68]\b',x) for x in raw)
@@ -31,7 +31,7 @@ if all(checks.get(n+'_present') for n in ['pw3_cache_finish_and_enter','sim_flus
  if len(points)==1:
   cut=points[0];checks['no_memory_or_call_after_disable']=not any(re.search(r'\bsp\b|^(ldr|ldm|str|stm|push|pop|bl\b|blx\b)',x) for x in finish[cut+1:])
   calls=[x for x in finish[:cut] if re.match(r'bl\s',x)];checks['last_clean_precedes_disable']=len(calls)==1 and '<sim_flush_dcache_all>' in calls[0]
-  checks['tail_enters_private_mapping']=bool(re.search(r'^b\s.*<pw3_enter_private_mapping>',finish[-1]))
+  checks['tail_enters_private_mapping']=bool(re.search(r'^b\s.*<duet_enter_private_mapping>',finish[-1]))
  checks['pure_backend_validator_has_no_calls']=not any(re.match(r'blx?\s',x) for x in check)
  if a.profile=='stock':checks['physical_binary_has_no_private_stack_switch']='pws_call_on_stack' not in syms
 r={'schema':1,'passed':bool(checks) and all(checks.values()),'profile':a.profile,'module_sha256':hashlib.sha256(a.module.read_bytes()).hexdigest(),'checks':checks,'scope':'Actual compiled ARM instructions and symbols. Does not simulate physical data caches or prove the cause of the prior reset.'}

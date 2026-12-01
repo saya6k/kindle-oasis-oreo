@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_NATIVE_ABI_H
-#define PW3_NATIVE_ABI_H
+#ifndef DUET_NATIVE_ABI_H
+#define DUET_NATIVE_ABI_H
 #include "stage_abi.h"
 #define PWS_NATIVE_PROBE _IO('W',0x71)
 #define PWS_NATIVE_COMMIT _IO('W',0x72)

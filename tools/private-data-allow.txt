@@ -1,7 +1,7 @@
 # Harmless hits of tools/check-private-data.py: PATH-GLOB<TAB>TEXT (TEXT is part of the hit).
 # Upstream authors' addresses in imported kernel and AOSP sources are public and stay as they are.
 patches/android-core/*	@
-patches/aosp-bionic/0002-pw3-notices-of-libdl-libm-linker.patch	@
+patches/aosp-bionic/0002-*-notices-of-libdl-libm-linker.patch	@
 # Contact addresses inside public root certificates (subject emailAddress of CAs).
 patches/aosp-ca-certificates/*	@
 # The scanner's own patterns and a test fixture that is not a key.

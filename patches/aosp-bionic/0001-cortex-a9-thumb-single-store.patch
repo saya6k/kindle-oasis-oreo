@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] cortex-a9: use STR for a single-register store in Thumb mode
 
 The no-writeback STMIA form assembles as T32 with one register, which is

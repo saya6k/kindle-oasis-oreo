@@ -295,18 +295,18 @@ static int download(void *ctx, const char *url, const char *part, const char *ca
 static void show(void *ctx, enum inst_step step, uint64_t done, uint64_t total)
 {
 	struct kindle *k = ctx;
-	static const enum pw3_screen screens[] = {
-		[INST_STEP_CHECK] = PW3_SCREEN_CHECK, [INST_STEP_DOWNLOAD] = PW3_SCREEN_DOWNLOAD,
-		[INST_STEP_VERIFY] = PW3_SCREEN_VERIFY, [INST_STEP_SYSTEM] = PW3_SCREEN_SYSTEM,
-		[INST_STEP_DATA] = PW3_SCREEN_DATA, [INST_STEP_REPAIR] = PW3_SCREEN_REPAIR,
+	static const enum duet_screen screens[] = {
+		[INST_STEP_CHECK] = DUET_SCREEN_CHECK, [INST_STEP_DOWNLOAD] = DUET_SCREEN_DOWNLOAD,
+		[INST_STEP_VERIFY] = DUET_SCREEN_VERIFY, [INST_STEP_SYSTEM] = DUET_SCREEN_SYSTEM,
+		[INST_STEP_DATA] = DUET_SCREEN_DATA, [INST_STEP_REPAIR] = DUET_SCREEN_REPAIR,
 	};
 	/* The array is as long as its largest index, so a step added to install.h
 	 * and not added here would be read from past its end. */
 	if (step < 0 || (size_t)step >= sizeof(screens) / sizeof(screens[0])) {
-		printf("PW3_INSTALL no screen for step %d\n", (int)step);
+		printf("DUET_INSTALL no screen for step %d\n", (int)step);
 		return;
 	}
-	enum pw3_screen id = screens[step];
+	enum duet_screen id = screens[step];
 	int permille = step == INST_STEP_CHECK || step == INST_STEP_REPAIR ? -1 : total ? (int)(done * 1000 / total) : 0;
 	long long t = monotonic_ms();
 	/* A new screen at once; the same screen when a whole percent more is done,
@@ -323,13 +323,13 @@ static void show(void *ctx, enum inst_step step, uint64_t done, uint64_t total)
 	k->shown_screen = id;
 	k->shown_permille = permille;
 	if (screen_show(k->screen, id, permille, 0))
-		printf("PW3_INSTALL cannot show screen %d\n", (int)id);
+		printf("DUET_INSTALL cannot show screen %d\n", (int)id);
 }
 
 static void log_line(void *ctx, const char *line)
 {
 	(void)ctx;
-	printf("PW3_INSTALL %s\n", line);
+	printf("DUET_INSTALL %s\n", line);
 	fflush(stdout);
 }
 
@@ -370,7 +370,7 @@ void kindle_keep_awake(struct kindle *k)
 		snprintf(k->awake_before, sizeof(k->awake_before), "0");
 	char *argv[] = { LIPC_SET, "com.lab126.powerd", "preventScreenSaver", "1", NULL };
 	k->awake_changed = !run(argv, NULL, 0);
-	printf("PW3_INSTALL screen saver held: %d (was %s)\n", k->awake_changed, k->awake_before);
+	printf("DUET_INSTALL screen saver held: %d (was %s)\n", k->awake_changed, k->awake_before);
 }
 
 void kindle_restore_awake(struct kindle *k)
@@ -379,25 +379,25 @@ void kindle_restore_awake(struct kindle *k)
 		return;
 	char *argv[] = { LIPC_SET, "com.lab126.powerd", "preventScreenSaver", k->awake_before, NULL };
 	if (run(argv, NULL, 0))
-		printf("PW3_INSTALL cannot restore preventScreenSaver=%s\n", k->awake_before);
+		printf("DUET_INSTALL cannot restore preventScreenSaver=%s\n", k->awake_before);
 	k->awake_changed = 0;
 }
 
 int kindle_show_error(struct kindle *k, const struct inst_result *r)
 {
-	static const struct { enum inst_code code; enum pw3_screen screen; } map[] = {
-		{ INST_E_LOW_BATTERY, PW3_SCREEN_E102 }, { INST_E_RUNNING, PW3_SCREEN_E103 },
-		{ INST_E_DOWNLOAD, PW3_SCREEN_E201 }, { INST_E_OFFLINE, PW3_SCREEN_E202 }, { INST_E_CLOCK, PW3_SCREEN_E203 },
-		{ INST_E_PAYLOAD_BAD, PW3_SCREEN_E302 }, { INST_E_RELEASE, PW3_SCREEN_E303 },
-		{ INST_E_DATA_FORMAT, PW3_SCREEN_E304 }, { INST_E_NO_SPACE, PW3_SCREEN_E401 }, { INST_E_IO, PW3_SCREEN_E402 },
-		{ INST_E_MEMORY, PW3_SCREEN_E403 }, { INST_E_FAT_CROSS, PW3_SCREEN_E404 },
+	static const struct { enum inst_code code; enum duet_screen screen; } map[] = {
+		{ INST_E_LOW_BATTERY, DUET_SCREEN_E102 }, { INST_E_RUNNING, DUET_SCREEN_E103 },
+		{ INST_E_DOWNLOAD, DUET_SCREEN_E201 }, { INST_E_OFFLINE, DUET_SCREEN_E202 }, { INST_E_CLOCK, DUET_SCREEN_E203 },
+		{ INST_E_PAYLOAD_BAD, DUET_SCREEN_E302 }, { INST_E_RELEASE, DUET_SCREEN_E303 },
+		{ INST_E_DATA_FORMAT, DUET_SCREEN_E304 }, { INST_E_NO_SPACE, DUET_SCREEN_E401 }, { INST_E_IO, DUET_SCREEN_E402 },
+		{ INST_E_MEMORY, DUET_SCREEN_E403 }, { INST_E_FAT_CROSS, DUET_SCREEN_E404 },
 	};
-	enum pw3_screen id = PW3_SCREEN_E402;
+	enum duet_screen id = DUET_SCREEN_E402;
 	for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); i++)
 		if (map[i].code == r->code)
 			id = map[i].screen;
 	if (screen_show(k->screen, id, -1, (r->short_bytes + 999999) / 1000000)) {
-		printf("PW3_INSTALL cannot show the error screen\n");
+		printf("DUET_INSTALL cannot show the error screen\n");
 		return 0;
 	}
 	return 1;
@@ -724,10 +724,10 @@ void kindle_take_touch(void)
 		return;
 	const int r = touch_take(down);
 	if (r > 0)
-		printf("PW3_INSTALL touch screen taken for the run (%d device(s))\n", touch.n);
+		printf("DUET_INSTALL touch screen taken for the run (%d device(s))\n", touch.n);
 	else if (r < 0) {
 		touch.refused = 1;
-		printf("PW3_INSTALL touch screen could not be taken for the run\n");
+		printf("DUET_INSTALL touch screen could not be taken for the run\n");
 	}
 }
 
@@ -765,7 +765,7 @@ void kindle_hold_screen(volatile sig_atomic_t *stop)
 	const pid_t parent = getppid();
 	int down[HOLD_MAX_DEVICES] = {0};
 	if (parent == 1) {
-		printf("PW3_INSTALL screen not held: the script that ran this is gone\n");
+		printf("DUET_INSTALL screen not held: the script that ran this is gone\n");
 		touch_release(down);
 		return;
 	}
@@ -773,7 +773,7 @@ void kindle_hold_screen(volatile sig_atomic_t *stop)
 	 * reader. A request to stop is, and *stop is only ever set by one. */
 	alarm(0);
 	if (!touch_open()) {
-		printf("PW3_INSTALL screen not held: no touch screen with BTN_TOUCH\n");
+		printf("DUET_INSTALL screen not held: no touch screen with BTN_TOUCH\n");
 		return;
 	}
 	/* What a sleep is told by, taken at the start: a sleep is only seen
@@ -782,7 +782,7 @@ void kindle_hold_screen(volatile sig_atomic_t *stop)
 	 * frozen; so there is no wait. */
 	struct hold_clocks at;
 	if (!read_clocks(&at)) {
-		printf("PW3_INSTALL screen not held: the clocks could not be read together\n");
+		printf("DUET_INSTALL screen not held: the clocks could not be read together\n");
 		touch_release(down);
 		return;
 	}
@@ -863,6 +863,6 @@ void kindle_hold_screen(volatile sig_atomic_t *stop)
 		}
 	}
 	touch_release(down);
-	printf("PW3_INSTALL screen held %lld ms on %d device(s)%s, until %s; waited %d time(s) for a touch to end\n",
+	printf("DUET_INSTALL screen held %lld ms on %d device(s)%s, until %s; waited %d time(s) for a touch to end\n",
 	       clock_ms(CLOCK_MONOTONIC) - start, n, held_for_the_run ? " held since the run began" : "", why, waits);
 }

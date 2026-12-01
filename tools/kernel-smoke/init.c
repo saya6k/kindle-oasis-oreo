@@ -36,9 +36,9 @@ __attribute__((noreturn)) static void finish(void) {
     pid_t child = fork();
     if (!child) {
         reboot(RB_POWER_OFF);
-        perror("test poweroff"); puts("PW3_KERNEL_SMOKE_FAIL"); _exit(2);
+        perror("test poweroff"); puts("DUET_KERNEL_SMOKE_FAIL"); _exit(2);
     }
-    if (child < 0) { perror("poweroff fork"); puts("PW3_KERNEL_SMOKE_FAIL"); }
+    if (child < 0) { perror("poweroff fork"); puts("DUET_KERNEL_SMOKE_FAIL"); }
     for (;;) pause();
 }
 int main(void) {
@@ -49,20 +49,20 @@ int main(void) {
     if (mount("proc", "/proc", "proc", 0, NULL) ||
         mount("sysfs", "/sys", "sysfs", 0, NULL) ||
         mount("devtmpfs", "/dev", "devtmpfs", 0, NULL)) {
-        perror("test mounts"); puts("PW3_KERNEL_SMOKE_FAIL");
+        perror("test mounts"); puts("DUET_KERNEL_SMOKE_FAIL");
         finish();
     }
     // Diskless test VM only: Binder's quota regression reads its own stats.
     mkdir("/sys/kernel/debug", 0700);
     if (mount("debugfs", "/sys/kernel/debug", "debugfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL)) {
-        perror("test debugfs mount"); puts("PW3_KERNEL_SMOKE_FAIL");
+        perror("test debugfs mount"); puts("DUET_KERNEL_SMOKE_FAIL");
         finish();
     }
-    puts("KERNEL_TEST_PLATFORM=vexpress-a9; NOT_PW3_HARDWARE");
+    puts("KERNEL_TEST_PLATFORM=vexpress-a9; NOT_DUET_HARDWARE");
     const char *programs[] = {"/platform-smoke", "/seccomp-smoke", "/alarmfd-smoke",
         "/namespace-hidepid-smoke", "/binder-sg-smoke", "/binder-hardening-smoke", "/network-wire-selftest", "/network-smoke", "/network-gid-smoke", "/inet-permission-smoke", "/filecaps-smoke", "/aslr-smoke", "/siginfo-smoke", "/process-vm-smoke", "/thread-procfd-smoke"};
     int failures = 0;
     for (size_t i = 0; i < sizeof(programs)/sizeof(programs[0]); ++i) failures += run(programs[i]);
-    puts(failures ? "PW3_KERNEL_SMOKE_FAIL" : "PW3_KERNEL_SMOKE_PASS");
+    puts(failures ? "DUET_KERNEL_SMOKE_FAIL" : "DUET_KERNEL_SMOKE_PASS");
     finish();
 }

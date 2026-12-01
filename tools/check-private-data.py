@@ -215,7 +215,7 @@ def history_items(pairs):
         proc.wait()
 
 
-HELPER_MARKER = b'\n__PW3_FIRST_KERNEL_HELPER_BASE64__\n'
+HELPER_MARKER = b'\n__DUET_FIRST_KERNEL_HELPER_BASE64__\n'
 
 
 def is_text(block):

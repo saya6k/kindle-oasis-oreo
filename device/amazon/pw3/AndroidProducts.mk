@@ -1,1 +1,0 @@
-PRODUCT_MAKEFILES := $(LOCAL_DIR)/pw3.mk

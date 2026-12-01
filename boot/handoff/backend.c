@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#ifndef PW3_CONTROLLED_HANDOFF
+#ifndef DUET_CONTROLLED_HANDOFF
 #error "Only the controlled handoff candidate may link this file"
 #endif
 #include <linux/thread_info.h>
@@ -8,7 +8,7 @@
 #if PWS_PROFILE == 3
 #include <asm/memory.h>
 #endif
-int pw3_cache_backend_check(const struct cache_backend *b)
+int duet_cache_backend_check(const struct cache_backend *b)
 {
     tr_u32 sctlr, ttbcr, ttbr, cpsr, dacr, prrr, nmrr, pc, sp, i;
     if (!b || !b->original || !b->private || !b->flush_inner ||
@@ -30,7 +30,7 @@ int pw3_cache_backend_check(const struct cache_backend *b)
      * Normal non-cacheable memory. Strongly-ordered instruction fetch is
      * architecturally unpredictable. The new TTBR uses uncached walks. */
     if (ttbcr || ((ttbr & 0x3fff)!=0 && (ttbr & 0x3fff)!=0x59) ||
-        (sctlr & 0x22000000) || !pw3_identity_profile(sctlr,prrr,nmrr) ||
+        (sctlr & 0x22000000) || !duet_identity_profile(sctlr,prrr,nmrr) ||
         (dacr & 3) != 1 || (cpsr & 0xff) != 0xd3) return -3;
     if ((sctlr & 0x1005) != 0x1005) return -4;
 #if PWS_PROFILE == 3
@@ -41,7 +41,7 @@ int pw3_cache_backend_check(const struct cache_backend *b)
         ((b->original[sp >> 20] & 3) != 1 && (b->original[sp >> 20] & 3) != 2)) return -5;
     i=b->physical_control >> 20;
     if (i < (tr_u32)(PAGE_OFFSET >> 20) || i >= (tr_u32)((PAGE_OFFSET + 512u*1024u*1024u) >> 20) ||
-        b->private[i]!=((i<<20)|PW3_IDENTITY_SECTION)) return -5;
+        b->private[i]!=((i<<20)|DUET_IDENTITY_SECTION)) return -5;
     {
         tr_u32 j;
         for (j=(tr_u32)MODULES_VADDR >> 20;j<4096;++j)
@@ -58,13 +58,13 @@ int pw3_cache_backend_check(const struct cache_backend *b)
      * The caller separately owns all pages and checks the complete copy plan.
      */
     i=b->physical_control >> 20;
-    if (i>=0xbf0 || b->private[i]!=((i<<20)|PW3_IDENTITY_SECTION)) return -5;
+    if (i>=0xbf0 || b->private[i]!=((i<<20)|DUET_IDENTITY_SECTION)) return -5;
     return 0;
 #endif
 }
-int pw3_cache_backend(const struct cache_backend *b)
+int duet_cache_backend(const struct cache_backend *b)
 {
-    int rc=pw3_cache_backend_check(b);
+    int rc=duet_cache_backend_check(b);
     if(rc)return rc;
     /* Linux cache callbacks touch current_thread_info and may write the
      * stack. Keep the real task stack and L1 enabled until they all return. */
@@ -74,5 +74,5 @@ int pw3_cache_backend(const struct cache_backend *b)
     b->invalidate_outer();
     /* This assembly entry performs the final L1 clean before disabling it.
      * It never reads/writes a stack or returns through a C epilogue. */
-    pw3_cache_finish_and_enter(b->physical_control,b->physical_pgdir);
+    duet_cache_finish_and_enter(b->physical_control,b->physical_pgdir);
 }

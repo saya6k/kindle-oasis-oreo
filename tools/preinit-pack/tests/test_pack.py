@@ -3,9 +3,9 @@
 import base64, gzip, hashlib, importlib.util, json, stat, struct, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('pw3_pack',ROOT/'pack.py');m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
+spec=importlib.util.spec_from_file_location('duet_pack',ROOT/'pack.py');m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
 class PackerTests(unittest.TestCase):
-    def setUp(self):self.tmp=tempfile.TemporaryDirectory(prefix='pw3-pack-format-test-');self.root=Path(self.tmp.name)
+    def setUp(self):self.tmp=tempfile.TemporaryDirectory(prefix='duet-pack-format-test-');self.root=Path(self.tmp.name)
     def tearDown(self):self.tmp.cleanup()
     def write(self,path,data):
         p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data if isinstance(data,bytes) else data.encode());return p
@@ -45,12 +45,12 @@ class PackerTests(unittest.TestCase):
         with self.assertRaises(m.Invalid):m.read_ramdisk(p)
 class RamFstabTests(unittest.TestCase):
     def entry(self, data=None, **changes):
-        values = dict(name='fstab.pw3', mode=stat.S_IFREG|0o644,
+        values = dict(name='fstab.duet', mode=stat.S_IFREG|0o644,
                       data=data if data is not None else b'tmpfs /data tmpfs nosuid,nodev,size=128m notrim\ntmpfs /cache tmpfs nosuid,nodev,size=16m notrim\n')
         values.update(changes)
         return m.Entry(**values)
     def test_reviewed_source_and_legacy_empty_accept(self):
-        source=ROOT.parents[1]/'device/amazon/pw3/rootdir/fstab.pw3'
+        source=ROOT.parents[1]/'device/amazon/duet/rootdir/fstab.duet'
         m.verify_ramdisk_fstab([self.entry(source.read_bytes())])
         m.verify_ramdisk_fstab([self.entry(b'')])
         m.verify_ramdisk_fstab([])
@@ -63,21 +63,21 @@ class RamFstabTests(unittest.TestCase):
             with self.subTest(new=new), self.assertRaises(m.Invalid):
                 m.verify_ramdisk_fstab([self.entry(baseline.replace(old,new))])
     def test_swap_metadata_names_only_the_ram_device(self):
-        source=ROOT.parents[1]/'device/amazon/pw3/rootdir/fstab.pw3-swap'
+        source=ROOT.parents[1]/'device/amazon/duet/rootdir/fstab.duet-swap'
         data=source.read_bytes()
-        m.verify_ramdisk_fstab([self.entry(), self.entry(data,name='fstab.pw3-swap')])
+        m.verify_ramdisk_fstab([self.entry(), self.entry(data,name='fstab.duet-swap')])
         for old,new in [(b'/dev/block/zram0',b'/dev/block/mmcblk0p4'),(b'/dev/block/zram0',b'/dev/block/dm-2'),
                         (b'zramsize=268435456,',b'zramsize=268435456,formattable,'),(b',max_comp_streams=-1',b''),(b'swap',b'ext4')]:
             with self.subTest(new=new),self.assertRaises(m.Invalid):
-                m.verify_ramdisk_fstab([self.entry(data.replace(old,new),name='fstab.pw3-swap')])
+                m.verify_ramdisk_fstab([self.entry(data.replace(old,new),name='fstab.duet-swap')])
     def test_testfile_metadata_matches_native_entry_contract(self):
-        source=ROOT.parents[1]/'device/amazon/pw3/rootdir/fstab.pw3-testfile'
+        source=ROOT.parents[1]/'device/amazon/duet/rootdir/fstab.duet-testfile'
         data=source.read_bytes()
-        native=self.entry(m.CURRENT_TESTFILE_CONTRACT,name='pw3-testfile-init')
-        metadata=self.entry(data,name='fstab.pw3-testfile')
+        native=self.entry(m.CURRENT_TESTFILE_CONTRACT,name='duet-testfile-init')
+        metadata=self.entry(data,name='fstab.duet-testfile')
         m.verify_ramdisk_fstab([native,metadata])
-        for entries in [[metadata],[native,self.entry(data.replace(b'/dev/block/dm-2',b'/dev/block/loop2'),name='fstab.pw3-testfile')],
-                        [native,self.entry(data.replace(b'notrim',b'notrim,formattable'),name='fstab.pw3-testfile')]]:
+        for entries in [[metadata],[native,self.entry(data.replace(b'/dev/block/dm-2',b'/dev/block/loop2'),name='fstab.duet-testfile')],
+                        [native,self.entry(data.replace(b'notrim',b'notrim,formattable'),name='fstab.duet-testfile')]]:
             with self.subTest(entries=entries),self.assertRaises(m.Invalid):m.verify_ramdisk_fstab(entries)
     def test_extra_missing_and_duplicate_records_refuse(self):
         baseline=self.entry().data
@@ -86,7 +86,7 @@ class RamFstabTests(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(m.Invalid):
                 m.verify_ramdisk_fstab([self.entry(data)])
     def test_alias_symlink_and_untrusted_owner_refuse(self):
-        for change in [dict(name='etc/fstab.pw3'),dict(name='fstab.other'),
+        for change in [dict(name='etc/fstab.duet'),dict(name='fstab.other'),
                        dict(mode=stat.S_IFLNK|0o777),dict(mode=stat.S_IFREG|0o666),
                        dict(uid=1000),dict(gid=1000)]:
             with self.subTest(change=change),self.assertRaises(m.Invalid):

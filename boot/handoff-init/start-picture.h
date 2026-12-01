@@ -6,19 +6,19 @@
  * rasterised by Pillow 9.0.1. The version is here because the raster
  * depends on it: another Pillow lays the same words out to a
  * different height, and --check is then telling you which it is. */
-#define PW3_START_W 944
-#define PW3_START_H 1193
-#define PW3_START_PIXELS 1126192u
+#define DUET_START_W 944
+#define DUET_START_H 1193
+#define DUET_START_PIXELS 1126192u
 /* Where the block sits on the panel it was laid out for. The installer puts
  * it below the stock status bar and across the width; both are kept as the
  * panel's own proportions, so a panel of another size places it the same way
  * instead of needing a second layout. */
-#define PW3_START_PANEL_W 1072
-#define PW3_START_PANEL_H 1448
-#define PW3_START_TOP 176
+#define DUET_START_PANEL_W 1072
+#define DUET_START_PANEL_H 1448
+#define DUET_START_TOP 176
 
 /* (grey, how many pixels), row after row: 16 levels, 111589 runs. */
-static const uint8_t pw3_start_runs[] = {
+static const uint8_t duet_start_runs[] = {
 	255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 	255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 	255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,

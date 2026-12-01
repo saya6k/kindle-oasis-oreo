@@ -1,4 +1,4 @@
-Subject: [PW3] Load all animation defaults into Global for new settings data
+Subject: [duet] Load all animation defaults into Global for new settings data
 
 The legacy System table defaults do not feed WindowManager Global reads on
 fresh Android 8.1 installs. Keep the upstream 100 percent fallback; PW3

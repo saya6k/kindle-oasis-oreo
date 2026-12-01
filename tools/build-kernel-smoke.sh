@@ -1,8 +1,8 @@
 #!/bin/bash
 # Same patch series, a VExpress board config, and no physical device access.
 set -euo pipefail
-[[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
-ROOT=/home/builder/pw3-build
+[[ "$(uname -s)" == Linux && "$(hostname)" == lima-duet ]] || exit 1
+ROOT=/home/builder/duet-build
 SRC="$ROOT/linux-smoke"
 OUT="$ROOT/out-smoke"
 ART=/mnt/build-share/kernel-smoke
@@ -22,16 +22,16 @@ if [[ ! -f "$OUT/.config" ]]; then make -C "$SRC" O="$OUT" vexpress_defconfig; f
 python3 /mnt/port/tools/make-test-kernel-config.py --profile smoke --output "$ROOT/smoke.config"
 signature_files=("$ROOT/smoke.config" "$OUT/.config" /mnt/port/tools/merge-kconfig.py)
 signature=$(python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}")
-if [[ ! -f "$OUT/.pw3-config-signature" ]] || [[ "$signature" != "$(cat "$OUT/.pw3-config-signature")" ]]; then
+if [[ ! -f "$OUT/.duet-config-signature" ]] || [[ "$signature" != "$(cat "$OUT/.duet-config-signature")" ]]; then
   python3 /mnt/port/tools/merge-kconfig.py "$OUT/.config" "$ROOT/smoke.config"
   make -C "$SRC" O="$OUT" oldnoconfig
   python3 /mnt/port/tools/merge-kconfig.py --check "$OUT/.config" "$ROOT/smoke.config"
-  python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}" > "$OUT/.pw3-config-signature"
+  python3 /mnt/port/tools/config-signature.py "$SRC" "${signature_files[@]}" > "$OUT/.duet-config-signature"
 fi
 python3 /mnt/port/tools/merge-kconfig.py --check "$OUT/.config" "$ROOT/smoke.config"
 make -C "$SRC" O="$OUT" -j3 zImage
 cp "$OUT/arch/arm/boot/zImage" "$ART/zImage"
 cp "$OUT/.config" "$ART/kernel.config"
-cp "$SRC/.pw3-applied-patches.json" "$ART/patches.json"
+cp "$SRC/.duet-applied-patches.json" "$ART/patches.json"
 bash /mnt/port/tools/build-smoke-initramfs.sh
 echo 'Built VExpress test kernel and diskless initramfs; not a Kindle boot image.'

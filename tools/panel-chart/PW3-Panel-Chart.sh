@@ -5,7 +5,7 @@
 # on the screen only; whatever the reader shows next replaces it.
 PATH=/sbin:/bin:/usr/sbin:/usr/bin
 export PATH
-P=/mnt/us/pw3-chart/pw3-chart-stock.png
+P=/mnt/us/duet-chart/duet-chart-stock.png
 [ -f "$P" ] || exit 1
 /usr/sbin/eips -c
 /usr/sbin/eips -f -g "$P"

@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('pw3_sleep_power',
+spec = importlib.util.spec_from_file_location('duet_sleep_power',
                                               ROOT / 'tools/sleep-power-report.py')
 sleep_power = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sleep_power)
@@ -183,7 +183,7 @@ class SleepPower(unittest.TestCase):
             self.assertIn(reported, script, '%s is never sampled' % reported)
         # And the paths it reads are the ones this port actually exposes.
         self.assertIn('/sys/class/power_supply/max77696-battery', script)
-        healthd = (ROOT / 'device/amazon/pw3/health/healthd.cpp').read_text()
+        healthd = (ROOT / 'device/amazon/duet/health/healthd.cpp').read_text()
         self.assertIn('/sys/class/power_supply/max77696-battery/charge_now', healthd)
 
 

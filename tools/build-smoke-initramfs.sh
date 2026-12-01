@@ -1,13 +1,13 @@
 #!/bin/bash
 # Rebuild diskless test userspace against the already-built VExpress kernel.
 set -euo pipefail
-[[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
-ROOT=/home/builder/pw3-build
+[[ "$(uname -s)" == Linux && "$(hostname)" == lima-duet ]] || exit 1
+ROOT=/home/builder/duet-build
 SRC="$ROOT/linux-smoke"
 OUT="$ROOT/out-smoke"
 ART=/mnt/build-share/kernel-smoke
 rm -f "$ART/result.json" "$ART/test-build.json"
-grep -q 'CONFIG_LOCALVERSION="-pw3-core-smoke"' "$ART/kernel.config"
+grep -q 'CONFIG_LOCALVERSION="-duet-core-smoke"' "$ART/kernel.config"
 test -s "$ART/zImage"
 mkdir -p "$ROOT/smoke-user/headers" "$ROOT/smoke-user/source"
 rsync -ac --no-times --delete /mnt/port/tools/kernel-smoke/ "$ROOT/smoke-user/source/"
@@ -53,7 +53,7 @@ EOF
 python3 - <<'PY'
 import hashlib,json,struct
 from pathlib import Path
-root=Path('/home/builder/pw3-build/smoke-user'); art=Path('/mnt/build-share/kernel-smoke')
+root=Path('/home/builder/duet-build/smoke-user'); art=Path('/mnt/build-share/kernel-smoke')
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 binaries={}
 for name in ['init','platform-smoke','seccomp-smoke','alarmfd-smoke','namespace-hidepid-smoke','binder-sg-smoke','binder-hardening-smoke','filecaps-smoke','aslr-smoke','siginfo-smoke','process-vm-smoke','network-smoke','network-wire-selftest','network-gid-smoke','inet-permission-smoke']:

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * pw3-unpack INPUT INPUT_BYTES INPUT_SHA256 OUTPUT OUTPUT_BYTES OUTPUT_SHA256
+ * duet-unpack INPUT INPUT_BYTES INPUT_SHA256 OUTPUT OUTPUT_BYTES OUTPUT_SHA256
  *
- * The command-line face of pw3_unpack() (unpack.h), for the installer's shell
+ * The command-line face of duet_unpack() (unpack.h), for the installer's shell
  * steps and for tests. Prints "verify N" and "write N" (per mille) as it goes,
  * then "ok", or "error CODE ..." on standard error. The exit status is the
  * result code (unpack.h); 64 for a usage error.
@@ -19,7 +19,7 @@ struct progress {
 	int phase, permille;
 };
 
-static void show(void *ctx, enum pw3_unpack_phase phase, uint64_t done, uint64_t total)
+static void show(void *ctx, enum duet_unpack_phase phase, uint64_t done, uint64_t total)
 {
 	struct progress *p = ctx;
 	int permille = total ? (int)(done * 1000 / total) : 1000;
@@ -27,7 +27,7 @@ static void show(void *ctx, enum pw3_unpack_phase phase, uint64_t done, uint64_t
 		return;
 	p->phase = phase;
 	p->permille = permille;
-	printf("%s %d\n", phase == PW3_UNPACK_VERIFYING ? "verify" : "write", permille);
+	printf("%s %d\n", phase == DUET_UNPACK_VERIFYING ? "verify" : "write", permille);
 	fflush(stdout);
 }
 
@@ -58,11 +58,11 @@ static int parse_sha(const char *s, uint8_t out[32])
 
 int main(int argc, char **argv)
 {
-	struct pw3_unpack_job job = { 0 };
+	struct duet_unpack_job job = { 0 };
 	struct progress p = { 0, -1 };
 	if (argc != 7 || parse_size(argv[2], &job.input_bytes) || parse_sha(argv[3], job.input_sha256) ||
 	    parse_size(argv[5], &job.output_bytes) || parse_sha(argv[6], job.output_sha256)) {
-		fprintf(stderr, "usage: pw3-unpack INPUT INPUT_BYTES INPUT_SHA256 OUTPUT OUTPUT_BYTES OUTPUT_SHA256 "
+		fprintf(stderr, "usage: duet-unpack INPUT INPUT_BYTES INPUT_SHA256 OUTPUT OUTPUT_BYTES OUTPUT_SHA256 "
 				"(input zstd; SHA-256 in lower-case hex)\n");
 		return 64;
 	}
@@ -70,13 +70,13 @@ int main(int argc, char **argv)
 	job.output = argv[4];
 	job.progress = show;
 	job.progress_ctx = &p;
-	enum pw3_unpack_result r = pw3_unpack(&job);
-	if (r == PW3_UNPACK_OK) {
+	enum duet_unpack_result r = duet_unpack(&job);
+	if (r == DUET_UNPACK_OK) {
 		puts("ok");
 		return 0;
 	}
 	fprintf(stderr, "error %d %s", (int)r, job.detail ? job.detail : "");
-	if (r == PW3_UNPACK_NO_SPACE && job.space_needed)
+	if (r == DUET_UNPACK_NO_SPACE && job.space_needed)
 		fprintf(stderr, " (%" PRIu64 " more bytes needed)", job.space_needed);
 	if (job.sys_errno)
 		fprintf(stderr, ": %s", strerror(job.sys_errno));

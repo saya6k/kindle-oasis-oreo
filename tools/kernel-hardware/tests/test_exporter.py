@@ -5,8 +5,8 @@ sys.path.insert(0,str(ROOT));import export_component as e
 # The built kernel to export from, by argument or by the variable
 # kernel-hardware/tests/run_tests.py sets, so tools/run-tests.py can run this
 # wherever a build left one behind.
-ap=argparse.ArgumentParser();ap.add_argument('--build-dir',type=Path,default=os.environ.get('PW3_KERNEL_BUILD_DIR'));args=ap.parse_args()
-if args.build_dir is None:raise SystemExit('Needs --build-dir or PW3_KERNEL_BUILD_DIR')
+ap=argparse.ArgumentParser();ap.add_argument('--build-dir',type=Path,default=os.environ.get('DUET_KERNEL_BUILD_DIR'));args=ap.parse_args()
+if args.build_dir is None:raise SystemExit('Needs --build-dir or DUET_KERNEL_BUILD_DIR')
 BUILD=Path(args.build_dir)
 RECEIPT=e.sha((BUILD/'build-result.json').read_bytes())
 FILES=('build-result.json','kernel.config','kernel.release','modules.tar.gz','Module.symvers','module-relocations.json','zImage')
@@ -29,7 +29,7 @@ def change_tar(data, transform):
 modules,proof=e.checked_build(BUILD,RECEIPT)
 assert proof['receipt_sha256']==RECEIPT
 assert proof['patch_count']>0 and set(modules)==set(e.MODULES)
-with tempfile.TemporaryDirectory(prefix='pw3-usb-export-') as directory:
+with tempfile.TemporaryDirectory(prefix='duet-usb-export-') as directory:
     root=Path(directory)/'build';root.mkdir();saved={n:(BUILD/n).read_bytes() for n in FILES}
     def reset():
         for n,d in saved.items():(root/n).write_bytes(d)
@@ -62,15 +62,15 @@ with tempfile.TemporaryDirectory(prefix='pw3-usb-export-') as directory:
     mk=(out/'Android.mk').read_text()
     assert mk.startswith('LOCAL_PATH := $(call my-dir)\n') and mk.endswith('\ninclude $(LOCAL_PATH)/native/Android.mk\n')
     assert mk.count('include $(LOCAL_PATH)/native/Android.mk')==1
-    product=(out/'pw3-usb-component.mk').read_text()
+    product=(out/'duet-usb-component.mk').read_text()
     packages=next(l for l in product.split('\n') if l.startswith('PRODUCT_PACKAGES += ')).split()
     for name in e.MODULES:
         # Every module is a prebuilt with the kernel's licence, installed by name, not copied.
         assert mk.count('LOCAL_MODULE := '+e.module_package(name)+'\n')==1 and mk.count('LOCAL_SRC_FILES := vendor/lib/modules/'+name+'.ko\n')==1
         assert e.module_package(name) in packages and name+'.ko' not in product
     assert mk.count('LOCAL_NOTICE_FILE := $(LOCAL_PATH)/COPYING.kernel\n')==len(e.MODULES)
-    assert product.count('vendor/etc/init/')==3 and 'ueventd.pw3.fragment.rc' in product
-    assert not (out/'pw3-model.mk').exists()
+    assert product.count('vendor/etc/init/')==3 and 'ueventd.duet.fragment.rc' in product
+    assert not (out/'duet-model.mk').exists()
     try:e.export(root,out,RECEIPT)
     except ValueError:pass
     else:raise AssertionError('Overwrote existing output')

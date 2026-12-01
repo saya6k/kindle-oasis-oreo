@@ -23,7 +23,7 @@
       "0x00c00000"
     ]
   ],
-  "ram_why": "the two RAM banks the stock kernel reports (its ATAG_MEM tags as devicedata.c makes them, and /proc/iomem): it removes the 4 MiB e-ink work buffer at 0x9F000000 (CONFIG_FB_MXC_EINK_WORK_BUFFER_ADDR) from memory, so the 512 MiB is not one bank, and the plan requires each RAM range here to lie inside one of the device's banks (pw3_plan.c). Read from the device on 2026-11-28",
+  "ram_why": "the two RAM banks the stock kernel reports (its ATAG_MEM tags as devicedata.c makes them, and /proc/iomem): it removes the 4 MiB e-ink work buffer at 0x9F000000 (CONFIG_FB_MXC_EINK_WORK_BUFFER_ADDR) from memory, so the 512 MiB is not one bank, and the plan requires each RAM range here to lie inside one of the device's banks (duet_plan.c). Read from the device on 2026-11-28",
   "forbidden": [
     [
       "0x88000000",
@@ -44,7 +44,7 @@
   "atag_kinds_why": "the PW3's list: the same Lab126 U-Boot 2009.08 builds the tags. NOT YET compared with a running device's /proc/atags; the module refuses any tag kind outside this list, so a wrong list fails safe",
   "device_archive_max": 12582912,
   "footprint_profile": "duet",
-  "module_kernel_source": "/home/builder/pw3-build/linux-stock",
+  "module_kernel_source": "/home/builder/duet-build/linux-stock",
   "module_kernel_output": "/home/builder/loader-candidate-kernel-out-duet",
   "module_kernel_output_why": "the published 3.0.35 tree configured with the device kernel's own /proc/config.gz (identical but for CONFIG_FB_MXC_EINK_REAGL, which the published tree does not have), so the module's vermagic is the stock one. The published tree does not rebuild the stock binary (function addresses differ), which is why stock_functions come from the device's image and not from this build",
   "stock_functions": {

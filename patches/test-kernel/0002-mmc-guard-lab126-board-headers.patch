@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] test kernel: limit Lab126 MMC board headers to their user
 
 The power-gate call site is already guarded by CONFIG_LAB126. Apply the

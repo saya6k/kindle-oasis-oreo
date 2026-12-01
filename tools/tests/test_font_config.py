@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""device/amazon/pw3/fonts/fonts.xml and the font package list in pw3.mk.
+"""device/amazon/duet/fonts/fonts.xml and the font package list in duet.mk.
 
 Two things can go wrong with a trimmed font configuration, and the build says
 nothing about either:
@@ -28,11 +28,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-FONTS_XML = ROOT / 'device/amazon/pw3/fonts/fonts.xml'
-PW3_MK = ROOT / 'device/amazon/pw3/pw3.mk'
-BOARD_CONFIG = ROOT / 'device/amazon/pw3/BoardConfig.mk'
+FONTS_XML = ROOT / 'device/amazon/duet/fonts/fonts.xml'
+DUET_MK = ROOT / 'device/amazon/duet/duet.mk'
+BOARD_CONFIG = ROOT / 'device/amazon/duet/BoardConfig.mk'
 PATCH = (ROOT / 'patches/aosp-frameworks-base'
-         / '0052-pw3-a-product-can-replace-the-font-configuration.patch')
+         / '0052-duet-a-product-can-replace-the-font-configuration.patch')
 
 # The scripts this build renders text in. Latin, Greek and Cyrillic arrive
 # through the named families, which have no lang attribute and all stay.
@@ -52,15 +52,15 @@ TAIL_COMMENT = 'Tai Le, Yi, Mongolian, and Phags-pa are intentionally kept last'
 # The one thing in this file that is not a deletion, written out so that it is
 # the only one. The colour font is 7.28 MB of CBDT bitmaps and this panel has 16
 # greys; the replacement is an outline font with a weight axis, pinned the way
-# AOSP's own NotoSansKhmer-VF.ttf entries pin theirs (emoji/PW3-SOURCE.md).
+# AOSP's own NotoSansKhmer-VF.ttf entries pin theirs (emoji/SOURCE.md).
 EMOJI_FROM = '        <font weight="400" style="normal">NotoColorEmoji.ttf</font>\n'
 EMOJI_TO = ('        <font weight="400" style="normal">NotoEmoji-VF.ttf\n'
             '            <axis tag="wght" stylevalue="500.0" />\n'
             '        </font>\n')
 # Fonts this device supplies, which are therefore not in AOSP's own lists.
 DEVICE_FONTS = {'NotoEmoji-VF.ttf'}
-EMOJI_DIR = ROOT / 'device/amazon/pw3/emoji'
-PREBUILTS = ROOT / 'device/amazon/pw3/apps/prebuilts.json'
+EMOJI_DIR = ROOT / 'device/amazon/duet/emoji'
+PREBUILTS = ROOT / 'device/amazon/duet/apps/prebuilts.json'
 
 # Hyphenation: Minikin hyphenates the locale of the text being laid out, and
 # fontchain_lint asserts a font exists for every locale with a pattern file.
@@ -523,10 +523,10 @@ def check_repository():
           'the CJK families do not carry AOSP\'s .ttc indices: %r' % cjk)
 
     wanted = {f for _, _, fonts in fams for f, _ in fonts if f.startswith('Noto')}
-    packages = product_packages(PW3_MK.read_text())
+    packages = product_packages(DUET_MK.read_text())
     listed = {p for p in packages if p.startswith('Noto')}
     check(wanted == listed,
-          'fonts.xml and pw3.mk disagree: only in fonts.xml %s, only in pw3.mk %s'
+          'fonts.xml and duet.mk disagree: only in fonts.xml %s, only in duet.mk %s'
           % (sorted(wanted - listed), sorted(listed - wanted)))
 
     check({p for p in packages if p.startswith('hyph-')} == HYPHENATION,
@@ -550,8 +550,8 @@ def check_repository():
                                     sorted(p for p in fetched if font in p) or 'nothing'))
         check((EMOJI_DIR / 'Android.mk').is_file(),
               '%s has no module, so nothing installs it' % font)
-    check('pw3-fonts.xml' not in packages,
-          'pw3.mk installs a second module on /system/etc/fonts.xml. That does '
+    check('duet-fonts.xml' not in packages,
+          'duet.mk installs a second module on /system/etc/fonts.xml. That does '
           'not override AOSP\'s and does not collide with it: kati merges the '
           'two copy rules into one and keeps AOSP\'s recipe')
 
@@ -566,18 +566,18 @@ def check_repository():
           'BoardConfig.mk does not set REPLACEMENT_FONTS_FILE, so AOSP\'s '
           'fonts.xml is installed')
     if named:
-        check(named.group(1) == 'device/amazon/pw3/fonts/fonts.xml',
+        check(named.group(1) == 'device/amazon/duet/fonts/fonts.xml',
               'REPLACEMENT_FONTS_FILE names %s, not the file in this directory'
               % named.group(1))
 
     # The inherit line, not the name anywhere in the file: both names appear in
     # the comments that say why they are not inherited.
     inherited = set(re.findall(r'^\$\(call inherit-product, *([^)]+?) *\)$',
-                               PW3_MK.read_text(), re.M))
+                               DUET_MK.read_text(), re.M))
     for mk, installs in (('external/noto-fonts/fonts.mk', 'all 160 Noto fonts'),
                          ('external/hyphenation-patterns/patterns.mk',
                           'all 35 hyphenation locales')):
-        check(mk not in inherited, 'pw3.mk still inherits %s, which installs %s'
+        check(mk not in inherited, 'duet.mk still inherits %s, which installs %s'
               % (mk, installs))
     for mk in ('frameworks/base/data/fonts/fonts.mk',
                'external/roboto-fonts/fonts.mk',
@@ -586,7 +586,7 @@ def check_repository():
                'external/google-fonts/coming-soon/fonts.mk',
                'external/google-fonts/cutive-mono/fonts.mk'):
         check(mk in inherited,
-              'pw3.mk no longer inherits %s, which installs fonts that '
+              'duet.mk no longer inherits %s, which installs fonts that '
               'fonts.xml still names, or the module that copies it' % mk)
 
 
@@ -633,12 +633,12 @@ def check_against_aosp(tree_root):
 
     # A font we install but AOSP's own list does not have is a name typed wrong:
     # the module does not exist and the build says only "unknown module".
-    packages = product_packages(PW3_MK.read_text())
+    packages = product_packages(DUET_MK.read_text())
     theirs = set(re.findall(r'(Noto[\w.-]+\.tt[fc])',
                             needed['external/noto-fonts/fonts.mk'].read_text()))
     ours_noto = {p for p in packages if p.startswith('Noto')} - DEVICE_FONTS
     check(ours_noto <= theirs,
-          'pw3.mk installs Noto fonts external/noto-fonts/fonts.mk does not '
+          'duet.mk installs Noto fonts external/noto-fonts/fonts.mk does not '
           'list: %s' % sorted(ours_noto - theirs))
     check(not (DEVICE_FONTS & theirs),
           'a font this device supplies has the name of an AOSP module, so '
@@ -650,7 +650,7 @@ def check_against_aosp(tree_root):
     ours_hyph = {p[len('hyph-'):].replace('.lic.txt', '')
                  for p in packages if p.startswith('hyph-')}
     check(ours_hyph <= locales,
-          'pw3.mk installs hyphenation locales patterns.mk does not have: %s'
+          'duet.mk installs hyphenation locales patterns.mk does not have: %s'
           % sorted(ours_hyph - locales))
 
     # The hook itself, in the tree: the patch is append-only and the ledger
@@ -678,7 +678,7 @@ def check_against_aosp(tree_root):
     # are the thing being checked. Letting is_file() decide whether to assert
     # meant that deleting the staged configuration, or the whole fonts
     # directory, removed the checks instead of failing them.
-    staged = Path(tree_root) / 'out/target/product/pw3/system/etc/fonts.xml'
+    staged = Path(tree_root) / 'out/target/product/duet/system/etc/fonts.xml'
     check(staged.is_file(),
           'nothing is staged at %s, so what the build installed as the font '
           'configuration cannot be confirmed' % staged)
@@ -686,7 +686,7 @@ def check_against_aosp(tree_root):
         check(staged.read_bytes() == FONTS_XML.read_bytes(),
               'the staged /system/etc/fonts.xml is not ours (%d bytes, ours is %d)'
               % (staged.stat().st_size, FONTS_XML.stat().st_size))
-    fonts_dir = Path(tree_root) / 'out/target/product/pw3/system/fonts'
+    fonts_dir = Path(tree_root) / 'out/target/product/duet/system/fonts'
     check(fonts_dir.is_dir(),
           'nothing is staged at %s, so neither the fonts the configuration '
           'names nor the coverage they give can be read' % fonts_dir)
@@ -700,7 +700,7 @@ def check_against_aosp(tree_root):
             check_coverage(fonts_dir)
             check_font_chain(
                 fonts_dir,
-                Path(tree_root) / 'out/target/product/pw3/system/usr/hyphen-data')
+                Path(tree_root) / 'out/target/product/duet/system/usr/hyphen-data')
         else:
             print('a font is not whole: coverage and chain not checked')
     return True

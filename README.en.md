@@ -22,7 +22,7 @@ All of it was checked on a device. Each patch's record is in [patches/VERIFICATI
 | Display and touch | EPDC 1072×1448 at rotation 0 (UR), cyttsp4 touch |
 | Wi-Fi | BCM4343W through the backports-4.4.2 brcmfmac (`patches/backports-4.4.2/`). The stock `dhd.ko` lays out its structures differently and cannot be used |
 | Page keys | GPIO5_14/GPIO5_11 as gpio-keys (`patches/android-core/1058`) |
-| Rotation | BMA2x2 accelerometer (third I2C bus, 0x18, Bosch's GPL driver, `1061`), a sensor HAL (`device/amazon/pw3/sensors/`), placement P7 measured. 0°/180° grip turning (`frameworks/base 0084, 0096`) |
+| Rotation | BMA2x2 accelerometer (third I2C bus, 0x18, Bosch's GPL driver, `1061`), a sensor HAL (`device/amazon/duet/sensors/`), placement P7 measured. 0°/180° grip turning (`frameworks/base 0084, 0096`) |
 | Battery | The combined level with the cover's battery, and the charging mark when only the cover is attached (`1060`, `health/`) |
 | Power off | The MAX77696 used to turn itself back on at once: the RTC, watchdog and manual-reset wakes are cleared before power-off (`1063`–`1065`). After power-off, hold the power key for about 10 seconds to start |
 | Screen | A full refresh on app switches, an E Ink app chooser, the front light kept until sleep, the stock Kindle power-off picture (`0092`–`0095`) |
@@ -34,8 +34,8 @@ All of it was checked on a device. Each patch's record is in [patches/VERIFICATI
 ## What this repository does not have
 
 - **RIDI's binaries**: RIDI's artwork is left out of the patches too (the result is the same). Two things are optional:
-  - **RIDI Batang** (OFL-1.1): put it in as [fonts/RIDIBATANG.md](device/amazon/pw3/fonts/RIDIBATANG.md) says and Hangul is drawn in RIDI Batang. Without it, Noto Sans CJK.
-  - **Chromium 138 WebView**: build it as [apps/SystemWebViewM138/PW3-SOURCE.md](device/amazon/pw3/apps/SystemWebViewM138/PW3-SOURCE.md) says and it is used. Without it, AOSP's 128.
+  - **RIDI Batang** (OFL-1.1): put it in as [fonts/RIDIBATANG.md](device/amazon/duet/fonts/RIDIBATANG.md) says and Hangul is drawn in RIDI Batang. Without it, Noto Sans CJK.
+  - **Chromium 138 WebView**: build it as [apps/SystemWebViewM138/SOURCE.md](device/amazon/duet/apps/SystemWebViewM138/SOURCE.md) says and it is used. Without it, AOSP's 128.
 - **Signing keys**: a release build is signed with keys you make yourself with `tools/make-release-keys.sh`.
 
 ## Building

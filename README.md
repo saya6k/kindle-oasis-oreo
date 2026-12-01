@@ -22,7 +22,7 @@ Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 �
 | 화면·터치 | EPDC 1072×1448 회전 0(UR), cyttsp4 터치 |
 | Wi-Fi | BCM4343W를 backports-4.4.2 brcmfmac으로(`patches/backports-4.4.2/`). 순정 `dhd.ko`는 구조체 배치가 달라 쓸 수 없음 |
 | 페이지 키 | GPIO5_14/GPIO5_11을 gpio-keys로(`patches/android-core/1058`) |
-| 회전 | BMA2x2 가속도계(I2C 세 번째 버스 0x18, Bosch GPL 드라이버, `1061`), 센서 HAL(`device/amazon/pw3/sensors/`), 배치 P7 실측. 0°/180° 그립 전환(`frameworks/base 0084, 0096`) |
+| 회전 | BMA2x2 가속도계(I2C 세 번째 버스 0x18, Bosch GPL 드라이버, `1061`), 센서 HAL(`device/amazon/duet/sensors/`), 배치 P7 실측. 0°/180° 그립 전환(`frameworks/base 0084, 0096`) |
 | 배터리 | 커버 배터리 합산 잔량과 커버만 붙었을 때의 충전 표시(`1060`, `health/`) |
 | 전원 끄기 | MAX77696가 꺼졌다 바로 켜지던 문제: RTC·워치독·수동 리셋 깨우기를 지우고 종료(`1063`–`1065`). 끈 뒤 전원 키를 약 10초 누르면 켜짐 |
 | 화면 | 앱 전환 시 전체 새로고침, E Ink용 앱 선택 대화상자, 잠들기 전 프론트라이트 유지, 꺼질 때 킨들 순정 종료 그림(`0092`–`0095`) |
@@ -34,8 +34,8 @@ Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 �
 ## 이 저장소에 없는 것
 
 - **RIDI 바이너리**: RIDI의 그림은 패치에서도 뺐습니다(최종 결과는 같음). 선택 사항이 두 가지 있습니다.
-  - **리디바탕 글꼴**(OFL-1.1): [fonts/RIDIBATANG.md](device/amazon/pw3/fonts/RIDIBATANG.md)대로 넣으면 한글을 리디바탕으로 그립니다. 없으면 Noto Sans CJK.
-  - **Chromium 138 WebView**: [apps/SystemWebViewM138/PW3-SOURCE.md](device/amazon/pw3/apps/SystemWebViewM138/PW3-SOURCE.md)대로 직접 빌드해 넣으면 씁니다. 없으면 AOSP 128.
+  - **리디바탕 글꼴**(OFL-1.1): [fonts/RIDIBATANG.md](device/amazon/duet/fonts/RIDIBATANG.md)대로 넣으면 한글을 리디바탕으로 그립니다. 없으면 Noto Sans CJK.
+  - **Chromium 138 WebView**: [apps/SystemWebViewM138/SOURCE.md](device/amazon/duet/apps/SystemWebViewM138/SOURCE.md)대로 직접 빌드해 넣으면 씁니다. 없으면 AOSP 128.
 - **서명 키**: 배포용 빌드는 `tools/make-release-keys.sh`로 각자 만든 키로 서명합니다.
 
 ## 빌드

@@ -15,8 +15,8 @@
  * What touches the world outside these files (battery, network, download,
  * screen, clock) goes through inst_ops, so tests run the same steps with fakes.
  */
-#ifndef PW3_INSTALL_H
-#define PW3_INSTALL_H
+#ifndef DUET_INSTALL_H
+#define DUET_INSTALL_H
 
 #include <stddef.h>
 #include <stdint.h>

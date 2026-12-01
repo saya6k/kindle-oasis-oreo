@@ -4,8 +4,8 @@
 are published, and check them against their recorded size and SHA-256.
 
 They are not kept in the source tree: they are other projects' releases (their
-provenance and licences: device/amazon/pw3/apps/*/PW3-SOURCE.md and NOTICE),
-and the WebView alone is 87 MB. The list is device/amazon/pw3/apps/prebuilts.json.
+provenance and licences: device/amazon/duet/apps/*/SOURCE.md and NOTICE),
+and the WebView alone is 87 MB. The list is device/amazon/duet/apps/prebuilts.json.
 
 Usage: fetch-prebuilts.py [--check] [--dest DIR]
   --check  only verify what is there (no network); exit 1 if anything is
@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / 'device/amazon/pw3/apps/prebuilts.json'
+MANIFEST = ROOT / 'device/amazon/duet/apps/prebuilts.json'
 
 
 def sha256(path):
@@ -47,7 +47,7 @@ def present(path, item):
 
 def download(item, target):
     """Into a temporary file next to target, verified, then renamed over it."""
-    request = urllib.request.Request(item['url'], headers={'User-Agent': 'pw3-fetch-prebuilts'})
+    request = urllib.request.Request(item['url'], headers={'User-Agent': 'duet-fetch-prebuilts'})
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.fetch-', dir=target.parent)
     try:
@@ -97,7 +97,7 @@ def main():
             missing.append(item['path'])
             print('missing  ' + item['path'])
         elif not item.get('url'):
-            # Built for this port and published nowhere (its PW3-SOURCE.md says how).
+            # Built for this port and published nowhere (its SOURCE.md says how).
             # Optional: the build leaves its module out when the file is not there.
             print('skipped  %s (optional, not downloadable: %s)' % (item['path'], item['source']))
         else:

@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] test kernel: guard Lab126-only MMC rescan bookkeeping
 
 The Amazon tree declares mmc_host.rescan_on only with CONFIG_LAB126 but

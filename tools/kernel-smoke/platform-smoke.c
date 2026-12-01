@@ -34,7 +34,7 @@ static int binder(void) {
 }
 static int ashmem(void) {
     int failed=1,fd=open("/dev/ashmem",O_RDWR|O_CLOEXEC);
-    char name[256]="pw3-test", received[256]={0};
+    char name[256]="duet-test", received[256]={0};
     void *p=MAP_FAILED,*forbidden=MAP_FAILED;
     if (fd<0 || ioctl(fd,ASHMEM_SET_NAME,name) || ioctl(fd,ASHMEM_SET_SIZE,4096) ||
         ioctl(fd,ASHMEM_GET_NAME,received) || strcmp(received,name) ||
@@ -57,7 +57,7 @@ done:
 }
 static int wakeup(void) {
     int fd=open("/sys/power/wake_lock",O_WRONLY|O_CLOEXEC);
-    const char *name="pw3_kernel_smoke";
+    const char *name="duet_kernel_smoke";
     size_t length=strlen(name);
     if (fd<0 || write(fd,name,length)!=(ssize_t)length) { if(fd>=0)close(fd); perror("wake_lock"); return 1; }
     close(fd);

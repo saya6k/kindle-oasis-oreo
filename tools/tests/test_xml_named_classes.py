@@ -363,7 +363,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--product', type=Path, required=True,
-                        help='out/target/product/pw3')
+                        help='out/target/product/duet')
     parser.add_argument('--aapt', type=Path, required=True,
                         help="the build's own aapt, for the package name")
     args = parser.parse_args()

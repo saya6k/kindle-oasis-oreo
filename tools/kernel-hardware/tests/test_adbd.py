@@ -18,7 +18,7 @@ def test(flags):
     core='\n'.join(functions(modified,n) for n in ('static void drop_privileges(', 'static void setup_port(', 'int adbd_main('))
     # setup_port's guard is outside its function, so retain it for the actual build.
     block=functions(modified,'static void setup_port(')
-    core=core.replace(block,'#ifndef PW3_USB_ONLY_ADBD\n'+block+'#endif\n')
+    core=core.replace(block,'#ifndef DUET_USB_ONLY_ADBD\n'+block+'#endif\n')
     prefix=r'''
 #include <cassert>
 #include <string>
@@ -90,7 +90,7 @@ int main(){
     drop=!root;usb_exists=have_usb;open_ok=have_usb;auth_required=true;
     tcp=smart=usb=opened=closed=access_count=events=authcalls=enters=0;
     int rc=adbd_main(5037);assert(authcalls==1);assert(enters==1);assert(auth_required);
-#ifdef PW3_USB_ONLY_ADBD
+#ifdef DUET_USB_ONLY_ADBD
     assert(tcp==0&&smart==0&&access_count==0&&opened==1);
     assert(rc==(have_usb?0:1)&&usb==(have_usb?1:0)&&closed==(have_usb?1:0)&&events==(have_usb?1:0));
 #else
@@ -99,9 +99,9 @@ int main(){
     assert(tcp==(chosen_port||!have_usb?1:0));
 #endif
  }
-#ifdef PW3_USB_ONLY_ADBD
+#ifdef DUET_USB_ONLY_ADBD
  for(const char* optin:{"","0","true","1"}) for(const char* secure:{"0","1"}) {
-    props={{"ro.boot.pw3.adb",optin},{"ro.adb.secure",secure}};auth_required=true;drop=true;open_ok=true;
+    props={{"ro.boot.duet.adb",optin},{"ro.adb.secure",secure}};auth_required=true;drop=true;open_ok=true;
     tcp=smart=usb=opened=closed=access_count=events=authcalls=enters=0;
     // No boot opt-in since 0005: Android's own switch starts adbd; authentication stays required.
     bool allowed=std::string(secure)=="1";
@@ -112,7 +112,7 @@ int main(){
  puts("Exact adbd functions passed");
 }
 '''
-    with tempfile.TemporaryDirectory(prefix='pw3-adbd-test-') as d:
+    with tempfile.TemporaryDirectory(prefix='duet-adbd-test-') as d:
         p=Path(d);(p/'test.cpp').write_text(prefix+core+suffix)
         subprocess.run([CXX,*flags,'-std=c++11','-fsanitize=address,undefined','-g','-Wno-unused-function','-Wno-unused-parameter',str(p/'test.cpp'),'-o',str(p/'test')],check=True)
         subprocess.run([str(p/'test')],check=True)
@@ -120,7 +120,7 @@ int main(){
     def select(source):
         out=[];skip=[]
         for line in source.splitlines():
-            if line in ('#ifdef PW3_USB_ONLY_ADBD','#ifndef PW3_USB_ONLY_ADBD'):
+            if line in ('#ifdef DUET_USB_ONLY_ADBD','#ifndef DUET_USB_ONLY_ADBD'):
                 skip.append(line.startswith('#ifdef'));continue
             if skip and line=='#else': skip[-1]=not skip[-1];continue
             if skip and line=='#endif':skip.pop();continue
@@ -134,4 +134,4 @@ if __name__=='__main__':
     if platform.system()=='Darwin':
         sdk=subprocess.check_output(['xcrun','--show-sdk-path'],text=True).strip()
         base=['-isystem',sdk+'/usr/include/c++/v1']
-    test(base);test(base+['-DPW3_USB_ONLY_ADBD'])
+    test(base);test(base+['-DDUET_USB_ONLY_ADBD'])

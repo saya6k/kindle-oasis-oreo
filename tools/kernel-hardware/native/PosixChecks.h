@@ -3,7 +3,7 @@
 #include "UsbGate.h"
 #include <cstddef>
 #include <string>
-namespace pw3 {
+namespace duet {
 bool ReadSmallFile(const std::string&, size_t maximum, std::string*);
 Presence DirectoryPresence(const std::string&);
 bool ExactBinding(const std::string& link, const std::string& expected);

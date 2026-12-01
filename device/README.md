@@ -1,6 +1,6 @@
 # 设备树
 
-AOSP 的约定：`device/<厂商>/<板子>/`。这里只有一块板子——`amazon/pw3/`，Kindle Oasis 1（目录名沿用 readom 的 pw3）。
+AOSP 的约定：`device/<厂商>/<板子>/`。这里只有一块板子——`amazon/duet/`，Kindle Oasis 1（目录名沿用 readom 的 duet）。
 它和 `../patches/` 是分工的两头：**凡是能写成"这台机器自己的东西"的，都放这里；非改 AOSP
 本体不可的，才去那边写成补丁**。
 
@@ -8,12 +8,12 @@ AOSP 的约定：`device/<厂商>/<板子>/`。这里只有一块板子——`am
 
 | 文件 | 是什么 |
 |---|---|
-| `amazon/pw3/vendorsetup.sh` | `lunch` 里那两个组合：`pw3-user`（发行）和 `pw3-userdebug` |
-| `amazon/pw3/AndroidProducts.mk` | 只有一行，指向 `pw3.mk` |
-| `amazon/pw3/pw3.mk` | **产品定义**：从 AOSP 最小的 `core_base.mk` 起步，往上加这个移植要的包、属性和覆盖层 |
-| `amazon/pw3/BoardConfig.mk` | 板子：armv7-a-neon／Cortex-A9、分区、SELinux、内核 |
-| `amazon/pw3/system.prop` | 进 `build.prop` 的属性，每一条上面写着为什么 |
-| `amazon/pw3/manifest.xml` | 这台机器声明提供的 HIDL 接口 |
+| `amazon/duet/vendorsetup.sh` | `lunch` 里那两个组合：`duet-user`（发行）和 `duet-userdebug` |
+| `amazon/duet/AndroidProducts.mk` | 只有一行，指向 `duet.mk` |
+| `amazon/duet/duet.mk` | **产品定义**：从 AOSP 最小的 `core_base.mk` 起步，往上加这个移植要的包、属性和覆盖层 |
+| `amazon/duet/BoardConfig.mk` | 板子：armv7-a-neon／Cortex-A9、分区、SELinux、内核 |
+| `amazon/duet/system.prop` | 进 `build.prop` 的属性，每一条上面写着为什么 |
+| `amazon/duet/manifest.xml` | 这台机器声明提供的 HIDL 接口 |
 
 其余子目录按它们负责的那一块分：显示（`epdc`、`gralloc`、`composer`）、电源与休眠
 （`power`、`sleep`、`health`、`fuelgauge`、`lights`）、启动与自检（`preinit`、`initcheck`、
@@ -23,7 +23,7 @@ AOSP 的约定：`device/<厂商>/<板子>/`。这里只有一块板子——`am
 
 **两种 `tests` 别混**：各模块自己的 `tests/`（`epdc/tests`、`composer/tests`、`health/tests`
 这些）是**宿主机**上跑的，登记在 `tools/run-tests.py` 里，每次 `run-tests.py` 都跑；而
-`amazon/pw3/tests/` 下那几个（`paneltest`、`displaybench`、`glesbench`、`formatapp`、
+`amazon/duet/tests/` 下那几个（`paneltest`、`displaybench`、`glesbench`、`formatapp`、
 `reactor`）是**要装到机器上才跑得起来的设备模块**，手动 `mma` 编、手动跑，**不在任何产品的
 `PRODUCT_PACKAGES` 里，所以不进发行镜像**。
 `paneltest` 这个名字害过一次：刷新策略改成每 20 页全刷之后，`epdc/tests/panel_test.cpp` 里

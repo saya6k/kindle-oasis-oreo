@@ -1,0 +1,37 @@
+From: Oasis 1 port
+Subject: [duet] a book opened from Files reaches the reader
+
+RIDI PAPER PRO's port found that Moon+ Reader, started cold, ignores a file://
+VIEW intent that carries FLAG_ACTIVITY_PREVIOUS_IS_TOP and opens its library
+instead of the book (frameworks/base.patch, ResolverActivity). The chooser adds
+that flag to every intent it starts; with ro.duet.reader_app_compat (default
+false, set only by the Oasis 1 test image) it is left off when the data is a
+file:// URI, and kept for everything else.
+
+RIDI's change to ResolverActivity also gives the chooser a dialog style of its
+own (ridi_resolver_list*.xml, a fixed list height); that is not ported: its
+layouts are built on RIDI's shutdown-dialog drawables, which this tree does not
+have, and it is a change of look rather than of behaviour.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/core/java/com/android/internal/app/ResolverActivity.java b/core/java/com/android/internal/app/ResolverActivity.java
+index ceb06f5..d964aed 100644
+--- a/core/java/com/android/internal/app/ResolverActivity.java
++++ b/core/java/com/android/internal/app/ResolverActivity.java
+@@ -1080,8 +1080,14 @@ public class ResolverActivity extends Activity {
+ 
+             final Intent intent = new Intent(pOrigIntent != null ? pOrigIntent :
+                     getReplacementIntent(pri.activityInfo, getTargetIntent()));
++            // PW3, after RIDI PAPER PRO's port: started cold, Moon+ Reader ignores a
++            // file:// VIEW that carries PREVIOUS_IS_TOP and opens its library instead of
++            // the book. With ro.duet.reader_app_compat the flag is left off for file data.
++            final boolean duetFileData = intent.getData() != null
++                    && "file".equals(intent.getData().getScheme())
++                    && android.os.SystemProperties.getBoolean("ro.duet.reader_app_compat", false);
+             intent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT
+-                    | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
++                    | (duetFileData ? 0 : Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP));
+             final ActivityInfo ai = mResolveInfo.activityInfo;
+             intent.setComponent(new ComponentName(ai.applicationInfo.packageName, ai.name));
+ 

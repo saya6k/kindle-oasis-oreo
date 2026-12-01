@@ -1,0 +1,38 @@
+From: Oasis 1 port
+Subject: [duet] the frontlight does not dim before sleep
+
+Seconds before the screen times out, the display power controller dims the
+backlight. On E Ink there is no backlight to save; the frontlight is all that
+changes, and the reader loses their light before the device has even gone to
+sleep. RIDI PAPER PRO keeps the level until the display actually turns off
+(its DisplayPowerController change, Apache-2.0). Only with
+ro.duet.dim_keeps_frontlight=true.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/services/core/java/com/android/server/display/DisplayPowerController.java b/services/core/java/com/android/server/display/DisplayPowerController.java
+index f8e5836..a30f194 100644
+--- a/services/core/java/com/android/server/display/DisplayPowerController.java
++++ b/services/core/java/com/android/server/display/DisplayPowerController.java
+@@ -37,6 +37,7 @@ import android.os.Message;
+ import android.os.PowerManager;
+ import android.os.RemoteException;
+ import android.os.SystemClock;
++import android.os.SystemProperties;
+ import android.os.Trace;
+ import android.util.MathUtils;
+ import android.util.Slog;
+@@ -740,8 +741,11 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+         }
+ 
+         // Apply dimming by at least some minimum amount when user activity
+-        // timeout is about to expire.
+-        if (mPowerRequest.policy == DisplayPowerRequest.POLICY_DIM) {
++        // timeout is about to expire. Not on a product whose screen holds its
++        // picture without light (E Ink): there the frontlight is the only thing
++        // dimming would change, and the reader would lose it seconds before sleep.
++        if (mPowerRequest.policy == DisplayPowerRequest.POLICY_DIM
++                && !SystemProperties.getBoolean("ro.duet.dim_keeps_frontlight", false)) {
+             if (brightness > mScreenBrightnessRangeMinimum) {
+                 brightness = Math.max(Math.min(brightness - SCREEN_DIM_MINIMUM_REDUCTION,
+                         mScreenBrightnessDimConfig), mScreenBrightnessRangeMinimum);

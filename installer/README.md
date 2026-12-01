@@ -19,7 +19,7 @@
 
 - **入口不含任何设备数据**：屏幕波形、Wi‑Fi 校准、ATAGs、存储布局、数据镜像 UUID，都在每次启动时从原厂系统现场生成（`boot/devicedata/`）。2026-10-15 在 PW3 上实测：现场生成的文件与此前私有入口里的逐字节相同。
 - **入口只有一种，就是装发行版的那一种**。它不带测试脚手架：没有测试专用的 init rc、常驻的 logcat 采集、诊断开关、"放行框架启动"的闸门或保持唤醒的开关。没人看着的设备，不该带只有被看着时才用得上的东西。内核命令行在原厂那一段之后，只追加 `loglevel=1`、`panic=5`、`rdinit=` 和 `androidboot.hardware`、`androidboot.init_rc` 两个键（`build_entry.py` 的 `CMDLINE_ANDROID`）。
-- **存储入口**：每次启动先比对系统镜像的记录（大小、修改时间、在 FAT 上的每一段位置）；对得上就不再通读，镜像变了才通读一次核对 SHA256（`device/amazon/pw3/preinit/SystemStamp.h`）。
+- **存储入口**：每次启动先比对系统镜像的记录（大小、修改时间、在 FAT 上的每一段位置）；对得上就不再通读，镜像变了才通读一次核对 SHA256（`device/amazon/duet/preinit/SystemStamp.h`）。
 
 ## 发行载荷
 
@@ -30,10 +30,10 @@
 | `readom-system-v0.1.0.img.zst` | 190.8 MB | 536.9 MB（512 MiB，2026-11-03 起；之前是 576 MiB） | 不在入口里；安装器按地址表逐个源下载，或从 `documents` 里取 |
 | `readom-data-v0.1.0.img.zst` | 61 KB | 1.88 GB（1.75 GiB） | 放进 `Readom.sh`，不单独发行 |
 
-- 两个镜像都用 zstd 压缩（级别 19，窗口 8 MiB，正是 `pw3-unpack` 接受的上限），设备上只需要一种解码器和 8 MiB 解码内存。数据模板曾用 Android 稀疏镜像（4.9 MB）；改成 zstd 压缩原始镜像后，小到能直接放进 `Readom.sh`，使用者少下载一个文件，稀疏镜像的代码也删掉了。
-- **数据模板由 `build_payload.py` 自己造，源目录是空的**。AOSP 的 `userdata.img` 不是空镜像：`make userdataimage` 把 `$OUT/data` 里有什么就装什么，而那正是构建装测试模块的地方。开发期间发出过的一份模板里就带着 4.2 MB AOSP 原生测试程序；按同样办法再做，还会多出 `/data/app/PW3FormatTest.apk`，包管理器在使用者的设备上会扫到它。现在用 `make_ext4fs` 对空目录造，成品只有 `lost+found`；脚本再按超级块核对"11 个 inode、整镜像大小"，不对就拒绝。
-- 清单（`manifest.json`，schema 4）记录每个文件压缩前后的大小和 SHA256，还记录构建时间（`built`，取自导出回执的 `built_utc`）、数据格式（`data_format`，现为 1：Android 8.1、1.75 GiB，见 `device/amazon/pw3/BoardConfig.mk`）和启动镜像哈希（`boot_image_sha256`，决定升级后要不要提示重编，见"只在换了启动镜像时提示重编译"）。
-- 核对方法：在构建机上用 `pw3-unpack`（QEMU 下运行 ARM 版）展开两个文件，展开后的 SHA256 应与清单相同（`installer/unpack/test_unpack.py --payload`）。
+- 两个镜像都用 zstd 压缩（级别 19，窗口 8 MiB，正是 `duet-unpack` 接受的上限），设备上只需要一种解码器和 8 MiB 解码内存。数据模板曾用 Android 稀疏镜像（4.9 MB）；改成 zstd 压缩原始镜像后，小到能直接放进 `Readom.sh`，使用者少下载一个文件，稀疏镜像的代码也删掉了。
+- **数据模板由 `build_payload.py` 自己造，源目录是空的**。AOSP 的 `userdata.img` 不是空镜像：`make userdataimage` 把 `$OUT/data` 里有什么就装什么，而那正是构建装测试模块的地方。开发期间发出过的一份模板里就带着 4.2 MB AOSP 原生测试程序；按同样办法再做，还会多出 `/data/app/DUETFormatTest.apk`，包管理器在使用者的设备上会扫到它。现在用 `make_ext4fs` 对空目录造，成品只有 `lost+found`；脚本再按超级块核对"11 个 inode、整镜像大小"，不对就拒绝。
+- 清单（`manifest.json`，schema 4）记录每个文件压缩前后的大小和 SHA256，还记录构建时间（`built`，取自导出回执的 `built_utc`）、数据格式（`data_format`，现为 1：Android 8.1、1.75 GiB，见 `device/amazon/duet/BoardConfig.mk`）和启动镜像哈希（`boot_image_sha256`，决定升级后要不要提示重编，见"只在换了启动镜像时提示重编译"）。
+- 核对方法：在构建机上用 `duet-unpack`（QEMU 下运行 ARM 版）展开两个文件，展开后的 SHA256 应与清单相同（`installer/unpack/test_unpack.py --payload`）。
 
 ## 安装流程
 
@@ -106,7 +106,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
       - 一次传输 60 秒内低于 1 KB/s 就结束，再续传；两个额度都按源计：连续 2×源数 次没有进展、或一共试满 6×源数 次，报 E201。**只有一个源时和多源之前逐字等价。****六次是接力，不是六次重试同一件事**：`idle` 只在这一次一个字节都没多下来时才累加，有进展就归零，所以一次传了 180 MB 然后断掉算有进展。回源到 GitHub 那条线上这件事更要紧：附件的签名地址带着**约 30 分钟**的有效期（官网会话 2026-10-30 实测，看的是 URL 里的 `se=` 参数），而 Kindle 的 Wi-Fi 慢到 100 KB/s 时 190 MB 要三十多分钟。**已经开始的传输会不会在到期那一刻被掐断，没有实测过**——那次只取了 100 字节；S3 的文档说到期是在请求时判定、已开始的下载可以跨过到期点，但这不足以证明 GitHub 当前后端的行为。两种结果这边都接得住：真被掐断就是一次有进展的失败，下一次尝试重走 302 拿新签名、从断点接着下，所以**不需要为签名到期专门写代码**。R2 命中那条没有签名也没有第二跳。
       - 续传跨得过跨主机的 302：`readom.app 302 → github.com 302 → release-assets.githubusercontent.com 206`，两跳，在 `--max-redirs 5` 之内，全程 https（同一次实测）。**能续传的部分留着，不能续传的不留**：`curl` 报 33/36（服务器不接受续传）时删掉分片从头下，六次都这样就一个字节都没留下。所以 E201 不承诺盘上还有东西。
       - 服务器返回 404/410，或文件大小与清单不同：E303。续传请求落在对象末尾之外（HTTP 416）也是 E303：进下载循环时分片一定短于清单，所以 416 只能是服务器上的对象比清单短，那就不是清单描述的那个文件。这一条按 HTTP 应答判，不按 `curl` 退出码——`--continue-at` 遇上 416，有些版本的 `curl` 把它当成"你已经下完了"而返回 0，`--fail` 也不改变这一点。
-   6. 展开系统镜像（`pw3-unpack`）：
+   6. 展开系统镜像（`duet-unpack`）：
       - 先核对载荷的 SHA256，核对通过之后、写第一个字节之前，才把 `state` 改成 `system=writing`。所以载荷损坏时旧系统仍然可用。
       - 写完写 `system=ready`，确认状态文件已落盘后再删掉载荷（`download/` 下的全部和 `documents/` 里本版本的同名文件）。展开时已逐字节核对 SHA256，不必为保留载荷多占约 191 MB。确认不了落盘就先留着，之后哪次点击发现系统已就位、状态已落盘，再清掉。
       - 结果码对应如下：
@@ -156,7 +156,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 
 ## 解包工具 `unpack/`
 
-`pw3_unpack()`：先核对载荷的大小和 SHA-256，不对就不写任何东西；再把 zstd 展开成镜像文件，边写边算输出的 SHA-256。安装器直接链接它，`pw3-unpack` 命令行版供测试和手工使用。只链接 zstd 1.5.6 的解压部分（`source-lock.json` 的 `installer_zstd`，BSD-3-Clause 或 GPL-2.0-only，发行时要随附许可）。
+`duet_unpack()`：先核对载荷的大小和 SHA-256，不对就不写任何东西；再把 zstd 展开成镜像文件，边写边算输出的 SHA-256。安装器直接链接它，`duet-unpack` 命令行版供测试和手工使用。只链接 zstd 1.5.6 的解压部分（`source-lock.json` 的 `installer_zstd`，BSD-3-Clause 或 GPL-2.0-only，发行时要随附许可）。
 
 - **怎么写**：
   - 原地覆盖已有的镜像，最后截到清单大小，所以升级时不需要两份空间。没写完之前镜像不可用，重跑就从头开始。
@@ -191,7 +191,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 ### 接入入口
 
 - `boot/build_entry.py` 接受 `--installer`（`build_payload.py` 的输出）、`--screens`（`render_screens.py` 的输出）、`--release-url`、`--ca-bundle`、`--zstd-archive` 五个参数，必须一起给；它再把这些连同导出的 `system.raw.img`（`--system-image`）交给 `boot/build_launcher.py`。
-  - 带上它们，辅助程序以 `PW3_INSTALLER` 编译，在原厂系统检查之后、加载交接模块之前先运行安装器。
+  - 带上它们，辅助程序以 `DUET_INSTALLER` 编译，在原厂系统检查之后、加载交接模块之前先运行安装器。
   - `build_launcher.py` 不带 `--installer` 时构建的是不含安装器的启动器，现在只有 QEMU 下的 `boot/handoff/tests/run_client_test.py` 这样用。
 - 构建时核对：
   - 系统镜像路径必须是 `android/system.img`，大小和 SHA256 必须与载荷清单一致；
@@ -212,8 +212,8 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 |---|---|
 | `export-aosp-images.py` | 回执里记 `boot_image`：用 debugfs 从**导出的那个镜像**里取出 `/system/framework` 下 `arm` 子目录的 `boot*`，按文件名排序，名字和内容一起进哈希（多一个或少一个文件都算变） |
 | `build_payload.py` | 清单里记 `boot_image_sha256`（schema 4） |
-| `build_launcher.py` | 写进 `pw3_release.boot_image`，并记进入口回执 |
-| `build_launcher.py` | 还从**导出的那个镜像**（`--system-image`，先核对 SHA256 是载荷展开后的那一个）里用 debugfs 读 `build.prop`，把 `ro.build.version.incremental` 写进 `pw3_release.build_incremental`——完成报告靠它认身份。值必须是采样器会原样写出来的那种（可打印 ASCII、不超过 `Clean()` 的上限，上限也是从 `BootReport.cpp` 里读出来比的），否则构建就停在这里 |
+| `build_launcher.py` | 写进 `duet_release.boot_image`，并记进入口回执 |
+| `build_launcher.py` | 还从**导出的那个镜像**（`--system-image`，先核对 SHA256 是载荷展开后的那一个）里用 debugfs 读 `build.prop`，把 `ro.build.version.incremental` 写进 `duet_release.build_incremental`——完成报告靠它认身份。值必须是采样器会原样写出来的那种（可打印 ASCII、不超过 `Clean()` 的上限，上限也是从 `BootReport.cpp` 里读出来比的），否则构建就停在这里 |
 | `install.c` | `state` 里写一行 `boot=<64 位十六进制>`，与 `system=ready` **同一次**写入；`upgraded = 装了新系统 && 保留了数据镜像 && 启动镜像变了`，在动手写任何东西之前就定好 |
 
 三条取舍：
@@ -241,12 +241,12 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 - **提示清不清，问的是"谁的启动"，不是"第几次启动"。** 报告正文里有一行 `ro.build.version.incremental=`，采样器第一轮就记它：报告到了读它的人手上时，已经和它来自的那次启动分开了，而其他每一行的含义都取决于这个答案。安装器把它和自己装的那个系统的同一个值（`build_incremental`）比。对上才算证据；对不上、没有这一行、或者报告根本不说，提示都留着。
   - 曾考虑用计数代替身份，即"见过的最大序号"，永不减小；没有采用。序号写在报告首行，而 CRC32 只盖正文，**一个比特翻转就能把水位抬到没有一份诚实报告能过去**；报告区被重建后计数从 1 重新开始，水位量的是重建之前那段序列。根因是同一句：**计数回答不了"这是谁干的活"**，而身份本来就在报告里。
   - **身份挡不住"同一个版本的更早一次启动"**：装过 A → 装 B（启动镜像不同）→ 再装回 A，这时 A 欠着编译，而把 A 当初那份完成报告拷回来，版本号是对的。所以设提示的那一刻定一个下限 `compiling_after=`，清提示要求"比它更靠后"。这个数**随提示生灭**，不是永久水位。
-  - **这个下限是种进去的，不是读出来的。** 下一次启动写的序号必然是区里那个数加一，所以安装器在设提示的同时自己重写报告区，把数种进去（`pw3_report_build_made`）。种的是**时钟**（不低于本版构建时间、不高于 2^31）：要成立的事实是"这次安装之前写的报告序号一定更小"，而时钟是这台设备上唯一只会向前走的数。
+  - **这个下限是种进去的，不是读出来的。** 下一次启动写的序号必然是区里那个数加一，所以安装器在设提示的同时自己重写报告区，把数种进去（`duet_report_build_made`）。种的是**时钟**（不低于本版构建时间、不高于 2^31）：要成立的事实是"这次安装之前写的报告序号一定更小"，而时钟是这台设备上唯一只会向前走的数。
     - 读区里的数当下限站不住，两条都可达：序号写在首行而 CRC 只盖正文，**一个比特翻转**就能把下限抬到 `0xffffffff`（写入方回绕到 1，于是没有任何诚实报告能越过它）；而计数一旦重启（任何一次区重建），同版本旧报告的序号反而**更大**。
     - 区写不进去时（存储满），下限退回"区里那个数"，并在日志里说明。这是降级的那条路。
   - 所以 `android=` 只回答拒绝报告的去重，**它可以往回走**（区读不出来时下一次写入从 1 重新开始，基线不退就会把同一份拒绝每次都当成新的）。读到的区是安装器自己写的那份占位报告时，这个数**要清掉**：它指的那份报告已经不在这个区里了，留着会让重建后的第一份拒绝（序号也是 1）被当成"处理过的"，白走一次"启动失败再回来"。
 - **两个方向分开问。** 拒绝判"序号不同"，完成判"是不是本入口装的那个系统写的"。少判一次拒绝是永久死路，多判一次只是多重装一遍（屏幕上有说明）；晚清一次提示只是多看一眼，早清一次是让人在 dexopt 中途按电源键。两种错代价不对等，所以不共用一个判据。
-- **首行坏了魔数的报告要清零重来。** 一个字节的翻转就能让报告通道永久死掉：安装器因为大小对而不碰它，preinit 因为"不是我们的"而不映射它。判据不是"状态文件说这是我做的"（那记的是路径，不是文件——换一个同样大小的陌生文件进去就会被清空），而是文件自己：把魔数补回去，首行解析得出来、正文 CRC32 对得上它声明的长度，就是我们那份坏掉了（`pw3_report_damaged_magic`）。读不过去不算坏——照"打不开"处理，原样留下。
+- **首行坏了魔数的报告要清零重来。** 一个字节的翻转就能让报告通道永久死掉：安装器因为大小对而不碰它，preinit 因为"不是我们的"而不映射它。判据不是"状态文件说这是我做的"（那记的是路径，不是文件——换一个同样大小的陌生文件进去就会被清空），而是文件自己：把魔数补回去，首行解析得出来、正文 CRC32 对得上它声明的长度，就是我们那份坏掉了（`duet_report_damaged_magic`）。读不过去不算坏——照"打不开"处理，原样留下。
 - **序号不从日志文件夹推。** 启动器确实在 `android/logs/` 里留报告副本，但那些会轮转、会被人删、存储紧张时根本不写（设计上就是"顺手留下的"）。安装与否的决定不能靠按设计可丢弃的文件。
 
 这些规则由 `installer/install/test_install.py` 和 `tools/run-tests.py` 的 `report-area` 一项覆盖。
@@ -275,7 +275,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 
 | 文件 | 内容 |
 |---|---|
-| `launcher.log` | 入口脚本和辅助程序的输出：本机核对、安装器每一步（`PW3_INSTALL …`，每次写 `state` 都把整份内容记成一行）、交接前的检查 |
+| `launcher.log` | 入口脚本和辅助程序的输出：本机核对、安装器每一步（`DUET_INSTALL …`，每次写 `state` 都把整份内容记成一行）、交接前的检查 |
 | `previous-kernel.txt` | 上一次 Android 运行期间的内核日志，按允许清单筛过（见下） |
 | `android-report.txt` | 报告区里上一次 Android 启动写的报告，逐行筛过 |
 | `<阶段>-before-kernel.txt`、`<阶段>-after-kernel.txt` | 交接前休眠检查前后的内核日志，按允许清单筛过 |
@@ -284,7 +284,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 
 这些文件都是本项目写的，按设计不记录任何设备标识。
 
-**内核日志只能用允许清单**。原厂内核日志里会出现 MAC 地址、Wi‑Fi 名称、序列号；"把认识的敏感词删掉"这种黑名单做法，漏掉一种写法就泄露一次，而能出现什么是列不完的。所以反过来：只留开头匹配本项目和几个已知子系统的行（`pw3-`、`mxc_epdc`、`mmc0`、`EXT4-fs`…），其余一律不要。宁可少给几行，也不把"没想到的那一行"带出去。
+**内核日志只能用允许清单**。原厂内核日志里会出现 MAC 地址、Wi‑Fi 名称、序列号；"把认识的敏感词删掉"这种黑名单做法，漏掉一种写法就泄露一次，而能出现什么是列不完的。所以反过来：只留开头匹配本项目和几个已知子系统的行（`duet-`、`mxc_epdc`、`mmc0`、`EXT4-fs`…），其余一律不要。宁可少给几行，也不把"没想到的那一行"带出去。
 
 ### 写在哪几屏上，为什么不打包
 
@@ -297,7 +297,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 Android 的日志和开机时间线都在 `data.img` 里，原厂系统读不了那个 ext4 镜像（原厂内核没有 ext4），也不该读。有两条路把 Android 那一侧的情况带回原厂侧：
 
 - **内核日志不走文件。** 两边内核都带 lab126 的 `CONFIG_LAB126_PRINTK_BUFFER`，命令行里都有 `log_pos_goal=0x8fff0000`，于是 Android 运行期间的内核日志留在固定物理地址，重启回原厂后由原厂内核以 `/proc/printkbuf` 发布出来（形态是环形缓冲区的原始内存，不按时间顺序）。入口每次点击都把它按同一套允许清单筛过，存成 `previous-kernel.txt`。驱动报错、OOM、面板、存储、USB、内核崩溃都在里面。
-- **用户态靠报告区。** Android 启动时把采样结果写进报告区，启动器下一次点击把它逐行筛过，存成 `android-report.txt`。报告不抄 logcat 原文，只记各组件告警和错误的条数（`android_error_count 标签=条数`，`device/amazon/pw3/initcheck/BootReport.cpp` 的 `Errors()`）：应用写进日志的东西（包名、路径、网址、打开的文件）是使用者的，而这个文件是要附进问题报告、会公开的。
+- **用户态靠报告区。** Android 启动时把采样结果写进报告区，启动器下一次点击把它逐行筛过，存成 `android-report.txt`。报告不抄 logcat 原文，只记各组件告警和错误的条数（`android_error_count 标签=条数`，`device/amazon/duet/initcheck/BootReport.cpp` 的 `Errors()`）：应用写进日志的东西（包名、路径、网址、打开的文件）是使用者的，而这个文件是要附进问题报告、会公开的。
 
 logcat 和 tombstone 的原文仍然只在 `data.img` 里。
 
@@ -306,15 +306,15 @@ logcat 和 tombstone 的原文仍然只在 `data.img` 里。
 两件事都在 `boot/launcher/userlog.c` 里。它独立于启动那条路径，所以能在本机测（`tools/run-tests.py` 的 `user-log`）。
 
 - 发行入口每次点击写 `/mnt/us/android/logs/<时间>-<进程号>/`，连本次共留 5 个，其余删掉；内核日志按允许清单过滤。
-- 不带 `--installer` 构建的启动器（只给 QEMU 下的 `run_client_test.py` 用）写到用户区顶层的 `/mnt/us/pw3-first-kernel-<时间>-<进程号>/`，不删、不过滤：在别人的盘顶层按前缀删东西，不是本项目该做的事。
+- 不带 `--installer` 构建的启动器（只给 QEMU 下的 `run_client_test.py` 用）写到用户区顶层的 `/mnt/us/duet-first-kernel-<时间>-<进程号>/`，不删、不过滤：在别人的盘顶层按前缀删东西，不是本项目该做的事。
 
-前缀只写在两处：入口脚本里的 `@LOGPREFIX@`（`build_launcher.py` 填入）和 `helper.c` 里的 `PW3_OUTPUT_PREFIX`，两者都按是否带安装器选。脚本先 `mkdir -p` 上一级再建本次目录；脚本和辅助程序对后缀都只接受 `[0-9TZ-]`、2–80 个字符。
+前缀只写在两处：入口脚本里的 `@LOGPREFIX@`（`build_launcher.py` 填入）和 `helper.c` 里的 `DUET_OUTPUT_PREFIX`，两者都按是否带安装器选。脚本先 `mkdir -p` 上一级再建本次目录；脚本和辅助程序对后缀都只接受 `[0-9TZ-]`、2–80 个字符。
 
-**轮转怎么删**（`pw3_logs_rotate`）：只在 `android/logs` 这一层里挑候选，名字必须正好是启动器自己的形状（15 位时间戳 `YYYYMMDDTHHMMSS`、`-`、进程号，17–80 个字符），必须是目录（`AT_SYMLINK_NOFOLLOW`），里面必须全是普通文件——有子目录、有符号链接、有任何别的东西就整个放过。然后 `unlinkat` 逐个删文件、`unlinkat(AT_REMOVEDIR)` 删目录；不按前缀匹配、不跟随链接、不递归，本次的目录按名字排除。删不掉不算错误：这是家务，不能成为开不了机的理由。
+**轮转怎么删**（`duet_logs_rotate`）：只在 `android/logs` 这一层里挑候选，名字必须正好是启动器自己的形状（15 位时间戳 `YYYYMMDDTHHMMSS`、`-`、进程号，17–80 个字符），必须是目录（`AT_SYMLINK_NOFOLLOW`），里面必须全是普通文件——有子目录、有符号链接、有任何别的东西就整个放过。然后 `unlinkat` 逐个删文件、`unlinkat(AT_REMOVEDIR)` 删目录；不按前缀匹配、不跟随链接、不递归，本次的目录按名字排除。删不掉不算错误：这是家务，不能成为开不了机的理由。
 
 **正在写的目录不删**。目录名是时间，时钟往回走时，后启动的那次反而名字更小，所以"哪个目录还有人在写"不能按名字判断，只能问内核：
 
-- 每次点击打开自己的目录后，立刻对它加一把共享锁（`pw3_logs_hold`）。锁随进程存在，进程被 OOM 杀掉时内核自动收回，残留的目录照常被回收。
+- 每次点击打开自己的目录后，立刻对它加一把共享锁（`duet_logs_hold`）。锁随进程存在，进程被 OOM 杀掉时内核自动收回，残留的目录照常被回收。
 - 轮转放在安装锁之内，同一时刻只有一次点击在轮转。删一个目录之前先对它要排他锁（`LOCK_EX | LOCK_NB`），只有拿到才删；任何失败都把目录留给下一次点击。锁要一直持有到 `rmdir` 之后（`rmdir` 不看建议锁），所以删除方另 `dup` 一个描述符拿着它。
 - 拿到安装锁之后，辅助程序再核对一次自己的目录是不是还在、名字是不是还指向它；不在就停下。
 
@@ -322,17 +322,17 @@ logcat 和 tombstone 的原文仍然只在 `data.img` 里。
 
 - 休眠路径：`PM:`、`suspend debug`、`add wake up`、`remove wake up`；
 - USB 线：`otg udc vbus`、`fsl-usb2-udc`、`g_file_storage`，以及 Android 下的 `android_usb`、`g_android`；
-- 本项目自己打印的一切：`pw3-`。本项目的补丁和程序都以这个前缀打印（例如补丁 1046 的 `pw3-usb:`），以后新加的诊断不必再改清单。`pw3-boot-report` 例外，排在拒绝表（`DENY`）里先查掉；
+- 本项目自己打印的一切：`duet-`。本项目的补丁和程序都以这个前缀打印（例如补丁 1046 的 `duet-usb:`），以后新加的诊断不必再改清单。`duet-boot-report` 例外，排在拒绝表（`DENY`）里先查掉；
 - 存储：`mmc0`、`mmcblk`、`sdhci`、`emmc`、`EXT3-fs`、`EXT4-fs`；面板：`mxc_epdc`、`imx_epdc`；原厂电源事件：`KERNEL: I pmic:`；
 - 内核出事：`Unable to handle kernel`、`Internal error`、`Kernel panic`、`Oops`、`BUG:`、`WARNING:`、`Backtrace:`、`watchdog`，以及它们下面说明"在哪、怎么到这儿"的转储（回溯帧 `[<`、寄存器行、`PC is at `、`LR is at ` 等）；内存：`Out of memory`、`page allocation failure`。
 
 另外三条规则：
 
 - **第二道闸**：允许的行里如果又出现 MAC 地址、12 位以上连续十六进制、或 `ssid`/`serial`/`command line`，整行丢掉。它拦的是没想到的那一行；在采到的日志里，没有一行走到它。
-- **SELinux 拒绝单独处理**：只留本项目自己的域（`scontext=u:r:pw3_…`）；带 `path=` 的，路径必须在 `/dev`、`/sys`、`/proc`、`/system` 下；带 `name=` 的整行丢掉——那可能是一本书的文件名。开发期间有一次装完后启动被拒，原因正是一条 SELinux 拒绝，而它被清单筛掉了，交出来的目录里什么也没说。
+- **SELinux 拒绝单独处理**：只留本项目自己的域（`scontext=u:r:duet_…`）；带 `path=` 的，路径必须在 `/dev`、`/sys`、`/proc`、`/system` 下；带 `name=` 的整行丢掉——那可能是一本书的文件名。开发期间有一次装完后启动被拒，原因正是一条 SELinux 拒绝，而它被清单筛掉了，交出来的目录里什么也没说。
 - **有意不收的**：`mmc1`（Wi‑Fi 卡的 SDIO 总线，单是枚举就 1,476 行；镜像在 mmc0/mmcblk0）；`Code:`（指令字节，用户态程序崩溃时这一行印的是应用自己的字节）；`Process`（当时在跑什么，是使用者的事）。
 
-实测（`userlog.c` 开头）：在设备上采到的 201 份内核日志（96,545 行）上，保留 10.2% 的行；每份 32 KB 筛后约 3.1 KB，一次点击三份合计约 9 KB。筛过的文件首行写 `pw3-kernel-log-filtered-v1 source=<来源>`，末行写 `pw3-kernel-log-filtered-v1 kept=N left_out=N`，读的人知道这是筛过的、筛掉了多少。
+实测（`userlog.c` 开头）：在设备上采到的 201 份内核日志（96,545 行）上，保留 10.2% 的行；每份 32 KB 筛后约 3.1 KB，一次点击三份合计约 9 KB。筛过的文件首行写 `duet-kernel-log-filtered-v1 source=<来源>`，末行写 `duet-kernel-log-filtered-v1 kept=N left_out=N`，读的人知道这是筛过的、筛掉了多少。
 
 内存里的日志缓冲区不动：预检要拿休眠前后两份日志比对（`new_log_suffix`、`pm_log_has_error`），比对的若是筛过的日志，就看不见没被告知过的错误。过滤只发生在写文件那一刻。
 
@@ -385,7 +385,7 @@ logcat 和 tombstone 的原文仍然只在 `data.img` 里。
 
 画面区域是固定的一块，设备每次都整块擦掉重画；它的高度取所有画面里最高的那一屏，放不进状态栏以下、屏幕以内，`render_screens.py` 就停止构建。
 
-高度按每个画面自己要画的东西算：有进度条才留进度条和百分比的位置（165 px），没有就只看 `pw3_screen_number`（`screen.c` 的 `screen_render`）。曾经给**每个**画面都留出进度条和数字的位置再取最高，结果在最长的 `BOOT`（既没有进度条也没有数字）下面留出一块谁也用不到的空地，然后报"放不下"（1362 px，屏幕只给得出 1272 px），而画面本身是放得下的。现在区域是 944×1193。
+高度按每个画面自己要画的东西算：有进度条才留进度条和百分比的位置（165 px），没有就只看 `duet_screen_number`（`screen.c` 的 `screen_render`）。曾经给**每个**画面都留出进度条和数字的位置再取最高，结果在最长的 `BOOT`（既没有进度条也没有数字）下面留出一块谁也用不到的空地，然后报"放不下"（1362 px，屏幕只给得出 1272 px），而画面本身是放得下的。现在区域是 944×1193。
 
 除了做发行版，没有别的东西会去渲染这些画面，这个错误曾经三天没人发现。所以渲染和 `test_screen.py` 都接进了 `tools/run-tests.py`（构建机里有字体和 Pillow 时自动跑，没有就按惯例列为跳过）。
 
@@ -405,7 +405,7 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
 
 | 问题 | 后果 |
 |---|---|
-| 用 `pm.dexopt.boot` 重编，默认 `verify`，即不生成机器码 | 应用下次启动没有机器码。早期在本机实测，微信读书这样启动超过 2 分钟，还会弹"无响应"；后来复测约 41 秒、不再弹窗（`device/amazon/pw3/pw3.mk` 注释） |
+| 用 `pm.dexopt.boot` 重编，默认 `verify`，即不生成机器码 | 应用下次启动没有机器码。早期在本机实测，微信读书这样启动超过 2 分钟，还会弹"无响应"；后来复测约 41 秒、不再弹窗（`device/amazon/duet/duet.mk` 注释） |
 | 只在第一次看到新指纹的那次开机重编 | 中途强制重启后，下次开机已不算升级，应用一直没有机器码 |
 | 跳过"上次使用前一周内没用过"的应用 | 久未打开的应用下次打开很慢 |
 
@@ -415,9 +415,9 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
   - 机器码仍匹配的立即跳过，平常开机只多几次文件头检查；
   - 某次开机在编译中途被打断，下一次开机会接着完成；
   - 系统应用仍用 `pm.dexopt.boot`：它们在 `/system` 里的机器码就是按新启动镜像编的，会被直接跳过。
-- `frameworks/base 0047`：这些应用按自己的使用画像编译，过滤器用 `pm.dexopt.ab-ota`（`pw3.mk` 设为 `speed-profile`）。补丁说明里的实测：微信读书带八天阅读的画像，按画像编 181 s、机器码 75 MB，全量 `speed` 编 1410 s、180 MB，而冷启动按画像编的反而更快。
+- `frameworks/base 0047`：这些应用按自己的使用画像编译，过滤器用 `pm.dexopt.ab-ota`（`duet.mk` 设为 `speed-profile`）。补丁说明里的实测：微信读书带八天阅读的画像，按画像编 181 s、机器码 75 MB，全量 `speed` 编 1410 s、180 MB，而冷启动按画像编的反而更快。
 - `frameworks/base 0051`（配 `frameworks/native 0008`）：没有画像的应用改为 `quicken`。按一份不存在的画像编译，dex 照样被快速化，结果与 `quicken` 相同，耗时却是两倍半（同一台设备上 147 s 对 62 s）。
-- 编译发生在 system_server 启动看门狗之前（`SystemServer.java` 第 955 行 vs 第 1759 行）。dex2oat 带 `--no-watch-dog`（installd 也读 `dalvik.vm.dex2oat-flags`，见 `device/amazon/pw3/system.prop`），不会因超时被中止。
+- 编译发生在 system_server 启动看门狗之前（`SystemServer.java` 第 955 行 vs 第 1759 行）。dex2oat 带 `--no-watch-dog`（installd 也读 `dalvik.vm.dex2oat-flags`，见 `device/amazon/duet/system.prop`），不会因超时被中止。
 
 **代价**：更新后第一次开机要等编译完。一个大应用约一到三分钟：微信读书（127 MB）有使用画像时实测 159–181 秒，没有画像时 60–93 秒（补丁 0047、0051 的说明，以及 `readom:docs/install.md`「升级」）。
 
@@ -438,7 +438,7 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
 | 网络 | 只用内置证书库，HEAD 请求百度、Cloudflare（对照）、`api.github.com`、`github.com`，记录握手耗时；区分"设备 TLS 有问题"和"这个网络连不上 GitHub" |
 | 下载与续传 | 用安装器的同一组 `curl` 参数下载 EinkBro 4 MB 发行文件并核对 SHA256；截到 1 MB 后续传，再核对 |
 | 原厂接口 | `lipc` 读电量、充电、Wi‑Fi 状态；屏保保持后恢复原值 |
-| 解包 | `pw3-unpack` 展开 64 MiB 测试镜像，记录耗时和前后内存，然后删除 |
+| 解包 | `duet-unpack` 展开 64 MiB 测试镜像，记录耗时和前后内存，然后删除 |
 
 - 构建：`probe/build_check.py`（构建机），所含的每个文件在设备上先核对 SHA256。有一个文件损坏就立即停止，什么都不改，屏幕提示重新拷贝。
 - 构建机演练（2026-10-15）：
@@ -458,7 +458,7 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
 | 原厂 `curl`（OpenSSL 1.0.2q）配自带证书能否下载 GitHub | **能**。百度、Cloudflare、`api.github.com`、`github.com` 四站 HEAD 全部 200、`ssl_verify_result=0`；github.com 握手 0.48 s |
 | 下载与续传 | 4.03 MB 用 2.98 s（**1.35 MB/s**），SHA256 对；截到 1 MB 后续传返回 **HTTP 206**，续完 SHA256 也对。**10-15 那次失败是网络，不是设备** |
 | `lipc` 读数与屏保 | 电量 100、未充电、Wi‑Fi `CONNECTED` 都读到；`preventScreenSaver` 置 1 成功、结束恢复为 0 |
-| `pw3-unpack` 速度与内存 | 64 MiB 用 **27.18 s**（2.47 MB/s，写 FAT 为主）；`MemFree` 91 MB → 74 MB，8 MiB 窗口够用 |
+| `duet-unpack` 速度与内存 | 64 MiB 用 **27.18 s**（2.47 MB/s，写 FAT 为主）；`MemFree` 91 MB → 74 MB，8 MiB 窗口够用 |
 | 空闲空间 | 用户区 3.04 GiB 中空闲 **611 MiB**（当时设备上已有的 system.img + data.img 占着 2.3 GB），不够走一次完整安装 |
 
 按这些速度推算首次安装：下载约 191 MB 约 2.4 分钟 + 展开系统镜像约 4～5 分钟 + 生成 1.88 GB 数据镜像约 13 分钟，合计约 20 分钟。后来用离线包实测首次安装约 18 分钟（不含下载，`readom:docs/install.md`）。

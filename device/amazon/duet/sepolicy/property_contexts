@@ -1,0 +1,7 @@
+sys.duet. u:object_r:duet_boot_prop:s0
+
+vendor.duet.wifi.modules u:object_r:duet_wifi_modules_prop:s0
+# Which driver wificond waits for (patches/aosp-wificond/0008); set only where the board is not a PW3.
+ro.vendor.duet.wifi.module u:object_r:duet_wifi_modules_prop:s0
+ro.vendor.duet.wifi.driver u:object_r:duet_wifi_modules_prop:s0
+persist.duet.usb. u:object_r:duet_boot_prop:s0

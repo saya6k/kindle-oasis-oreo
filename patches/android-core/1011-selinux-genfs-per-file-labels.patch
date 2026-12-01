@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] SELinux: use per-file genfs labels for sysfs, debugfs and pstore
 
 Backport upstream 134509d54e4e and 8e0147207876 (Stephen Smalley),

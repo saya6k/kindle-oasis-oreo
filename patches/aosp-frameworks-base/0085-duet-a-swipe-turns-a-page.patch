@@ -1,0 +1,355 @@
+From: Oasis 1 port
+Subject: [duet] a swipe turns a page
+
+Every frame of a drag, a fling or a smooth scroll is a panel update on the
+Oasis 1, and Settings, the file lists and every application list scroll under
+the finger. RIDI PAPER PRO replaces that with a page turn: a scroll container
+gets the swipe, cancels its children's touch (no pressed row, no click), and on
+release scrolls once by the viewport less a small overlap, aligned so that a
+row crossing the edge is shown whole (its RidiPageScroll, Apache-2.0, taken
+here as DuetPageScroll). ViewGroup recognises the containers by class, so the
+support library's RecyclerView inside an application's APK (Settings) is one;
+EditText, seek bars and nested scrollers keep their own gestures, and
+multi-touch (zoom) passes through.
+
+OverScroller stops animating as well: startScroll ends at once and a fling does
+not start. Both only with ro.duet.page_scroll=true; the overlap is
+persist.duet.page_overlap_pct (8 %).
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/core/java/android/view/DuetPageScroll.java b/core/java/android/view/DuetPageScroll.java
+new file mode 100644
+index 0000000..d19610d
+--- /dev/null
++++ b/core/java/android/view/DuetPageScroll.java
+@@ -0,0 +1,265 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Licensed under the Apache License, Version 2.0.
++ *
++ * From RIDI PAPER PRO's port (INO-33/ridi-paper-pro-android-patches,
++ * frameworks/base.patch, core/java/android/view/DuetPageScroll.java), renamed
++ * and switched by ro.duet.page_scroll for the Oasis 1 (PW3 frameworks/base 0085).
++ */
++package android.view;
++
++import android.os.SystemProperties;
++import android.webkit.WebView;
++import android.widget.AbsListView;
++import android.widget.AbsSeekBar;
++import android.widget.EditText;
++import android.widget.HorizontalScrollView;
++import android.widget.ScrollView;
++
++/** One released swipe submits one immediate page on scroll containers. @hide */
++final class DuetPageScroll {
++    static final boolean ENABLED = SystemProperties.getBoolean("ro.duet.page_scroll", false);
++    /**
++     * Percent of the viewport re-shown after a page turn. Third-party apps draw
++     * toolbars/bottom bars over scroll containers; without overlap, content
++     * under those overlays is skipped. Read per turn so it can be tuned live.
++     */
++    static final String OVERLAP_PROP = "persist.duet.page_overlap_pct";
++    static final int DEFAULT_OVERLAP_PCT = 8;
++    static final int MAX_OVERLAP_PCT = 50;
++    private final ViewGroup mView;
++    private final int mSlop;
++    private float mDownX, mDownY;
++    private boolean mTracking, mMoved, mCancelledChild, mMultiTouch;
++    private long mDownTime;
++    private boolean mHasCut;
++    private int mCutEdge;
++
++    DuetPageScroll(ViewGroup view) {
++        mView = view;
++        mSlop = ViewConfiguration.get(view.getContext()).getScaledTouchSlop();
++        view.setOverScrollMode(View.OVER_SCROLL_NEVER);
++        view.setAnimationCacheEnabled(false);
++    }
++
++    static boolean supports(View view) {
++        if (view instanceof AbsListView || view instanceof ScrollView
++                || view instanceof HorizontalScrollView || view instanceof WebView) return true;
++        // Framework must not depend on an app's support-library version.
++        for (Class<?> type = view.getClass(); type != null; type = type.getSuperclass()) {
++            String name = type.getName();
++            if ("android.support.v7.widget.RecyclerView".equals(name)
++                    || "androidx.recyclerview.widget.RecyclerView".equals(name)
++                    || "android.support.v4.widget.NestedScrollView".equals(name)
++                    || "androidx.core.widget.NestedScrollView".equals(name)) return true;
++        }
++        return false;
++    }
++
++    boolean dispatch(MotionEvent event) {
++        int action = event.getActionMasked();
++        if (action == MotionEvent.ACTION_DOWN) {
++            mDownX = event.getX(); mDownY = event.getY();
++            mDownTime = event.getEventTime();
++            mMoved = mCancelledChild = mMultiTouch = false;
++            mTracking = !hasNestedTarget(mView, mDownX, mDownY);
++            return mView.dispatchTouchEventWithoutPaging(event);
++        }
++        if (!mTracking) return mView.dispatchTouchEventWithoutPaging(event);
++        if (action == MotionEvent.ACTION_POINTER_DOWN) {
++            mMultiTouch = true;
++        }
++        // Preserve zoom and other multi-pointer gestures if paging has not taken ownership.
++        if (mMultiTouch && !mCancelledChild) {
++            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
++                mTracking = false;
++            return mView.dispatchTouchEventWithoutPaging(event);
++        }
++        float dx = event.getX() - mDownX, dy = event.getY() - mDownY;
++        if (action == MotionEvent.ACTION_MOVE) {
++            if (Math.max(Math.abs(dx), Math.abs(dy)) > mSlop) {
++                mMoved = true;
++                if (!mCancelledChild) {
++                    // End click/pressed/long-press state without ever delivering a drag MOVE.
++                    MotionEvent cancel = MotionEvent.obtain(event);
++                    cancel.setAction(MotionEvent.ACTION_CANCEL);
++                    mView.dispatchTouchEventWithoutPaging(cancel);
++                    cancel.recycle();
++                    mCancelledChild = true;
++                    mView.requestDisallowInterceptTouchEvent(true);
++                }
++            }
++            return true;
++        }
++        if (action == MotionEvent.ACTION_UP) {
++            mTracking = false;
++            mView.requestDisallowInterceptTouchEvent(false);
++            if (mMoved || Math.max(Math.abs(dx), Math.abs(dy)) > mSlop) {
++                if (!mCancelledChild) {
++                    MotionEvent cancel = MotionEvent.obtain(event);
++                    cancel.setAction(MotionEvent.ACTION_CANCEL);
++                    mView.dispatchTouchEventWithoutPaging(cancel);
++                    cancel.recycle();
++                }
++                // A stationary long press is never converted into a page turn.
++                if (!mMultiTouch && event.getEventTime() - mDownTime >= 0
++                        && Math.max(Math.abs(dx), Math.abs(dy)) > mSlop) {
++                    boolean horizontal = mView instanceof HorizontalScrollView
++                            || (mView instanceof WebView && Math.abs(dx) > Math.abs(dy))
++                            || (Math.abs(dx) > Math.abs(dy)
++                                && (mView.canScrollHorizontally(-1)
++                                    || mView.canScrollHorizontally(1)));
++                    float travel = horizontal ? dx : dy;
++                    if (Math.abs(travel) > mSlop) turnPage(horizontal, travel < 0 ? 1 : -1);
++                }
++                return true;
++            }
++            return mView.dispatchTouchEventWithoutPaging(event);
++        }
++        if (action == MotionEvent.ACTION_CANCEL) {
++            mTracking = false;
++            mView.requestDisallowInterceptTouchEvent(false);
++            if (mCancelledChild) return true;
++        }
++        return mCancelledChild || mView.dispatchTouchEventWithoutPaging(event);
++    }
++
++    private static boolean hasNestedTarget(ViewGroup parent, float x, float y) {
++        for (int i = parent.getChildCount() - 1; i >= 0; i--) {
++            View child = parent.getChildAt(i);
++            float cx = x + parent.getScrollX() - child.getLeft();
++            float cy = y + parent.getScrollY() - child.getTop();
++            if (child.getVisibility() != View.VISIBLE || cx < 0 || cy < 0
++                    || cx >= child.getWidth() || cy >= child.getHeight()) continue;
++            if (child instanceof EditText || child instanceof AbsSeekBar) return true;
++            if (supports(child) && (child.canScrollVertically(-1) || child.canScrollVertically(1)
++                    || child.canScrollHorizontally(-1) || child.canScrollHorizontally(1))) return true;
++            if (child instanceof ViewGroup && hasNestedTarget((ViewGroup) child, cx, cy)) return true;
++        }
++        return false;
++    }
++
++    private void turnPage(boolean horizontal, int direction) {
++        if (mView instanceof WebView) {
++            turnWebPage((WebView) mView, horizontal, direction);
++            return;
++        }
++        if (!(horizontal ? mView.canScrollHorizontally(direction)
++                : mView.canScrollVertically(direction))) return;
++        final int start = horizontal ? mView.getPaddingLeft() : mView.getPaddingTop();
++        final int end = horizontal ? mView.getWidth() - mView.getPaddingRight()
++                : mView.getHeight() - mView.getPaddingBottom();
++        int viewport = end - start;
++        if (viewport <= 0) return;
++        final int overlap = viewport * overlapPercent() / 100;
++        // Forward keeps content past (end - overlap); backward keeps content before
++        // (start + overlap). A row crossing that boundary is aligned to the new
++        // leading edge so it is shown whole instead of being skipped.
++        final int boundary = direction > 0 ? end - overlap : start + overlap;
++        mHasCut = false;
++        if (!(mView instanceof WebView)) {
++            collectCut(mView, 0, horizontal, start, end, viewport, boundary, direction);
++        }
++        int cutOffset = !mHasCut ? 0 : (direction > 0 ? mCutEdge - start : end - mCutEdge);
++        int delta = direction * pageStep(viewport, overlap, mHasCut, cutOffset);
++        if (mView instanceof AbsListView) {
++            // trackMotionScroll caps one call at height-1. Apply the remainder in the
++            // same input dispatch; invalidations coalesce into one visible frame.
++            int remaining = delta;
++            int limit = Math.max(1, viewport - 1);
++            while (remaining != 0 && mView.canScrollVertically(direction)) {
++                int chunk = Math.max(-limit, Math.min(remaining, limit));
++                ((AbsListView) mView).scrollListBy(chunk);
++                remaining -= chunk;
++            }
++        } else if (mView instanceof ScrollView || mView instanceof HorizontalScrollView
++                || mView instanceof WebView) {
++            int old = horizontal ? mView.getScrollX() : mView.getScrollY();
++            int range = horizontal ? mView.computeHorizontalScrollRange()
++                    : mView.computeVerticalScrollRange();
++            int extent = horizontal ? mView.computeHorizontalScrollExtent()
++                    : mView.computeVerticalScrollExtent();
++            int maximum = Math.max(0, range - extent);
++            if (mView instanceof ScrollView && mView.getChildCount() > 0)
++                maximum = Math.max(0, mView.getChildAt(0).getHeight() - viewport);
++            if (mView instanceof HorizontalScrollView && mView.getChildCount() > 0)
++                maximum = Math.max(0, mView.getChildAt(0).getWidth() - viewport);
++            int next = Math.max(0, Math.min(old + delta, maximum));
++            mView.scrollBy(horizontal ? next - old : 0, horizontal ? 0 : next - old);
++        } else {
++            // RecyclerView.scrollBy performs a synchronous, bounded layout-manager scroll.
++            mView.scrollBy(horizontal ? delta : 0, horizontal ? 0 : delta);
++        }
++    }
++
++    private void turnWebPage(WebView web, boolean horizontal, int direction) {
++        final float scale = web.getScale();
++        if (!(scale > 0)) return;
++        final String script = "(function(x,y,h,d,v,o){"
++                + "var e=document.elementFromPoint(x,y),root=document.scrollingElement||document.documentElement;"
++                + "while(e&&e!==root&&e!==document.body){var c=getComputedStyle(e),ov=h?c.overflowX:c.overflowY;"
++                + "if((ov==='auto'||ov==='scroll')&&(h?e.scrollWidth>e.clientWidth:e.scrollHeight>e.clientHeight))break;e=e.parentElement;}"
++                + "if(!e||e===document.body)e=root;if(!e)return;"
++                + "var size=Math.min(v,h?e.clientWidth:e.clientHeight);if(size<=0)return;"
++                + "var pos=h?e.scrollLeft:e.scrollTop,max=Math.max(0,(h?e.scrollWidth:e.scrollHeight)-size);"
++                + "var rect=e.getBoundingClientRect(),a=e===root?0:(h?rect.left:rect.top),b=a+size,n=0;"
++                + "var m=Math.floor(size*o/100),bd=d>0?b-m:a+m,cut=null;"
++                + "function edges(p){for(var i=0;i<p.children.length&&n<256;i++){var z=p.children[i];"
++                + "var st=getComputedStyle(z);if(st.position==='fixed'||st.position==='sticky'||st.display==='none')continue;"
++                + "var r=z.getBoundingClientRect(),t=h?r.left:r.top,u=h?r.right:r.bottom;if(t>=b||u<=a)continue;n++;"
++                + "if(u-t>size){edges(z);continue;}"
++                + "if(t<bd&&u>bd)cut=cut===null?(d>0?t:u):(d>0?Math.min(cut,t):Math.max(cut,u));}}edges(e);"
++                + "var off=cut===null?0:(d>0?cut-a:b-cut),step=(cut!==null&&off>=size/2)?off:Math.max(1,size-m);"
++                + "var next=Math.max(0,Math.min(max,pos+d*step));"
++                + "var old=e.style.getPropertyValue('scroll-behavior'),priority=e.style.getPropertyPriority('scroll-behavior');"
++                + "e.style.setProperty('scroll-behavior','auto','important');if(h)e.scrollLeft=next;else e.scrollTop=next;"
++                + "if(old)e.style.setProperty('scroll-behavior',old,priority);else e.style.removeProperty('scroll-behavior');"
++                + "})(" + (mDownX / scale) + "," + (mDownY / scale) + "," + horizontal + ","
++                + direction + "," + ((horizontal ? web.getWidth() : web.getHeight()) / scale)
++                + "," + overlapPercent() + ");";
++        // Runs once on release; no MOVE stream, JavaScript timer, or persistent page injection.
++        web.evaluateJavascript(script, null);
++    }
++
++    static int overlapPercent() {
++        int pct = SystemProperties.getInt(OVERLAP_PROP, DEFAULT_OVERLAP_PCT);
++        return Math.max(0, Math.min(MAX_OVERLAP_PCT, pct));
++    }
++
++    /**
++     * Distance of one page turn. cutOffset is how far the row crossing the
++     * keep-boundary is from the leading edge; aligning to it shows that row
++     * whole. Rows taller than half a page fall back to pixel paging so a huge
++     * row cannot shrink the step to a crawl. Never exceeds viewport - overlap.
++     */
++    static int pageStep(int viewport, int overlap, boolean hasCut, int cutOffset) {
++        int fallback = Math.max(1, viewport - overlap);
++        if (hasCut && cutOffset >= viewport / 2 && cutOffset <= fallback) return cutOffset;
++        return fallback;
++    }
++
++    private void collectCut(ViewGroup parent, int origin, boolean horizontal,
++            int start, int end, int viewport, int boundary, int direction) {
++        int scroll = horizontal ? parent.getScrollX() : parent.getScrollY();
++        for (int i = 0; i < parent.getChildCount(); i++) {
++            View child = parent.getChildAt(i);
++            if (child.getVisibility() != View.VISIBLE) continue;
++            int first = origin + (horizontal ? child.getLeft() : child.getTop()) - scroll;
++            int last = first + (horizontal ? child.getWidth() : child.getHeight());
++            if (first >= end || last <= start) continue;
++            if (last - first > viewport) {
++                if (child instanceof ViewGroup) {
++                    collectCut((ViewGroup) child, first, horizontal, start, end, viewport,
++                            boundary, direction);
++                }
++                continue; // Oversized text/image content advances by pixels.
++            }
++            if (first < boundary && last > boundary) {
++                int edge = direction > 0 ? first : last;
++                mCutEdge = !mHasCut ? edge
++                        : (direction > 0 ? Math.min(mCutEdge, edge) : Math.max(mCutEdge, edge));
++                mHasCut = true;
++            }
++        }
++    }
++}
+diff --git a/core/java/android/view/ViewGroup.java b/core/java/android/view/ViewGroup.java
+index bf32407..6191ca1 100644
+--- a/core/java/android/view/ViewGroup.java
++++ b/core/java/android/view/ViewGroup.java
+@@ -2476,8 +2476,25 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager
+         return transformedEvent;
+     }
+ 
++    // PW3: a released swipe over a scroll container turns one page instead of
++    // dragging the content under the finger (DuetPageScroll).
++    private DuetPageScroll mDuetPageScroll;
++    private boolean mDuetPageScrollChecked;
++
+     @Override
+     public boolean dispatchTouchEvent(MotionEvent ev) {
++        if (DuetPageScroll.ENABLED) {
++            if (!mDuetPageScrollChecked) {
++                mDuetPageScrollChecked = true;
++                if (DuetPageScroll.supports(this)) mDuetPageScroll = new DuetPageScroll(this);
++            }
++            if (mDuetPageScroll != null && onFilterTouchEventForSecurity(ev))
++                return mDuetPageScroll.dispatch(ev);
++        }
++        return dispatchTouchEventWithoutPaging(ev);
++    }
++
++    boolean dispatchTouchEventWithoutPaging(MotionEvent ev) {
+         if (mInputEventConsistencyVerifier != null) {
+             mInputEventConsistencyVerifier.onTouchEvent(ev, 1);
+         }
+diff --git a/core/java/android/widget/OverScroller.java b/core/java/android/widget/OverScroller.java
+index 9938789..74f5735 100644
+--- a/core/java/android/widget/OverScroller.java
++++ b/core/java/android/widget/OverScroller.java
+@@ -29,6 +29,9 @@ import android.view.animation.Interpolator;
+  * {@link android.widget.Scroller} in most cases.
+  */
+ public class OverScroller {
++    // PW3: every frame of a scroll animation is a panel update; the end is enough.
++    private static final boolean DUET_NO_SCROLL_ANIMATION =
++            android.os.SystemProperties.getBoolean("ro.duet.page_scroll", false);
+     private int mMode;
+ 
+     private final SplineOverScroller mScrollerX;
+@@ -372,6 +375,7 @@ public class OverScroller {
+      * @param duration Duration of the scroll in milliseconds.
+      */
+     public void startScroll(int startX, int startY, int dx, int dy, int duration) {
++        if (DUET_NO_SCROLL_ANIMATION) duration = 0;
+         mMode = SCROLL_MODE;
+         mScrollerX.startScroll(startX, dx, duration);
+         mScrollerY.startScroll(startY, dy, duration);
+@@ -432,6 +436,11 @@ public class OverScroller {
+      */
+     public void fling(int startX, int startY, int velocityX, int velocityY,
+             int minX, int maxX, int minY, int maxY, int overX, int overY) {
++        if (DUET_NO_SCROLL_ANIMATION) {
++            // A fling has no end without its animation: none at all.
++            abortAnimation();
++            return;
++        }
+         // Continue a scroll or fling in progress
+         if (mFlywheel && !isFinished()) {
+             float oldVelocityX = mScrollerX.mCurrVelocity;

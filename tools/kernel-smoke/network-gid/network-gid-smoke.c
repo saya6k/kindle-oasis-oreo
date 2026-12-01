@@ -21,7 +21,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-/* Run only inside the disposable -pw3-core-smoke VExpress initramfs.
+/* Run only inside the disposable -duet-core-smoke VExpress initramfs.
  * No wireless interface, external traffic, module load or persistent writes.
  * All mutation follows a verified fresh CLONE_NEWNET namespace. */
 #define NETLINK_ROUTE_SMOKE 0
@@ -114,7 +114,7 @@ int main(int argc,char **argv) {
     int bad=0,status;pid_t child;
     setvbuf(stdout,NULL,_IONBF,0);
     if(argc!=2 || strcmp(argv[1],"--run-isolated"))return 64;
-    if(geteuid() || uname(&un) || !strstr(un.release,"-pw3-core-smoke") || strncmp(un.machine,"arm",3) ||
+    if(geteuid() || uname(&un) || !strstr(un.release,"-duet-core-smoke") || strncmp(un.machine,"arm",3) ||
         read_file("/proc/cpuinfo",cpu,sizeof(cpu))<0 || !strstr(cpu,"ARM-Versatile Express")) {
         fputs("network-gid-smoke REFUSED: disposable VExpress smoke kernel required\n",stderr);return 77;
     }

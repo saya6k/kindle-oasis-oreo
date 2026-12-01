@@ -5,7 +5,7 @@ A storage entry runs before anything else and before any mount. When it refuses
 to continue it calls stop(), which writes a fixed reason to /dev/kmsg and to
 /dev/console. Only the first reaches a person: the kernel log sits at the fixed
 physical address on the command line, survives the restart, and the launcher
-copies the `pw3-preinit` lines out of it onto the Kindle drive (boot/launcher/userlog.c, and test_klog_tags.py for the list).
+copies the `duet-preinit` lines out of it onto the Kindle drive (boot/launcher/userlog.c, and test_klog_tags.py for the list).
 
 Two things were wrong before V63, and this test guards both.
 
@@ -43,7 +43,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Every file with a PID 1 entry, and the file defining its report().
 ENTRIES = (
-    ('device/amazon/pw3/preinit/TestFileInit.h', 'device/amazon/pw3/preinit/PreInit.c'),
+    ('device/amazon/duet/preinit/TestFileInit.h', 'device/amazon/duet/preinit/PreInit.c'),
 )
 failures = []
 

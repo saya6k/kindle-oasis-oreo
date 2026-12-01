@@ -1,14 +1,14 @@
 #!/bin/sh
 # Name: PW3 Hardware Probe
 # Author: PW3 local port project
-# Collect hardware metadata only. Writes only /mnt/us/pw3-port-probe/.
+# Collect hardware metadata only. Writes only /mnt/us/duet-port-probe/.
 
 set -eu
 if [ ! -d /mnt/us/documents ] || [ ! -r /proc/version ]; then
     echo 'This script must run on the connected Kindle, not on the Mac.' >&2
     exit 1
 fi
-REPORT_DIR=/mnt/us/pw3-port-probe
+REPORT_DIR=/mnt/us/duet-port-probe
 mkdir -p "$REPORT_DIR"
 if ! mkdir "$REPORT_DIR/.running" 2>/dev/null; then
     echo 'A hardware report is already being collected.'

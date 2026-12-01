@@ -6,7 +6,7 @@ This repository is about the Kindle Oasis 1 (duet) only. Issues and pull request
 
 ## Build environment
 
-- Builds run in readom's build VM: x86-64 Ubuntu 22.04, host name `lima-pw3`, user `builder`, this repository at `/mnt/port`, results in `/mnt/build-share`, the AOSP tree in `/home/builder/android-src`. `tools/vm.sh` makes the VM.
+- Builds run in readom's build VM: x86-64 Ubuntu 22.04, host name `lima-duet`, user `builder`, this repository at `/mnt/port`, results in `/mnt/build-share`, the AOSP tree in `/home/builder/android-src`. `tools/vm.sh` makes the VM.
 - An x86-64 Linux container that reproduces those paths and the host name works too. The build scripts check the host name and the user.
 - The whole build is one command, `tools/build-duet.sh VERSION [user]`: the duet kernel, the AOSP system, the export, the installer payload, the installer screens and `Readom.sh`.
 

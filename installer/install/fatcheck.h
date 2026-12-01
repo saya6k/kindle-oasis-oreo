@@ -34,7 +34,7 @@
  * FIBMAP's answers are both in.
  *
  * The check itself is shared with the start that maps these images
- * (device/amazon/pw3/preinit/FatCrossLink.h): both passes, the table and the
+ * (device/amazon/duet/preinit/FatCrossLink.h): both passes, the table and the
  * directory, and the proof that each file is named exactly once. What is not
  * shared is how each program learns where its own file lies, because the two ask
  * under different conditions and in different frames. preinit asks of a FAT it
@@ -50,8 +50,8 @@
  * kernel interface under different rules are not a contract, and the installer
  * writes no receipt for anyone to read back.
  */
-#ifndef PW3_INSTALL_FATCHECK_H
-#define PW3_INSTALL_FATCHECK_H
+#ifndef DUET_INSTALL_FATCHECK_H
+#define DUET_INSTALL_FATCHECK_H
 #include <stdint.h>
 
 enum inst_fat {

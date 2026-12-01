@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-[[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
+[[ "$(uname -s)" == Linux && "$(hostname)" == lima-duet ]] || exit 1
 ART=/mnt/build-share/kernel-smoke
 # Do not execute a mixture left by an interrupted kernel/userspace rebuild.
 python3 - "$ART" <<'VERIFY'
@@ -27,12 +27,12 @@ import hashlib,json,re,sys
 from pathlib import Path
 root=Path(sys.argv[1]); text=(root/'console.log').read_text(errors='replace')
 panic='Kernel panic' in text or 'Oops:' in text or 'BUG:' in text
-passed=int(sys.argv[2]) == 0 and 'PW3_KERNEL_SMOKE_PASS' in text and 'PW3_KERNEL_SMOKE_FAIL' not in text and not panic
+passed=int(sys.argv[2]) == 0 and 'DUET_KERNEL_SMOKE_PASS' in text and 'DUET_KERNEL_SMOKE_FAIL' not in text and not panic
 network=re.search(r'network-smoke SUMMARY: checks=(\d+) failed=(\d+)', text)
 process_vm=re.search(r'process-vm-smoke SUMMARY: checks=(\d+) failed=(\d+)', text)
-passed=passed and process_vm is not None and int(process_vm.group(2))==0 and 'PW3_PROCESS_VM_PASS' in text
+passed=passed and process_vm is not None and int(process_vm.group(2))==0 and 'DUET_PROCESS_VM_PASS' in text
 result={'platform':'QEMU vexpress-a9','qemu_exit_status':int(sys.argv[2]),
-    'kernel_interface_suite_passed':passed,'pw3_hardware_tested':False,
+    'kernel_interface_suite_passed':passed,'duet_hardware_tested':False,
     'kernel_panic_or_oops_detected':panic,
     'rtc_backed_alarm_clock_available':'RTC_BACKED_ALARM_CLOCK_AVAILABLE=1' in text,
     'alarm_scope':'timerfd expiry while awake; no RTC wake or suspend test',

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 MAX_RAMDISK = 96 * 1024 * 1024
-# Every entry contract of pw3-testfile-init that has been reviewed, oldest
+# Every entry contract of duet-testfile-init that has been reviewed, oldest
 # first, and whether it maps the image files by extent. Two checks read this and
 # they used to read two copies of it: one asked "is exactly one of these in the
 # binary", the other "does this one use extents", and a contract added to the
@@ -25,7 +25,7 @@ MAX_RAMDISK = 96 * 1024 * 1024
 # 2026-10-29, and a ramdisk built from one of them cannot boot against the
 # command line this tree writes. Raising this to V11 is one edit here and one
 # in TestFileInit.h, and the packer refuses anything that is not it.
-CURRENT_TESTFILE_CONTRACT = b'PW3_TESTFILE_INIT_V10_DM_CLUSTER_EXTENTS_FAT_RO_KEPT_DATA_SIZED_IMAGES_SYSTEM_STAMP_BACKGROUND_RECHECK_FAT_CROSSLINK_OPTIONAL_REPORT_AREA_IMAGE_OWNS_APP_CODE_THREE_KEY_CMDLINE_NO_PARTITIONING'
+CURRENT_TESTFILE_CONTRACT = b'DUET_TESTFILE_INIT_V10_DM_CLUSTER_EXTENTS_FAT_RO_KEPT_DATA_SIZED_IMAGES_SYSTEM_STAMP_BACKGROUND_RECHECK_FAT_CROSSLINK_OPTIONAL_REPORT_AREA_IMAGE_OWNS_APP_CODE_THREE_KEY_CMDLINE_NO_PARTITIONING'
 TESTFILE_CONTRACTS = (CURRENT_TESTFILE_CONTRACT,)
 class Invalid(ValueError): pass
 
@@ -178,22 +178,22 @@ def verify_ramdisk_fstab(entries: list[Entry]) -> None:
     storage=ext4 mode on 2026-10-29.
     """
     files = {e.name: e for e in entries}
-    test_entry = files.get('pw3-testfile-init')
-    if 'fstab.pw3-testfile' in files:
+    test_entry = files.get('duet-testfile-init')
+    if 'fstab.duet-testfile' in files:
         require(test_entry is not None and CURRENT_TESTFILE_CONTRACT in test_entry.data,
                 'testfile metadata requires its matching native entry contract')
     expected = {
-        'fstab.pw3': [
+        'fstab.duet': [
             ['tmpfs', '/data', 'tmpfs', 'nosuid,nodev,size=128m', 'notrim'],
             ['tmpfs', '/cache', 'tmpfs', 'nosuid,nodev,size=16m', 'notrim'],
         ],
-        'fstab.pw3-testfile': [
+        'fstab.duet-testfile': [
             ['/dev/block/dm-2', '/data', 'ext4',
              'noatime,nosuid,nodev,errors=remount-ro,data=ordered,barrier=1', 'notrim'],
             ['tmpfs', '/cache', 'tmpfs', 'nosuid,nodev,size=16m', 'notrim'],
         ],
         # Swap in RAM only (zram): no storage device may be named here.
-        'fstab.pw3-swap': [
+        'fstab.duet-swap': [
             ['/dev/block/zram0', 'none', 'swap', 'defaults', 'zramsize=268435456,max_comp_streams=-1'],
         ],
     }
@@ -214,12 +214,12 @@ def verify_ramdisk_fstab(entries: list[Entry]) -> None:
 
 def verify_ramdisk(entries: list[Entry]) -> dict:
     files={e.name:e for e in entries}
-    required=['init','default.prop','init.pw3-main.rc','init.pw3.rc','init.pw3.usb.rc','ueventd.pw3.rc','sepolicy']
+    required=['init','default.prop','init.duet-main.rc','init.duet.rc','init.duet.usb.rc','ueventd.duet.rc','sepolicy']
     for name in required:require(name in files and stat.S_ISREG(files[name].mode) and files[name].data, f'actual built ramdisk lacks {name}')
     static_arm_elf(files['init'].data,'AOSP init')
     require(files['init'].mode & 0o111,'AOSP init is not executable')
-    if 'pw3-testfile-init' in files:
-        entry = files['pw3-testfile-init']
+    if 'duet-testfile-init' in files:
+        entry = files['duet-testfile-init']
         require(stat.S_ISREG(entry.mode) and entry.uid == 0 and entry.gid == 0 and
                 entry.mode & 0o100 and not entry.mode & 0o022,
                 'testfile pre-init must be a root-owned executable, not a data file')
@@ -233,10 +233,10 @@ def verify_ramdisk(entries: list[Entry]) -> dict:
         if '=' in line and not line.lstrip().startswith('#'):
             key,value=line.split('=',1);props.setdefault(key.strip(),[]).append(value.strip())
     for key in ['ro.secure','ro.adb.secure']:require(props.get(key)==['1'],f'ramdisk must contain exactly one {key}=1')
-    require(b'on property:sys.pw3.storage_ready=1' in files['init.pw3-main.rc'].data and
-            b'pw3-verify-storage' in files['init.pw3-main.rc'].data,'PW3 storage gate missing from built main rc')
+    require(b'on property:sys.duet.storage_ready=1' in files['init.duet-main.rc'].data and
+            b'duet-verify-storage' in files['init.duet-main.rc'].data,'PW3 storage gate missing from built main rc')
     require(struct.unpack_from('<I',files['sepolicy'].data)[0]==0xf97cff8c,'built SELinux policy magic missing')
     verify_ramdisk_fstab(entries)
-    require('pw3-preinit.conf' not in files,'ramdisk already contains bundle-specific pre-init configuration; refusing ambiguous replacement')
+    require('duet-preinit.conf' not in files,'ramdisk already contains bundle-specific pre-init configuration; refusing ambiguous replacement')
     return files
 

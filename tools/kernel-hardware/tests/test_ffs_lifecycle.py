@@ -5,10 +5,10 @@ ROOT=Path(__file__).resolve().parents[1]
 # kernel-hardware/tests/run_tests.py sets. tools/run-tests.py gives the
 # argument, out of the pinned archive, so the stock side needs no kernel tree.
 ap=argparse.ArgumentParser(description=__doc__ if __doc__ else None)
-ap.add_argument('--kernel-source',type=Path,default=os.environ.get('PW3_KERNEL_SOURCE_DIR'))
+ap.add_argument('--kernel-source',type=Path,default=os.environ.get('DUET_KERNEL_SOURCE_DIR'))
 ap.add_argument('--cc',default=os.environ.get('CC','clang'))
 args=ap.parse_args()
-if args.kernel_source is None:raise SystemExit('Needs --kernel-source or PW3_KERNEL_SOURCE_DIR')
+if args.kernel_source is None:raise SystemExit('Needs --kernel-source or DUET_KERNEL_SOURCE_DIR')
 KERNEL=Path(args.kernel_source)
 source=KERNEL/'drivers/usb/gadget/f_fs.c'
 assert hashlib.sha256(source.read_bytes()).hexdigest()=='5a4aa9e4d611b01d2183ae9657e34370fa2b6aa3a44b47a19d796fb868a04f5c'
@@ -66,7 +66,7 @@ int main(void){
  puts("Exact old FunctionFS empty-open/close lifecycle passed");
 }
 '''
-with tempfile.TemporaryDirectory(prefix='pw3-ffs-lifecycle-') as d:
+with tempfile.TemporaryDirectory(prefix='duet-ffs-lifecycle-') as d:
     p=Path(d);(p/'test.c').write_text(prefix+body+suffix)
     subprocess.run([args.cc,'-std=c11','-Wall','-Wextra','-Wno-unused-parameter','-fsanitize=address,undefined',str(p/'test.c'),'-o',str(p/'test')],check=True)
     subprocess.run([str(p/'test')],check=True)

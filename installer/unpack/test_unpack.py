@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Tests for pw3-unpack (build_unpack.py output), in the build VM: the ARM binary runs
+"""Tests for duet-unpack (build_unpack.py output), in the build VM: the ARM binary runs
 under qemu-arm-static on inputs made here, and optionally on a release payload.
 
 Usage: test_unpack.py BINARY [--payload DIR --scratch DIR]
@@ -119,7 +119,7 @@ def main():
     ap.add_argument('--payload', type=Path)
     ap.add_argument('--scratch', type=Path)
     a = ap.parse_args()
-    with tempfile.TemporaryDirectory(prefix='pw3-unpack-test-') as t:
+    with tempfile.TemporaryDirectory(prefix='duet-unpack-test-') as t:
         r = Runner(a.binary.resolve(), Path(t))
         unit_tests(r, Path(t))
         if a.payload:

@@ -14,7 +14,7 @@
  
 -        if (ENABLE_TASK_SNAPSHOTS) {
 -            // No need to screenshot if snapshots are enabled.
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)
 +                || ENABLE_TASK_SNAPSHOTS) {
 +            // Do not fall back to legacy screenshots when task previews are disabled.
              if (DEBUG_SCREENSHOTS) Slog.d(TAG_SCREENSHOTS,
@@ -37,7 +37,7 @@
       * @return whether the thumbnail was set
       */
      boolean setLastThumbnailLocked(Bitmap thumbnail) {
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)) {
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)) {
 +            return false;
 +        }
          int taskWidth = 0;
@@ -47,7 +47,7 @@
      }
  
      void getLastThumbnail(TaskThumbnail thumbs) {
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)) {
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)) {
 +            thumbs.mainThumbnail = null;
 +            thumbs.thumbnailInfo = mLastThumbnailInfo;
 +            thumbs.thumbnailFileDescriptor = null;
@@ -61,7 +61,7 @@
  
      TaskThumbnail getTaskThumbnailLocked() {
 -        if (mStack != null) {
-+        if (!SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)
++        if (!SystemProperties.getBoolean("ro.duet.disable_task_previews", false)
 +                && mStack != null) {
              final ActivityRecord resumedActivity = mStack.mResumedActivity;
              if (resumedActivity != null && resumedActivity.getTask() == this) {
@@ -80,7 +80,7 @@
       */
      @Nullable TaskSnapshot getSnapshot(int taskId, int userId, boolean restoreFromDisk,
              boolean reducedResolution) {
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)) {
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)) {
 +            return null;
 +        }
          return mCache.getSnapshot(taskId, userId, restoreFromDisk, reducedResolution
@@ -90,7 +90,7 @@
       */
      StartingSurface createStartingSurface(AppWindowToken token,
              TaskSnapshot snapshot) {
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)) {
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)) {
 +            return null;
 +        }
          return TaskSnapshotSurface.create(mService, token, snapshot);
@@ -101,7 +101,7 @@
  
      private boolean shouldDisableSnapshots() {
 -        return !ENABLE_TASK_SNAPSHOTS || mIsRunningOnWear || mIsRunningOnTv || mIsRunningOnIoT;
-+        return SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)
++        return SystemProperties.getBoolean("ro.duet.disable_task_previews", false)
 +                || !ENABLE_TASK_SNAPSHOTS || mIsRunningOnWear || mIsRunningOnTv || mIsRunningOnIoT;
      }
  
@@ -120,7 +120,7 @@
       * @param snapshot The snapshot to persist.
       */
      void persistSnapshot(int taskId, int userId, TaskSnapshot snapshot) {
-+        if (SystemProperties.getBoolean("ro.pw3.disable_task_previews", false)) {
++        if (SystemProperties.getBoolean("ro.duet.disable_task_previews", false)) {
 +            return;
 +        }
          synchronized (mLock) {

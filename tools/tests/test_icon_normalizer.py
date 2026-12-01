@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ICONS = ROOT / 'device/amazon/pw3/launcher-icons/make_icons.py'
+ICONS = ROOT / 'device/amazon/duet/launcher-icons/make_icons.py'
 # The same tree the other tests read; absent on a machine that only has this
 # repository, and then the constants below stand on their own.
 NORMALIZER = Path('/home/builder/android-src/packages/apps/Launcher3/src/com/android/'
@@ -100,7 +100,7 @@ def scale_of(hull_over_rect, hull_over_canvas, constants):
 
 
 def main():
-    spec = importlib.util.spec_from_file_location('pw3_make_icons', ICONS)
+    spec = importlib.util.spec_from_file_location('duet_make_icons', ICONS)
     icons = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(icons)
 

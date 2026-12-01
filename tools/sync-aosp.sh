@@ -1,15 +1,15 @@
 #!/bin/bash
 # Download the fixed public Android baseline inside the Linux build filesystem.
 set -euo pipefail
-if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-pw3 ]]; then
-  echo 'Run inside the lima-pw3 build VM.' >&2
+if [[ "$(uname -s)" != Linux || "$(hostname)" != lima-duet ]]; then
+  echo 'Run inside the lima-duet build VM.' >&2
   exit 1
 fi
 AOSP_ROOT=/home/builder/android-src
 mkdir -p "$AOSP_ROOT" /mnt/build-share/logs
 cd "$AOSP_ROOT"
 export GIT_AUTHOR_NAME='PW3 local build'
-export GIT_AUTHOR_EMAIL='pw3-build@localhost'
+export GIT_AUTHOR_EMAIL='duet-build@localhost'
 export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
 export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 repo init -u https://android.googlesource.com/platform/manifest \

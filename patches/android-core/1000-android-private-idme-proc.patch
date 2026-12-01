@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] Restrict legacy factory identity proc accessors in Android
 
 The factory board ID, serial and MAC-secret accessors were world-readable.

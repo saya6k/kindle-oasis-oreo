@@ -50,37 +50,37 @@
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/rootdir/init.pw3.usb.rc",
+      "path": "<project>/android-port/device/amazon/duet/rootdir/init.duet.usb.rc",
       "bytes": 1539,
       "sha256": "63ac8703701dd02b0a1b93ce184db3b15f67a323ba75b67939e105b985d508a2",
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/rootdir/init.pw3.rc",
+      "path": "<project>/android-port/device/amazon/duet/rootdir/init.duet.rc",
       "bytes": 1425,
       "sha256": "fce8f7b91342f677ac4c1bf2606f48d3d70b198053857fcf62c28623dfa1357e",
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/rootdir/init.pw3-main.rc",
+      "path": "<project>/android-port/device/amazon/duet/rootdir/init.duet-main.rc",
       "bytes": 27803,
       "sha256": "744713a01c2d43859456b67329fad76035f307ea877f2a3af77c9a1ca2c91b60",
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/initialization.mk",
+      "path": "<project>/android-port/device/amazon/duet/initialization.mk",
       "bytes": 714,
       "sha256": "8028d2a3089a085be8af236f607593e9aa0f5283b212301497aed16477b8771b",
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/initcheck/InitCheck.cpp",
+      "path": "<project>/android-port/device/amazon/duet/initcheck/InitCheck.cpp",
       "bytes": 9309,
       "sha256": "02cbb8dec34375bba2a7c374aaffc388a6b1c6202ada076f5e2b2278ab512347",
       "role": "read-only source"
     },
     {
-      "path": "<project>/android-port/device/amazon/pw3/sepolicy/pw3_init_check.te",
+      "path": "<project>/android-port/device/amazon/duet/sepolicy/duet_init_check.te",
       "bytes": 1575,
       "sha256": "8dfa5af1bd60805e372a04acd3c848fa802990488cd5cfbfba914eda7e6ef36b",
       "role": "read-only source"

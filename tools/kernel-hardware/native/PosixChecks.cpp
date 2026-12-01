@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace pw3 {
+namespace duet {
 bool ReadSmallFile(const std::string& path, size_t maximum, std::string* out) {
     int fd;
     do { fd = open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW); } while (fd < 0 && errno == EINTR);

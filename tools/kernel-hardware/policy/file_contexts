@@ -1,2 +1,2 @@
-# Reuse the existing read-only preflight domain and its sys.pw3 property permission.
-/system/bin/pw3-usb-check u:object_r:pw3_init_check_exec:s0
+# Reuse the existing read-only preflight domain and its sys.duet property permission.
+/system/bin/duet-usb-check u:object_r:duet_init_check_exec:s0

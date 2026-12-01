@@ -28,7 +28,7 @@ from test_xml_named_classes import strings_of_string_pool   # noqa: E402
 # all-applications mark is a drawable of the launcher itself; the other two
 # are the application icons the home screen loads through PackageManager.
 ENTRIES = [
-    ('all-apps', 'system/priv-app/Launcher3Go/Launcher3Go.apk', 'drawable/ic_all_apps_pw3'),
+    ('all-apps', 'system/priv-app/Launcher3Go/Launcher3Go.apk', 'drawable/ic_all_apps_duet'),
     ('files', 'system/priv-app/DocumentsUI/DocumentsUI.apk', 'mipmap/ic_app_icon'),
     ('settings', 'system/priv-app/Settings/Settings.apk', 'drawable/ic_launcher_settings'),
 ]
@@ -84,8 +84,8 @@ def path_data(apk, member):
 def authored(root, mark):
     """The path data make_icons.py writes for one mark."""
     import importlib.util
-    script = root / 'device/amazon/pw3/launcher-icons/make_icons.py'
-    spec = importlib.util.spec_from_file_location('pw3_make_icons', script)
+    script = root / 'device/amazon/duet/launcher-icons/make_icons.py'
+    spec = importlib.util.spec_from_file_location('duet_make_icons', script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     symbol = {name: icon for name, _, icon in module.ICONS}[mark]
@@ -98,7 +98,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--product', type=Path, required=True,
-                        help='out/target/product/pw3')
+                        help='out/target/product/duet')
     parser.add_argument('--aapt2', type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]

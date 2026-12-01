@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "allocation-ranges.h"
 static unsigned checks;
-#define CHECK(x) do { ++checks; if(!(x)) {printf("PW3_ALLOCATION_RANGES_FAIL line=%u\n",__LINE__);return 1;} } while(0)
+#define CHECK(x) do { ++checks; if(!(x)) {printf("DUET_ALLOCATION_RANGES_FAIL line=%u\n",__LINE__);return 1;} } while(0)
 int main(void)
 {
     unsigned profile,i;pw_u32 bases[2]={0x80000000u,0x60000000u};
@@ -71,5 +71,5 @@ int main(void)
         CHECK(!pws_excluded_page_limit(base,end,kernel,40u*1024u*1024u+1));
 #undef ALLOWED
     }
-    printf("PW3_ALLOCATION_RANGES_PASS checks=%u\n",checks);return 0;
+    printf("DUET_ALLOCATION_RANGES_PASS checks=%u\n",checks);return 0;
 }

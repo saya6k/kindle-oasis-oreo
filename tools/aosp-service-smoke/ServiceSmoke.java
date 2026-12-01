@@ -20,7 +20,7 @@ public final class ServiceSmoke {
         Class.forName("android.app.ActivityThread").getMethod("systemMain").invoke(null);
         Class.forName("android.security.keystore.AndroidKeyStoreProvider")
             .getMethod("install").invoke(null);
-        final String alias = "pw3-isolated-service-smoke";
+        final String alias = "duet-isolated-service-smoke";
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
         check(!store.containsAlias(alias), "fresh-ram-keystore");
@@ -50,6 +50,6 @@ public final class ServiceSmoke {
         check(rejected, "tampered-ciphertext-rejected");
         store.deleteEntry(alias);
         check(!store.containsAlias(alias), "key-deleted");
-        System.out.println("PW3_AOSP_SERVICE_SMOKE_PASS checks=" + checks);
+        System.out.println("DUET_AOSP_SERVICE_SMOKE_PASS checks=" + checks);
     }
 }

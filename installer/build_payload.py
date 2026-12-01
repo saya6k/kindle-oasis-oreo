@@ -11,7 +11,7 @@
                                    system's boot image, which says whether this upgrade
                                    makes Android compile the installed applications again
 
-Both are zstd at level 19 with its default window (8 MiB, the most pw3-unpack accepts),
+Both are zstd at level 19 with its default window (8 MiB, the most duet-unpack accepts),
 so the Kindle needs one decoder and 8 MiB of memory for it.
 
 The data image is made here, from an empty directory, by the tool and with the arguments
@@ -27,12 +27,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent
-BOARD_CONFIG = PORT / 'device/amazon/pw3/BoardConfig.mk'
+BOARD_CONFIG = PORT / 'device/amazon/duet/BoardConfig.mk'
 # The build tree (tools/build-aosp-system.sh): the host tool that makes every ext4 image
 # here, and the labels it gives them. The x86 host binaries run in the arm VM under its
 # interpreter, as they do in the build.
 AOSP_OUT = Path('/home/builder/android-src/out')
-PRODUCT = AOSP_OUT / 'target/product/pw3'
+PRODUCT = AOSP_OUT / 'target/product/duet'
 MAKE_EXT4FS = AOSP_OUT / 'host/linux-x86/bin/make_ext4fs'
 FILE_CONTEXTS = PRODUCT / 'obj/ETC/file_contexts.bin_intermediates/file_contexts.bin'
 # What an ext4 holds when nothing has been put in it: inodes 1 to 10 are ext4's own and
@@ -54,7 +54,7 @@ def compress(raw, out):
     listing = subprocess.check_output(['zstd', '-lv', str(out)], text=True)
     window = int(re.search(r'Window Size: .*\((\d+) B\)', listing).group(1))
     if window > WINDOW:
-        sys.exit('%s needs a %d byte window; pw3-unpack accepts at most %d' % (out.name, window, WINDOW))
+        sys.exit('%s needs a %d byte window; duet-unpack accepts at most %d' % (out.name, window, WINDOW))
 
 
 def data_bytes():
@@ -71,7 +71,7 @@ def empty_data_image(out, size):
     AOSP's own userdata.img is not an empty data image: `make userdataimage` packs whatever
     is in $OUT/data, which is where the build installs its test modules. A release built
     from it would hand every device 4.2 MB of AOSP native tests, and this project's
-    PW3FormatTest.apk in /data/app, where the package manager would find it. The source
+    DUETFormatTest.apk in /data/app, where the package manager would find it. The source
     directory here is empty instead, so the image holds nothing but lost+found.
 
     Without -s make_ext4fs writes the image itself rather than Android's sparse form, which
@@ -117,7 +117,7 @@ def main():
     # (the Oasis 1 test device); never larger, since the system is built for that one.
     ap.add_argument('--data-bytes', type=int)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     export = json.loads((a.export / 'build-result.json').read_text())
     system = a.export / 'system.raw.img'
@@ -133,7 +133,7 @@ def main():
     size = data_bytes()
     if a.data_bytes is not None:
         # 512 MiB is the least the storage entry admits (preinit/TestFileFormat.h,
-        # PW3_TEST_DATA_MIN_BYTES), which is above the 384 MiB InitCheck.cpp needs
+        # DUET_TEST_DATA_MIN_BYTES), which is above the 384 MiB InitCheck.cpp needs
         # of /data: a smaller image would install and then never boot.
         if not 512 << 20 <= a.data_bytes <= size or a.data_bytes % 4096:
             sys.exit('--data-bytes must be 512 MiB to %d bytes, a whole number of 4 KiB blocks' % size)
@@ -154,7 +154,7 @@ def main():
         },
     }
     # The release is the two packed files and the manifest; the 1.75 GiB it was made from is
-    # not one of them, and pw3-unpack makes it again whenever a check wants it.
+    # not one of them, and duet-unpack makes it again whenever a check wants it.
     raw_data.unlink()
     (a.output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(manifest, indent=1))

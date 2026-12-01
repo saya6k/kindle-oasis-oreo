@@ -5,9 +5,9 @@
   make_chart.py OUT_DIR [CONTRAST]
 
 Writes two pictures of the same chart:
-  pw3-chart-stock.png    for the stock system (eips -g): a step's grey is its
+  duet-chart-stock.png    for the stock system (eips -g): a step's grey is its
                          level, value 17 * level;
-  pw3-chart-android.png  for Android: a step's grey is a luma the display
+  duet-chart-android.png  for Android: a step's grey is a luma the display
                          module's tone table (epdc/Tone.cpp, CONTRAST, default
                          12) shows as that level.
 Both reach the panel as the same 16 levels, so a photograph of each, taken in
@@ -68,6 +68,6 @@ for k in range(16):
     lumas = [v for v in range(256) if levels[v] == k]
     assert lumas, k
     middle.append(0 if k == 0 else 255 if k == 15 else lumas[len(lumas) // 2])
-chart([17 * k for k in range(16)], 'PW3 panel chart - stock').save(out / 'pw3-chart-stock.png')
-chart(middle, 'PW3 panel chart - Android').save(out / 'pw3-chart-android.png')
+chart([17 * k for k in range(16)], 'PW3 panel chart - stock').save(out / 'duet-chart-stock.png')
+chart(middle, 'PW3 panel chart - Android').save(out / 'duet-chart-android.png')
 print('levels -> luma for Android (contrast %g):' % contrast, middle)

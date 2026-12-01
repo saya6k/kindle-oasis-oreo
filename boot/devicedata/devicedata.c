@@ -318,7 +318,7 @@ uint32_t dd_crc32(uint32_t crc, const unsigned char *data, size_t size) {
 #define ENVELOPE_MAX (10u * 1024u * 1024u)
 #define WBF_MAX (0x70000u - 0x886u)
 
-/* The PW3WFP1 envelope the kernel's EPDC driver takes (android-core patch
+/* The DUETWFP1 envelope the kernel's EPDC driver takes (android-core patch
  * 0700): the panel's own WBF, as its flash holds it (the first `size` bytes of
  * the panel export), and the WRF the stock system made from it. The checks
  * are the driver's: a WBF with a valid checksum and dimensions, and a WRF that
@@ -343,7 +343,7 @@ int dd_envelope(const unsigned char *panel, size_t panel_size, const unsigned ch
     size_t offset = ENVELOPE_HEADER + ((size + 7u) & ~7u);
     if (wrf_size <= prefix || wrf_size > ENVELOPE_MAX - offset || memcmp(wrf, panel, prefix))
         return fail(why, "stock waveform does not belong to this panel");
-    unsigned char head[ENVELOPE_HEADER] = "PW3WFP1";
+    unsigned char head[ENVELOPE_HEADER] = "DUETWFP1";
     put32(head + 8, 1); put32(head + 12, ENVELOPE_HEADER); put32(head + 16, size); put32(head + 20, (uint32_t)wrf_size);
     put32(head + 24, (uint32_t)offset); put32(head + 28, dd_crc32(0, panel, size)); put32(head + 32, dd_crc32(0, wrf, wrf_size));
     put32(head + 36, dd_crc32(0, head, ENVELOPE_HEADER));
@@ -467,7 +467,7 @@ static int storage_lines(const char *root, const struct dd_profile *profile, str
     return 0;
 }
 
-/* pw3-testdata.conf: the data image is admitted by its file system UUID. */
+/* duet-testdata.conf: the data image is admitted by its file system UUID. */
 static int data_conf(const char *root, const struct dd_profile *profile, const struct dd_build *build,
                      struct dd_buf *conf, struct dd_why *why) {
     char path[512];
@@ -520,14 +520,14 @@ int dd_archive(const char *root, const struct dd_profile *profile, const struct 
         if (dd_newc(out, dir, 0040700, NULL, 0)) goto oom;
         if (!(*slash = saved)) break;
     }
-    if (dd_newc(out, "firmware/image/epdc", 0040700, NULL, 0) || dd_newc(out, "firmware/image/epdc/pw3", 0040700, NULL, 0)) goto oom;
+    if (dd_newc(out, "firmware/image/epdc", 0040700, NULL, 0) || dd_newc(out, "firmware/image/epdc/duet", 0040700, NULL, 0)) goto oom;
     snprintf(board_path, sizeof(board_path), "%s/%s", dir, profile->wifi_board_name);
     snprintf(firmware_path, sizeof(firmware_path), "%s/%s", dir, profile->wifi_firmware_name);
     if (dd_newc(out, board_path, 0100600, board.data, board.size) ||
         dd_newc(out, firmware_path, 0100600, firmware.data, firmware.size) ||
-        dd_newc(out, "firmware/image/epdc/pw3/waveform.pw3.gz", 0100600, gz.data, gz.size) ||
-        dd_newc(out, "pw3-preinit.conf", 0100400, conf.data, conf.size) ||
-        (build->data_path && dd_newc(out, "pw3-testdata.conf", 0100400, data.data, data.size)) ||
+        dd_newc(out, "firmware/image/epdc/duet/waveform.duet.gz", 0100600, gz.data, gz.size) ||
+        dd_newc(out, "duet-preinit.conf", 0100400, conf.data, conf.size) ||
+        (build->data_path && dd_newc(out, "duet-testdata.conf", 0100400, data.data, data.size)) ||
         dd_newc_end(out)) goto oom;
     rc = 0;
     goto done;

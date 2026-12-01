@@ -1,4 +1,4 @@
-From: PW3 Android port
+From: Oasis 1 port
 Subject: [PATCH] ARM: expose bounded mmap ASLR and randomize base per exec
 
 Adapt the mmap_rnd_bits interface from Linux commits

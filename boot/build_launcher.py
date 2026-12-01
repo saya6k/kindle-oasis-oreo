@@ -10,8 +10,8 @@ Usage: build_launcher.py --module DIR --kernel ZIMAGE --public-initramfs FILE --
                          [--installer DIR --screens DIR --system-image FILE --release-url URL
                           --ca-bundle FILE --zstd-archive FILE]
   --module         output of build_module.py for the same kernel, initramfs and command line
-  --preinit-conf   pw3-preinit.conf without the device's fat_* and block= lines
-  --data           data image (relative to the user FAT) and its size, for pw3-testdata.conf
+  --preinit-conf   duet-preinit.conf without the device's fat_* and block= lines
+  --data           data image (relative to the user FAT) and its size, for duet-testdata.conf
   --installer      installer/build_payload.py output for the same system image: the entry
                    installs it first (installer/install/), from documents/ or downloaded
                    from --release-url/<payload name>; the system image must be
@@ -224,7 +224,7 @@ def build_incremental(image, expect_sha256):
     if len(values) != 1:
         sys.exit('build.prop assigns ro.build.version.incremental more than once, with different values: %s' % sorted(values))
     value = found[0].strip()
-    sampler = (PORT / 'device/amazon/pw3/initcheck/BootReport.cpp').read_text()
+    sampler = (PORT / 'device/amazon/duet/initcheck/BootReport.cpp').read_text()
     limit = int(re.search(r'Clean\(android::base::GetProperty\(name, "unset"\), (\d+)\)', sampler).group(1))
     if not re.fullmatch(r'[\x21-\x7e]{1,%d}' % limit, value):
         sys.exit('ro.build.version.incremental is not a value the sampler reports unchanged: ' + repr(value))
@@ -283,7 +283,7 @@ def installer_inputs(a, conf, data_path, data_size):
         sys.exit('--release-url is given %d times; the installer carries at most %d'
                  % (len(urls), max_origins()))
     incremental = build_incremental(a.system_image, system['unpacked_sha256'])
-    release = ['#include "install.h"', '#include "payload.h"', 'static const struct inst_release pw3_release = {',
+    release = ['#include "install.h"', '#include "payload.h"', 'static const struct inst_release duet_release = {',
                '    .version = %s, .built = %dLL, .data_format = %du,' % (c_string(manifest['version']), manifest['built'],
                                                                       manifest['data_format']),
                '    .payload_name = %s,' % c_string(system['name']),
@@ -291,11 +291,11 @@ def installer_inputs(a, conf, data_path, data_size):
                % (', '.join(c_string(u) for u in urls), len(urls)),
                '    .payload = {%dull, %s},' % (system['bytes'], c_sha(system['sha256'])),
                '    .system = {%dull, %s},' % (system['unpacked_bytes'], c_sha(system['unpacked_sha256'])),
-               '    .template_data = pw3_data_template, .template_file = {%dull, %s},' % (data['bytes'], c_sha(data['sha256'])),
+               '    .template_data = duet_data_template, .template_file = {%dull, %s},' % (data['bytes'], c_sha(data['sha256'])),
                '    .data = {%dull, %s},' % (data['unpacked_bytes'], c_sha(data['unpacked_sha256'])),
                '    .boot_image = %s,' % c_sha(manifest['boot_image_sha256']),
                '    .build_incremental = %s,' % c_string(incremental),
-               '    .ca_bundle = pw3_ca_bundle, .ca_bundle_bytes = %du,' % len(ca), '};']
+               '    .ca_bundle = duet_ca_bundle, .ca_bundle_bytes = %du,' % len(ca), '};']
     receipt = {'version': manifest['version'], 'built_utc': manifest['built_utc'], 'data_format': manifest['data_format'],
                'payload_urls': urls, 'payload': {k: system[k] for k in ('name', 'bytes', 'sha256')},
                'data_template_sha256': data['sha256'], 'boot_image_sha256': manifest['boot_image_sha256'],
@@ -303,7 +303,7 @@ def installer_inputs(a, conf, data_path, data_size):
                'screens_sha256': screens['screens_bin']['sha256'],
                'ca_bundle': lock['installer_ca_bundle']['version'],
                'zstd': lock['installer_zstd']['version']}
-    return {'pw3_data_template': template, 'pw3_ca_bundle': ca, 'pw3_screens': screens_bin}, '\n'.join(release) + '\n', receipt
+    return {'duet_data_template': template, 'duet_ca_bundle': ca, 'duet_screens': screens_bin}, '\n'.join(release) + '\n', receipt
 
 
 def zstd_objects(archive, out):
@@ -333,12 +333,12 @@ def main():
     ap.add_argument('--name', required=True)
     ap.add_argument('--title', required=True)
     a = ap.parse_args()
-    if platform.node() != 'lima-pw3' or os.geteuid() == 0:
+    if platform.node() != 'lima-duet' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
     if not re.fullmatch(r'[A-Za-z0-9._-]+\.sh', a.name) or not re.fullmatch(r'[A-Za-z0-9 ._-]+', a.title):
         sys.exit('name: ASCII file name ending in .sh; title: ASCII letters, digits, spaces')
     receipt = json.loads((a.module / 'build-result.json').read_text())
-    module = (a.module / 'pw3_first_kernel.ko').read_bytes()
+    module = (a.module / 'duet_first_kernel.ko').read_bytes()
     kernel, public = a.kernel.read_bytes(), a.public_initramfs.read_bytes()
     cmdline = a.cmdline.read_text().rstrip('\n')
     conf = a.preinit_conf.read_text()
@@ -353,17 +353,17 @@ def main():
     virtual = receipt['module_profile'] == 2
     if virtual and a.installer:
         sys.exit('a release entry installs a system image, which is the stock profile')
-    if (sha(module) != receipt['modules_sha256']['pw3_first_kernel'] or sha(kernel) != receipt['kernel']['sha256'] or
+    if (sha(module) != receipt['modules_sha256']['duet_first_kernel'] or sha(kernel) != receipt['kernel']['sha256'] or
             sha(public) != receipt['public_initramfs']['sha256'] or cmdline != receipt['cmdline']):
         sys.exit('the module was built for another kernel, initramfs or command line')
     if re.search(r'^(fat_offset|fat_sizelimit|block)=', conf, re.M) or not conf.endswith('\n'):
-        sys.exit('the public pw3-preinit.conf must not carry device lines')
+        sys.exit('the public duet-preinit.conf must not carry device lines')
     data_path, data_size = None, 0
     if a.data:
         data_path, size = a.data.rsplit(':', 1)
         data_size = int(size)
-        # The same rules the entry applies when it reads pw3-testdata.conf on the
-        # device (preinit/TestFileFormat.h: pw3_test_data_path and pw3_test_size).
+        # The same rules the entry applies when it reads duet-testdata.conf on the
+        # device (preinit/TestFileFormat.h: duet_test_data_path and duet_test_size).
         # Looser ones here build an entry that rejects its own images at boot and
         # then waits for ever, which only the device would tell us.
         if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,47}/data\.img', data_path):
@@ -377,7 +377,7 @@ def main():
     blobs = {'module_payload': module, 'kernel_payload': kernel, 'public_initramfs_payload': public, **installer_blobs}
     header = ['#include <stdint.h>', '#define MODULE_BYTES %du' % len(module), '#define KERNEL_BYTES %du' % len(kernel),
               '#define PUBLIC_INITRAMFS_BYTES %du' % len(public), '#define INITRD_START %#xu' % INITRD_START]
-    asm = '.section .rodata.pw3_inputs,"a",%progbits\n'
+    asm = '.section .rodata.duet_inputs,"a",%progbits\n'
     for name, data in blobs.items():
         (out / (name + '.bin')).write_bytes(data)
         header.append('extern const unsigned char %s[%d];' % (name, len(data)))
@@ -395,12 +395,12 @@ def main():
     helper = out / 'helper'
     # The virtual profile says what it is doing in its own words ("FIRST KERNEL
     # CHECK", "BOOT ATTEMPT") rather than Android's, so it is the one build that
-    # does not ask for PW3_ANDROID_FIRST_BOOT.
+    # does not ask for DUET_ANDROID_FIRST_BOOT.
     command = [MUSL, '-std=gnu11', '-static', '-O2', '-Wall', '-Wextra', '-Werror',
                '-DCHECK_PROFILE=%d' % receipt['module_profile']] + \
-              ([] if virtual else ['-DPW3_ANDROID_FIRST_BOOT']) + [
+              ([] if virtual else ['-DDUET_ANDROID_FIRST_BOOT']) + [
                '-I', str(out), '-I', str(HERE / 'launcher'), '-I', str(HERE / 'handoff'), '-I', str(HERE / 'devicedata'),
-               '-I', str(PORT / 'device/amazon/pw3/report'),
+               '-I', str(PORT / 'device/amazon/duet/report'),
                str(HERE / 'launcher/helper.c'), str(HERE / 'launcher/userlog.c'),
                str(HERE / 'handoff/sha256.c'), str(HERE / 'devicedata/devicedata.c'),
                str(out / 'payload.S'), '-o', str(helper)]
@@ -412,8 +412,8 @@ def main():
                           str(PORT / 'installer/unpack/unpack.c'), *objects]
         # preinit's headers for the cross-link check the installer shares with it
         # (installer/install/fatcheck.h says what is shared and what is not).
-        command[1:1] = ['-DPW3_INSTALLER', '-I', str(PORT / 'installer/install'), '-I', str(PORT / 'installer/unpack'),
-                        '-I', str(PORT / 'device/amazon/pw3/preinit'),
+        command[1:1] = ['-DDUET_INSTALLER', '-I', str(PORT / 'installer/install'), '-I', str(PORT / 'installer/unpack'),
+                        '-I', str(PORT / 'device/amazon/duet/preinit'),
                         '-I', str(a.screens), '-I', str(lib)]
     # Each input is compiled to a named object and the objects are linked,
     # rather than handing the compiler every source at once. The one reason is
@@ -460,12 +460,12 @@ def main():
     template = (HERE / 'launcher/launcher-template.sh').read_text()
     encoded = base64.b64encode(helper.read_bytes()).decode()
     encoded = '\n'.join(encoded[i:i + 76] for i in range(0, len(encoded), 76))
-    # The same two strings the helper was compiled with (PW3_OUTPUT_PREFIX in
+    # The same two strings the helper was compiled with (DUET_OUTPUT_PREFIX in
     # launcher/helper.c). A release writes one folder per tap inside the folder
     # the installer owns; the virtual-profile build, which only
     # boot/handoff/tests/run_client_test.py makes, writes to the top of the user
     # store, where nothing collects it -- that build never reaches a device.
-    prefix = '/mnt/us/android/logs/' if release_h else '/mnt/us/pw3-first-kernel-'
+    prefix = '/mnt/us/android/logs/' if release_h else '/mnt/us/duet-first-kernel-'
     # The last thing that can be said when the helper stopped before it could
     # show a screen of its own: `eips` in text mode, so ASCII and one line. A
     # release reaches it when the store has no room for this run's folder, which
@@ -492,7 +492,7 @@ def main():
               .replace('@LOGPREFIX@', prefix).replace('@LOGPARENT@', prefix.rsplit('/', 1)[0])
               .replace('@HELPER_HASH@', sha(helper.read_bytes())).replace('@BASE64@', encoded)
               .replace('@EIPS_HASH@', STOCK_EIPS_SHA256))
-    head = script.split('\n__PW3_FIRST_KERNEL_HELPER_BASE64__\n', 1)[0]
+    head = script.split('\n__DUET_FIRST_KERNEL_HELPER_BASE64__\n', 1)[0]
     if '@LOG' in head:
         sys.exit('the launcher script still has a log placeholder in it')
     if '@EIPS_HASH@' in head:
@@ -501,7 +501,7 @@ def main():
         sys.exit('the launcher script still has the stopped-message placeholder in it')
     if ('\nSELF=/mnt/us/documents/' + a.name + '\n') not in head:
         sys.exit('the launcher script does not point at the name it is written under: ' + a.name)
-    assert base64.b64decode(script.split('\n__PW3_FIRST_KERNEL_HELPER_BASE64__\n', 1)[1]) == helper.read_bytes()
+    assert base64.b64decode(script.split('\n__DUET_FIRST_KERNEL_HELPER_BASE64__\n', 1)[1]) == helper.read_bytes()
     launcher = out / a.name
     launcher.write_text(script)
     launcher.chmod(0o755)

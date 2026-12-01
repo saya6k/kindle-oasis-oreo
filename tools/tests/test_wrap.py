@@ -58,7 +58,7 @@ def load():
     pil = sys.modules['PIL']
     for attr in ('Image', 'ImageDraw', 'ImageFont'):
         setattr(pil, attr, sys.modules['PIL.' + attr])
-    spec = importlib.util.spec_from_file_location('pw3_render_screens', SCREENS)
+    spec = importlib.util.spec_from_file_location('duet_render_screens', SCREENS)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

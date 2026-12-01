@@ -1,7 +1,0 @@
-sys.pw3. u:object_r:pw3_boot_prop:s0
-
-vendor.pw3.wifi.modules u:object_r:pw3_wifi_modules_prop:s0
-# Which driver wificond waits for (patches/aosp-wificond/0008); set only where the board is not a PW3.
-ro.vendor.pw3.wifi.module u:object_r:pw3_wifi_modules_prop:s0
-ro.vendor.pw3.wifi.driver u:object_r:pw3_wifi_modules_prop:s0
-persist.pw3.usb. u:object_r:pw3_boot_prop:s0
