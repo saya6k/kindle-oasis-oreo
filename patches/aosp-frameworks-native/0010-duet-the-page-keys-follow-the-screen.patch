@@ -1,0 +1,30 @@
+From: Oasis 1 port
+Subject: [duet] The page keys follow the screen when it is turned over
+
+The Oasis's two page keys are fixed to the case, so when the screen turns over
+(0 to 180 degrees, frameworks/base 0084 and 0096) the key that was "next" sits
+where "previous" belongs. Readers that watch the rotation swap them themselves
+(RIDI); a browser and most other applications do not, and on koa1-dev41 the
+browser paged the wrong way after a turn.
+
+Android already turns keys with the display for a keyboard whose .idc sets
+keyboard.orientationAware, but its table holds only the D-pad and the system
+navigation keys. Add PAGE_UP and PAGE_DOWN: unchanged at 0 and 90 degrees,
+swapped at 180 and 270 (the two are 180 degrees apart, so one of each pair has
+to be swapped; which landscape is which was not measured). Only a device whose
+.idc asks for it is affected: device/amazon/duet/input/gpiokey.idc does, for
+the page keys alone.
+
+Not run on the device yet when this patch was written.
+---
+--- a/services/inputflinger/InputReader.cpp
++++ b/services/inputflinger/InputReader.cpp
+@@ -143,6 +143,8 @@ static const int32_t keyCodeRotationMap[][4] = {
+             AKEYCODE_SYSTEM_NAVIGATION_DOWN, AKEYCODE_SYSTEM_NAVIGATION_RIGHT },
+         { AKEYCODE_SYSTEM_NAVIGATION_LEFT, AKEYCODE_SYSTEM_NAVIGATION_DOWN,
+             AKEYCODE_SYSTEM_NAVIGATION_RIGHT, AKEYCODE_SYSTEM_NAVIGATION_UP },
++        { AKEYCODE_PAGE_UP,     AKEYCODE_PAGE_UP,     AKEYCODE_PAGE_DOWN,   AKEYCODE_PAGE_DOWN },
++        { AKEYCODE_PAGE_DOWN,   AKEYCODE_PAGE_DOWN,   AKEYCODE_PAGE_UP,     AKEYCODE_PAGE_UP },
+ };
+ static const size_t keyCodeRotationMapSize =
+         sizeof(keyCodeRotationMap) / sizeof(keyCodeRotationMap[0]);
