@@ -68,6 +68,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 # product's values sit where it was inherited, and the first of two values for
 # one property is the one the build keeps.
 PRODUCT_PROPERTY_OVERRIDES := dalvik.vm.heapsize=192m $(PRODUCT_PROPERTY_OVERRIDES)
+# dex2oat sizes its region space the same way, from dalvik.vm.dex2oat-Xmx (AOSP
+# default 512m): on koa1-dev40 every compile aborted with "No region space mem
+# map" and applications ran on the JIT alone. Compiling Kyobo eBook by hand on the
+# device aborted with -Xmx512m and finished with -Xmx192m (java alloc 231 KB).
+PRODUCT_PROPERTY_OVERRIDES := dalvik.vm.dex2oat-Xmx=192m $(PRODUCT_PROPERTY_OVERRIDES)
 PRODUCT_PROPERTY_OVERRIDES := \
     ro.logd.kernel=true \
     dalvik.vm.madvise-random=false \
