@@ -1,0 +1,61 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] wario: register the Whisky/Woody page-turn keys with gpio-keys
+
+The Oasis 1 (Whisky board, BOARD_ID_WHISKY_WFO) has two page-turn buttons on
+GPIO5_14 and GPIO5_11, already muxed to GPIO with pull-ups by
+gpio5_iomux_config(). The stock system reads them with an out-of-tree module
+(gpiokey.ko) that this source does not have, so without this Android sees no
+page keys. Registered only on CONFIG_MX6SL_WARIO_WOODY kernels and only on the
+Whisky and Woody board IDs; added at the end of the board file so that a
+kernel without that option (the PW3) compiles to the same objects.
+
+--- a/arch/arm/mach-mx6/board-mx6sl_wario.c
++++ b/arch/arm/mach-mx6/board-mx6sl_wario.c
+@@ -1728,3 +1728,47 @@ MACHINE_START(MX6SL_WARIO, "Freescale i.MX 6SoloLite based Wario Board")
+ 	.timer		= &mxc_timer,
+ 	.reserve	= mx6_wario_reserve,
+ 	MACHINE_END
++
++#if defined(CONFIG_MX6SL_WARIO_WOODY) && defined(CONFIG_KEYBOARD_GPIO)
++/*
++ * The page-turn keys of the Whisky and Woody boards (Kindle Oasis 1): two
++ * plain buttons on GPIO5_14 (pad SD1_CMD, page up) and GPIO5_11 (pad SD1_DAT0,
++ * page down), active low. gpio5_iomux_config() already muxes both pads to GPIO
++ * with a 22K pull-up on these boards; the stock system drives them with its
++ * own out-of-tree gpiokey.ko, which is not in this source, so the standard
++ * gpio-keys driver is given them instead. The input device keeps the stock
++ * name, and the debounce times are the stock module's (24 ms up, 40 ms down).
++ *
++ * At the end of the file, so that nothing above it moves and the PW3, which
++ * builds this file without CONFIG_MX6SL_WARIO_WOODY, compiles it unchanged.
++ */
++#include <linux/gpio_keys.h>
++
++static struct gpio_keys_button wario_page_buttons[] = {
++	{ .gpio = IMX_GPIO_NR(5, 14), .code = KEY_PAGEUP, .desc = "gpiokey-pgup",
++	  .active_low = 1, .type = EV_KEY, .wakeup = 1, .debounce_interval = 24 },
++	{ .gpio = IMX_GPIO_NR(5, 11), .code = KEY_PAGEDOWN, .desc = "gpiokey-pgdn",
++	  .active_low = 1, .type = EV_KEY, .wakeup = 1, .debounce_interval = 40 },
++};
++
++static struct gpio_keys_platform_data wario_page_keys_data = {
++	.buttons	= wario_page_buttons,
++	.nbuttons	= ARRAY_SIZE(wario_page_buttons),
++	.name		= "gpiokey",
++};
++
++static struct platform_device wario_page_keys = {
++	.name	= "gpio-keys",
++	.id	= -1,
++	.dev	= { .platform_data = &wario_page_keys_data },
++};
++
++static int __init wario_page_keys_init(void)
++{
++	if (!lab126_board_is(BOARD_ID_WHISKY_WAN) && !lab126_board_is(BOARD_ID_WHISKY_WFO) &&
++	    !lab126_board_is(BOARD_ID_WOODY))
++		return 0;
++	return platform_device_register(&wario_page_keys);
++}
++late_initcall(wario_page_keys_init);
++#endif

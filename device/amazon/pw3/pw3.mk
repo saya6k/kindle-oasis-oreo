@@ -62,6 +62,16 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 # a watchdog reset (config/android-core.config). logd's default is "on, unless
 # the device is low-RAM" and this one is, so it has to be said here. It costs one
 # more logd buffer and one parsed line a minute from healthd.
+# Which Kindle the kernel component was exported for (tools/kernel-hardware/
+# export_component.py writes it). Only what differs from the PW3 is set there.
+-include vendor/amazon/pw3-hardware/pw3-model.mk
+# A 2G/2G kernel (the Oasis 1) has no single free 256 MiB run for ART's region
+# space, so its heap is smaller. Put in front, as the list below is: an
+# inherited product's values sit where it was inherited, and the first of two
+# values for one property is the one the build keeps.
+ifdef PW3_DALVIK_HEAPSIZE
+PRODUCT_PROPERTY_OVERRIDES := dalvik.vm.heapsize=$(PW3_DALVIK_HEAPSIZE) $(PRODUCT_PROPERTY_OVERRIDES)
+endif
 PRODUCT_PROPERTY_OVERRIDES := \
     ro.logd.kernel=true \
     dalvik.vm.madvise-random=false \
@@ -237,6 +247,11 @@ PRODUCT_BRAND := PW3LocalPort
 PRODUCT_MODEL := Kindle Paperwhite 3 development port
 endif
 PRODUCT_MANUFACTURER := Amazon
+# The Oasis 1 test image says what it runs on in Settings > About and over MTP.
+ifeq ($(PW3_MODEL),duet)
+PRODUCT_BRAND := Readom
+PRODUCT_MODEL := Kindle Oasis
+endif
 PRODUCT_FULL_TREBLE_OVERRIDE := false
 PRODUCT_AAPT_CONFIG := normal large xlarge hdpi xhdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
@@ -328,6 +343,73 @@ PRODUCT_PACKAGES += \
     android.hardware.light@2.0-service android.hardware.light@2.0-impl \
     android.hardware.power@1.0-service android.hardware.power@1.0-impl \
     android.hardware.health@1.0-service android.hardware.health@1.0-impl
+# The Oasis 1 test image keeps Launcher3Go, the PW3's home screen: compared on the
+# device with RIDI PAPER PRO's launcher (not in this repository) on koa1-dev32, it opened in
+# 955 ms against 1437, came back in 236 ms against 452 and used 74 ms of CPU against
+# 180 for each return, and needs none of RIDI's pictures.
+ifeq ($(PW3_MODEL),duet)
+# And RIDI's Korean/English keyboard instead of PinyinIME (apps/RidiKeyboard):
+# the only input method on the image, so it is the default one.
+PRODUCT_PACKAGES := $(filter-out PinyinIME,$(PRODUCT_PACKAGES)) RidiKeyboard
+# RIDIBatang for Korean, named by fonts-duet.xml (fonts/RIDIBATANG.md).
+# Only when the font has been put there; it is not in this repository.
+ifneq ($(wildcard $(LOCAL_PATH)/fonts/RIDIBatang.otf),)
+PRODUCT_PACKAGES := $(PRODUCT_PACKAGES) RIDIBatang.otf
+endif
+# The accelerometer (patches/android-core/1061) through a sensors HAL of its own
+# (sensors/), and the screen turned by it out of the box (overlay-duet: the PW3
+# has no sensor and keeps rotation off). ro.vendor.pw3.accel.place is Bosch's
+# placement P0-P7 of the chip under the panel (sensors/sensors.c);
+# debug.pw3.accel.place overrides it on a device. Measured on the Oasis 1 on
+# 2026-11-30 (koa1-dev36): with P0, held upright it read X 9.0, Y 0.2, Z -3.8 (on its
+# side and face down to Android, so it never turned); with P7, X 0.0, Y 8.7, Z 4.3,
+# and turned over, Y -8.7: the orientation listener proposed 0 and 180 each time.
+PRODUCT_PACKAGES += \
+    sensors.pw3 \
+    android.hardware.sensors@1.0-service android.hardware.sensors@1.0-impl
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.hardware.sensors=pw3 \
+    ro.vendor.pw3.accel.place=7
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:system/etc/permissions/android.hardware.sensor.accelerometer.xml
+DEVICE_PACKAGE_OVERLAYS := $(LOCAL_PATH)/overlay-duet $(DEVICE_PACKAGE_OVERLAYS)
+endif
+# Oasis 1 test image, after RIDI PAPER PRO (INO-33/ridi-paper-pro-android-device):
+# a 15 Hz frame clock as RIDI's ro.ridi.epd.vsync_hz, and no drawn press
+# (frameworks/base 0076). debug.pw3.epdc.refresh has to exist for the EPDC
+# framebuffer to wait on it (both page keys, frameworks/base 0077).
+# ro.pw3.reader_app_compat: YES24's rotation and Moon+ Reader's file:// start
+# (frameworks/base 0078, 0079). ro.pw3.reader_bars: the navigation bar's
+# full-screen rule and its two Settings.System keys (0081).
+# ro.pw3.reader_nav_keys: the repaint and quick panel keys of the navigation bar
+# (0082, 0083). ro.pw3.download_description_summary=false: no "Downloading
+# from" under a finished download (DownloadProvider 0001).
+# ro.pw3.reader_settings: RIDI PAPER PRO's reader settings (Settings 0010).
+# debug.pw3.epdc.shutdown: which picture the panel keeps after a power-off;
+# ShutdownThread sets it (frameworks/base 0092), the framebuffer waits on it.
+# ro.pw3.app_switch_refresh: one repaint when another application comes to the
+# front (0093). ro.pw3.eink_resolver: "open with" as a plain dialog (0094).
+# ro.pw3.dim_keeps_frontlight: no dimming before the screen times out (0095).
+ifeq ($(PW3_MODEL),duet)
+PRODUCT_PROPERTY_OVERRIDES += \
+    debug.pw3.vsync_hz=15 \
+    ro.pw3.press_feedback=false \
+    ro.pw3.reader_app_compat=true \
+    ro.pw3.reader_bars=true \
+    ro.pw3.reader_nav_keys=true \
+    ro.pw3.rotation_flip_only=true \
+    ro.pw3.page_scroll=true \
+    ro.pw3.no_shade_drag=true \
+    ro.pw3.still_animations=true \
+    ro.pw3.quiet_upgrade=true \
+    ro.pw3.reader_settings=true \
+    debug.pw3.epdc.shutdown=0 \
+    ro.pw3.app_switch_refresh=true \
+    ro.pw3.eink_resolver=true \
+    ro.pw3.dim_keeps_frontlight=true \
+    ro.pw3.download_description_summary=false
+endif
+PRODUCT_PROPERTY_OVERRIDES += debug.pw3.epdc.refresh=0
 # Keep Recents titles/icons while avoiding task image rendering in system_server.
 # The userdebug package Canvas policy is selected explicitly above.
 # dex2oat gives up after 570 s. On this CPU a large application needs longer
@@ -458,3 +540,20 @@ PRODUCT_COPY_FILES += \
 # Rebuilt public kernel modules; private firmware is injected only at install.
 PW3_USB_COMPONENT_ROOT := vendor/amazon/pw3-hardware
 $(call inherit-product, $(PW3_USB_COMPONENT_ROOT)/pw3-usb-component.mk)
+
+# Oasis 1 test image: Korean first, a Korean clock, and none of the PW3's
+# applications for China (WeRead's installer, EinkBro under a browser's name);
+# the browser is RIDI PAPER PRO's Browser2 (patches/aosp-browser2).
+ifeq ($(PW3_MODEL),duet)
+PRODUCT_LOCALES := ko_KR en_US
+PRODUCT_PROPERTY_OVERRIDES := persist.sys.timezone=Asia/Seoul $(PRODUCT_PROPERTY_OVERRIDES)
+PRODUCT_PACKAGES := $(filter-out EinkBro PW3BrowserName WeReadInstaller,$(PRODUCT_PACKAGES)) Browser2
+# RIDI PAPER PRO's Chromium 138 WebView instead of AOSP's 128 (apps/SystemWebViewM138).
+# Only when the APK has been built and put there (it is not downloadable);
+# without it the image keeps AOSP's 128.
+ifneq ($(wildcard $(LOCAL_PATH)/apps/SystemWebViewM138/SystemWebView.apk),)
+PRODUCT_PACKAGES := $(filter-out SystemWebView,$(PRODUCT_PACKAGES)) SystemWebViewM138
+endif
+# The Kindle's own sleep pictures and fonts, brought from each device (kindle-assets).
+PRODUCT_PACKAGES += pw3-kindle-assets
+endif

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">한글 기본 입력기</string>
+    <color name="key_text">#FF111111</color>
+    <color name="keyboard_background">#FFF2F2F2</color>
+    <color name="key_background">#FFFFFFFF</color>
+    <color name="key_background_pressed">#FFD0D0D0</color>
+    <color name="key_border">#FF777777</color>
+    <dimen name="key_text_size">20sp</dimen>
+    <dimen name="key_label_text_size">17sp</dimen>
+</resources>

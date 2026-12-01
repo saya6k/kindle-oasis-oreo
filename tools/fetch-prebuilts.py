@@ -93,9 +93,13 @@ def main():
                 print('mode %o  %s (want %o)' % (have, item['path'], want))
                 continue
             print('ok       ' + item['path'])
-        elif args.check:
+        elif args.check and item.get('url'):
             missing.append(item['path'])
             print('missing  ' + item['path'])
+        elif not item.get('url'):
+            # Built for this port and published nowhere (its PW3-SOURCE.md says how).
+            # Optional: the build leaves its module out when the file is not there.
+            print('skipped  %s (optional, not downloadable: %s)' % (item['path'], item['source']))
         else:
             print('fetching ' + item['path'] + ' from ' + item['url'], flush=True)
             download(item, target)

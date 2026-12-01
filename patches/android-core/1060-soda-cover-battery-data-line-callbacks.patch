@@ -1,0 +1,148 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] soda: the cover battery's data-line callbacks, without soda_device.ko
+
+On the Oasis 1 in Android the cover battery was never valid: "auth[0] =="
+then "soda::invalid battery" every 15 s, its gauge reading -1 everywhere and
+its charging off. soda.c switches the shared EPDC_PWRCTRL1 pad between the
+gauge's I2C data and the dock interrupt through callbacks a proprietary stock
+module provides; this kernel has none, so the line stayed an output driven
+low. Provide the same state machines in the board file (see the comment).
+
+--- a/arch/arm/mach-mx6/board-mx6sl_wario.c
++++ b/arch/arm/mach-mx6/board-mx6sl_wario.c
+@@ -42,6 +42,7 @@
+ #include <linux/mfd/max77696.h>
+ #include <linux/mfd/max77696-events.h>
+ #include <linux/power/soda.h>
++#include <linux/power/soda_device.h>
+ #include <linux/mmc/sdhci.h>
+ #include <linux/frontlight.h>
+ #include <net/bluetooth/bt_pwr_ctrl.h>
+@@ -1481,6 +1482,117 @@
+ };
+ #endif
+ 
++#if defined(CONFIG_MX6SL_WARIO_WOODY) && defined(CONFIG_POWER_SODA)
++/*
++ * The cover battery ("soda") shares EPDC_PWRCTRL1 between its bit-banged I2C
++ * data line and its dock interrupt, and soda.c switches between the two
++ * through three callbacks it leaves NULL. On the stock Oasis 1 a proprietary
++ * module, soda_device.ko, fills them in; it is loaded from nowhere on the file
++ * system and is not in Amazon's source release. Without it the pad never
++ * returns to I2C: the data line stays an output driven low, every read of the
++ * fuel gauge is 0, the battery authentication reads "" instead of "TASOD",
++ * and the driver turns the cover's charging off as an invalid battery.
++ *
++ * These are the same three state machines, read from the stock module's code
++ * on a running Oasis 1 (5.16.2.1.1): each call returns one step for the
++ * caller's loop in soda.c and advances state->state. The register values are
++ * the stock module's, for the pad controls of EPDC_PWRCTRL1 (0x3ec) and
++ * EPDC_PWRWAKEUP (0x3d8), the line's pull-up.
++ */
++#define PW3_SODA_PAD_SDA	MX6_IO_ADDRESS(MX6Q_IOMUXC_BASE_ADDR + 0x3ec)
++#define PW3_SODA_PAD_PU		MX6_IO_ADDRESS(MX6Q_IOMUXC_BASE_ADDR + 0x3d8)
++
++extern int (*sodadev_get_sda_state)(int sda_enable, sda_state_t *state);
++extern int (*sodadev_get_cfg_state)(sda_state_t *state, int ops_state);
++extern int (*sodadev_get_mon_state)(sda_state_t *state, int charger_connected,
++				    int if_err_cnt, int uvlo_err_cnt);
++
++/* 1: write sda_val to sda_item; 2: GPIO sda_item output high; 5: GPIO input;
++ * anything else: wait a millisecond (soda_config_sda_line). */
++static int pw3_soda_sda_state(int sda_enable, sda_state_t *s)
++{
++	int step = s->state++;
++
++	if (sda_enable) {
++		switch (step) {
++		case 0: s->sda_val = 0x00400048; s->sda_item = (unsigned int)PW3_SODA_PAD_SDA; return 1;
++		case 1: s->sda_val = 0x00400848; s->sda_item = (unsigned int)PW3_SODA_PAD_PU; return 1;
++		case 2: s->sda_item = MX6_SODA_I2C_SDA_PU; return 2;
++		case 4: s->sda_item = MX6_SODA_I2C_SDA; return 2;
++		case 3: case 5: return 3;
++		}
++	} else {
++		switch (step) {
++		case 0: s->sda_val = 0x00400848; s->sda_item = (unsigned int)PW3_SODA_PAD_SDA; return 1;
++		case 1: s->sda_val = 0x0041b040; s->sda_item = (unsigned int)PW3_SODA_PAD_PU; return 1;
++		case 2: s->sda_item = MX6_SODA_I2C_SDA_PU; return 5;
++		case 4: s->sda_item = MX6_SODA_I2C_SDA; return 5;
++		case 3: case 5: return 3;
++		}
++	}
++	return 0;
++}
++
++/* soda_sda_state_configure(): 1 config line (sda_item), 2 nothing, 3 request
++ * the dock IRQ (flags sda_val, name sda_item), 4 set the mode, 5 read the dock
++ * status, 6 free the IRQ, 7 done. */
++static int pw3_soda_cfg_state(sda_state_t *s, int ops_state)
++{
++	int step = s->state++;
++
++	if (ops_state == SODA_SDA_OPS_DATA) {
++		switch (step) {
++		case 0: return 6;
++		case 1: s->sda_item = 1; return 1;
++		case 2: s->sda_item = SODA_SDA_OPS_DATA; return 4;
++		case 3: return 2;
++		case 4: return 7;
++		}
++	} else {
++		switch (step) {
++		case 0: s->sda_item = 0; return 1;
++		case 1: return 2;
++		case 2: s->sda_val = 0x22000; s->sda_item = (unsigned int)"soda_dock_event"; return 3;
++		case 3: s->sda_item = SODA_SDA_OPS_INTR; return 4;
++		case 4: return 5;
++		}
++	}
++	return 0;
++}
++
++/* The monitor's recovery steps when the gauge or charger does not answer:
++ * 1 VBUS to sda_val, 2 count an interface error, 3 reset the I2C, 4 warn,
++ * 5 count a UVLO error, 6 warn of UVLO; 99: nothing this step. */
++static int pw3_soda_mon_state(sda_state_t *s, int charger_connected,
++			      int if_err_cnt, int uvlo_err_cnt)
++{
++	int step = s->state++;
++
++	if (!charger_connected) {
++		if (step == 0) return 5;
++		if (step == 1) return uvlo_err_cnt >= 2 ? 6 : 0;
++		return 0;
++	}
++	switch (step) {
++	case 0: s->sda_val = 1; return 1;
++	case 1: return 2;
++	case 2: return if_err_cnt == 4 ? 3 : 99;
++	case 3: if (if_err_cnt > 3) { s->sda_val = 0; return 1; } return 99;
++	case 4: if (if_err_cnt > 3) { s->sda_val = 0; return 4; } return 99;
++	}
++	return 0;
++}
++
++static void __init pw3_soda_callbacks(void)
++{
++	if (!lab126_board_is(BOARD_ID_WHISKY_WAN) && !lab126_board_is(BOARD_ID_WHISKY_WFO))
++		return;
++	sodadev_get_sda_state = pw3_soda_sda_state;
++	sodadev_get_cfg_state = pw3_soda_cfg_state;
++	sodadev_get_mon_state = pw3_soda_mon_state;
++}
++#endif
++
+ /*!
+  * Board specific initialization.
+  * TODO cleanup needed
+@@ -1640,6 +1752,9 @@
+ #endif
+ 
+ #ifdef CONFIG_POWER_SODA
++#if defined(CONFIG_MX6SL_WARIO_WOODY) && defined(CONFIG_POWER_SODA)
++	pw3_soda_callbacks();
++#endif
+ 	mxc_register_device(&mx6sl_wario_soda_device, &mx6sl_wario_soda_platform_data);
+ #endif
+ 

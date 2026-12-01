@@ -103,6 +103,13 @@ precedence = "closest"
 SPDX-FileCopyrightText = ["The Linux kernel authors", "2026 The PW3 port authors"]
 SPDX-License-Identifier = "GPL-2.0-only"
 
+# Bosch Sensortec's accelerometer driver (patches/android-core/bma2x2-source-provenance.json).
+[[annotations]]
+path = "patches/android-core/1061-wario-bma2x2-accelerometer.patch"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2013-2014 Bosch Sensortec GmbH", "The Linux kernel authors", "2026 The PW3 port authors"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
 [[annotations]]
 path = "patches/aosp-bionic/0001-*.patch"
 precedence = "closest"
@@ -177,4 +184,18 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = "LICENSE"
 precedence = "closest"
 SPDX-FileCopyrightText = "2004 The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+# RIDI PAPER PRO's Browser2 (Apache-2.0 code; its launcher icons are left out of this repository).
+[[annotations]]
+path = "patches/aosp-browser2/0001-ridi-reader-browser.patch"
+precedence = "closest"
+SPDX-FileCopyrightText = ["The Android Open Source Project", "2026 RIDI PAPER PRO port authors"]
+SPDX-License-Identifier = "Apache-2.0"
+
+# AOSP 8.1's SystemUI status bar layout with two attributes changed.
+[[annotations]]
+path = "device/amazon/pw3/overlay-duet/frameworks/base/packages/SystemUI/res/layout/status_bar.xml"
+precedence = "closest"
+SPDX-FileCopyrightText = ["The Android Open Source Project", "2026 The PW3 port authors"]
 SPDX-License-Identifier = "Apache-2.0"

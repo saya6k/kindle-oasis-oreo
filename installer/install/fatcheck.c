@@ -304,7 +304,7 @@ static enum inst_fat map_file(const char *path, uint64_t bytes, dev_t holder,
 			continue;
 		}
 		if (m->count == PW3_FILEMAP_MAX_EXTENTS) {
-			bad = refuse(note, "the image is in more than 1024 pieces", 0);
+			bad = refuse(note, "the image is in more than 4096 pieces", 0);
 			break;
 		}
 		tail = &m->extents[m->count++];

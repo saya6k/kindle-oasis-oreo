@@ -1,0 +1,52 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] brcmfmac: keep the Wario Wi-Fi card powered across unloads
+
+On the Oasis 1, Wi-Fi came up once per boot. Every unload logged
+"wifi_card_disable: wifi module clean unload failed", the card stayed in
+/sys/bus/mmc/devices with the slot power on, and every load after it got
+"wifi_card_enable: device power already on!" and probe -110. Powering the slot
+off again (0003) made it worse: each wifi_card_disable() starts another card
+detection, which powers the slot for its own tries. Leave the chip powered once
+it is enabled and let the driver bind the card already on the bus, as with any
+non-removable SDIO Wi-Fi.
+
+--- a/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
++++ b/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
+@@ -1387,20 +1387,11 @@
+ 	int ret;
+ 
+ #ifdef CONFIG_MACH_MX6SL_WARIO
+-	/* After an unload the card can still be on the bus: the board powers the
+-	 * chip off and waits only a second for the host to notice, and on the
+-	 * Oasis 1 that is not always enough, so enable refuses ("device power
+-	 * already on") and the probe times out. Power it off again and retry. */
+-	{
+-		int tries;
+-		for (tries = 0; wifi_card_enable() && tries < 5; tries++) {
+-			brcmf_err("wifi_card_enable failed, powering the slot off again\n");
+-			wifi_card_disable();
+-			msleep(1000);
+-		}
+-		if (tries == 5)
+-			brcmf_err("wifi_card_enable failed\n");
+-	}
++	/* The chip stays powered and on the bus once it has been enabled (see
++	 * brcmf_sdio_exit): "device power already on" is that card, which the
++	 * driver registered below binds to again and loads the firmware into. */
++	if (wifi_card_enable())
++		brcmf_dbg(INFO, "Wi-Fi slot already powered, binding the card on the bus\n");
+ #endif
+ 	ret = sdio_register_driver(&brcmf_sdmmc_driver);
+ 	if (ret)
+@@ -1416,7 +1407,10 @@
+ 	else
+ 		sdio_unregister_driver(&brcmf_sdmmc_driver);
+ #ifdef CONFIG_MACH_MX6SL_WARIO
+-	wifi_card_disable();
++	/* No wifi_card_disable(): the board cuts the chip's power, but the host
++	 * never takes the card off the bus (the slot is always_present), so its
++	 * power stays on and every later wifi_card_enable() refuses. Android
++	 * unloads this driver whenever Wi-Fi goes off, the screen with it. */
+ #endif
+ }
+ 

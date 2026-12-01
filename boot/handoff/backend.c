@@ -5,6 +5,9 @@
 #include <linux/thread_info.h>
 #include "backend.h"
 #include "identity-attrs.h"
+#if PWS_PROFILE == 3
+#include <asm/memory.h>
+#endif
 int pw3_cache_backend_check(const struct cache_backend *b)
 {
     tr_u32 sctlr, ttbcr, ttbr, cpsr, dacr, prrr, nmrr, pc, sp, i;
@@ -30,6 +33,22 @@ int pw3_cache_backend_check(const struct cache_backend *b)
         (sctlr & 0x22000000) || !pw3_identity_profile(sctlr,prrr,nmrr) ||
         (dacr & 3) != 1 || (cpsr & 0xff) != 0xd3) return -3;
     if ((sctlr & 0x1005) != 0x1005) return -4;
+#if PWS_PROFILE == 3
+    /* 2G/2G (stage.c PRIVATE_CLEARED_SECTIONS): the table is copied from the
+     * module area up, except the control page's lowmem section. */
+    if (pc < (tr_u32)MODULES_VADDR || sp < (tr_u32)MODULES_VADDR ||
+        ((b->original[pc >> 20] & 3) != 1 && (b->original[pc >> 20] & 3) != 2) ||
+        ((b->original[sp >> 20] & 3) != 1 && (b->original[sp >> 20] & 3) != 2)) return -5;
+    i=b->physical_control >> 20;
+    if (i < (tr_u32)(PAGE_OFFSET >> 20) || i >= (tr_u32)((PAGE_OFFSET + 512u*1024u*1024u) >> 20) ||
+        b->private[i]!=((i<<20)|PW3_IDENTITY_SECTION)) return -5;
+    {
+        tr_u32 j;
+        for (j=(tr_u32)MODULES_VADDR >> 20;j<4096;++j)
+            if (j!=i && b->private[j]!=b->original[j]) return -5;
+    }
+    return 0;
+#else
     if (pc < 0xbf000000u || sp < 0xbf000000u ||
         ((b->original[pc >> 20] & 3) != 1 && (b->original[pc >> 20] & 3) != 2) ||
         ((b->original[sp >> 20] & 3) != 1 && (b->original[sp >> 20] & 3) != 2)) return -5;
@@ -41,6 +60,7 @@ int pw3_cache_backend_check(const struct cache_backend *b)
     i=b->physical_control >> 20;
     if (i>=0xbf0 || b->private[i]!=((i<<20)|PW3_IDENTITY_SECTION)) return -5;
     return 0;
+#endif
 }
 int pw3_cache_backend(const struct cache_backend *b)
 {

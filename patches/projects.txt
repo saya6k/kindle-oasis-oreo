@@ -26,3 +26,5 @@ system/ca-certificates        aosp-ca-certificates
 system/timezone               aosp-timezone
 external/icu                  aosp-icu
 hardware/interfaces           aosp-hardware-interfaces
+packages/providers/DownloadProvider aosp-downloadprovider
+packages/apps/Browser2      aosp-browser2

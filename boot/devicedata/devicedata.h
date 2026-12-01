@@ -40,8 +40,15 @@ struct dd_profile {
      * (tools/tests/test_profile_matches_devicedata.py). */
     const char *kernel_release;  /* uname -r, and what /proc/version names */
     const char *kernel_version;  /* uname -v: the build number, date and time */
+    /* Where the new system's driver looks for the two Wi-Fi files, under
+     * firmware/image: the directory and the names it asks for. */
+    const char *wifi_dir;
+    const char *wifi_board_name;
+    const char *wifi_firmware_name;
+    size_t wifi_board_size;      /* the calibration's exact size; 0: any up to 64 KiB */
 };
 extern const struct dd_profile dd_pw3_5_16_2_1_1;
+extern const struct dd_profile dd_duet_5_16_2_1_1;
 
 /* What the build fixes. */
 struct dd_build {

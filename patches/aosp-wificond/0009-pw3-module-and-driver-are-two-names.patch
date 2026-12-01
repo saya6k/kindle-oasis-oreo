@@ -1,0 +1,50 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] pw3: the Wi-Fi module and its driver can have two names
+
+0008 took one name for both the module init loads and the driver wlan0 is
+bound to. They are one name for ath6kl_sdio, but brcmfmac registers its SDIO
+driver as brcmfmac_sdio: on the Oasis 1 the radio came up and wificond still
+reported "did not reach verified state" and unloaded it. The module now comes
+from ro.vendor.pw3.wifi.module and the driver from ro.vendor.pw3.wifi.driver;
+both default to ath6kl_sdio, so the PW3, which sets neither, is unchanged.
+
+--- a/pw3_radio.cpp
++++ b/pw3_radio.cpp
+@@ -18,22 +18,30 @@ namespace {
+ constexpr const char* kInterface = "/sys/class/net/wlan0";
+ constexpr const char* kDriver = "/sys/class/net/wlan0/phy80211/device/driver";
+ constexpr const char* kModuleProperty = "vendor.pw3.wifi.modules";
++constexpr const char* kModuleNameProperty = "ro.vendor.pw3.wifi.module";
+ constexpr const char* kDriverProperty = "ro.vendor.pw3.wifi.driver";
+ 
+-// The module init loads, and the driver wlan0 must be bound to. Empty when the
+-// property names something that is not a plain module name.
+-std::string ExpectedDriver() {
+-  const std::string name = android::base::GetProperty(kDriverProperty, "ath6kl_sdio");
++// Empty when the value is not a plain module or driver name.
++std::string PlainName(const std::string& name) {
+   if (name.empty() || name.size() > 64) return std::string();
+   for (char c : name)
+     if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) return std::string();
+   return name;
+ }
++// The module init loads (its /sys/module entry), and the driver wlan0 must be
++// bound to. They are one name for ath6kl_sdio; brcmfmac registers its SDIO
++// driver as brcmfmac_sdio.
++std::string ExpectedModule() {
++  return PlainName(android::base::GetProperty(kModuleNameProperty, "ath6kl_sdio"));
++}
++std::string ExpectedDriver() {
++  return PlainName(android::base::GetProperty(kDriverProperty, "ath6kl_sdio"));
++}
+ 
+ bool ReadModuleState(bool* exists) {
+-  const std::string driver = ExpectedDriver();
+-  if (driver.empty()) return false;
+-  const std::string module = "/sys/module/" + driver;
++  const std::string name = ExpectedModule();
++  if (name.empty()) return false;
++  const std::string module = "/sys/module/" + name;
+   struct stat st {};
+   if (stat(module.c_str(), &st) == 0) {
+     if (!S_ISDIR(st.st_mode)) return false;

@@ -1,0 +1,1234 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] Browser2: RIDI PAPER PRO's reader browser
+
+RIDI PAPER PRO's Browser2 (INO-33/ridi-paper-pro-android-patches,
+patches/packages/apps/Browser2.patch, Apache-2.0), applied unchanged except
+Android.mk, whose 8.1 form lists its test libraries differently: one activity
+with an address bar and back, forward and refresh, no tabs or animation.
+Its launcher icons are RIDI's device assets (its DEVICE_ASSETS.md): this is for
+a private test build only. In this repository they are left out of this patch;
+0002 removes them, so the series ends in the same tree.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/Android.mk b/Android.mk
+index 04d88be..9eb2af3 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -5,12 +5,7 @@ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_SDK_VERSION := current
+ 
+-LOCAL_SRC_FILES := \
+-        $(call all-java-files-under, src)
+-
+-LOCAL_STATIC_JAVA_LIBRARIES := junit
+-
+-LOCAL_JAVA_LIBRARIES := legacy-android-test
++LOCAL_SRC_FILES := src/org/chromium/webview_shell/WebViewBrowserActivity.java
+ 
+ LOCAL_PACKAGE_NAME := Browser2
+ 
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 77d8fbb..37ff713 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -10,55 +10,21 @@
+     android:versionCode="1"
+     android:versionName="1.0" >
+ 
+-    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="24" />
++    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="26" />
+ 
+-    <!-- "Normal" permissions which do not require user prompt -->
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+     <uses-permission android:name="android.permission.INTERNET" />
+-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+-    <uses-permission android:name="android.permission.USE_CREDENTIALS"/>
+-
+-    <!-- "Dangerous" permissions which require user prompt -->
+-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+-    <uses-permission android:name="android.permission.CAMERA"/>
+-    <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
+-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+-    <uses-permission android:name="android.permission.RUN_INSTRUMENTATION" />
+-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+ 
+     <application
+-        android:icon="@drawable/ic_launcher"
++        android:allowBackup="false"
++        android:icon="@mipmap/ic_browser_legacy"
+         android:label="@string/app_name"
+-        android:theme="@android:style/Theme.Light" >
+-        <activity
+-            android:name=".TelemetryActivity"
+-            android:label="@string/title_activity_telemetry"
+-            android:exported="true">
+-        </activity>
+-        <activity
+-            android:name=".TelemetryMemoryPressureActivity"
+-            android:launchMode="singleTask"
+-            android:label="@string/title_activity_telemetry"
+-            android:exported="true">
+-        </activity>
+-        <activity
+-            android:name=".JankActivity"
+-            android:label="@string/title_activity_jank"
+-            android:noHistory="true"
+-            android:exported="true">
+-        </activity>
+-        <activity
+-            android:name=".StartupTimeActivity"
+-            android:label="@string/title_activity_startup_time"
+-            android:noHistory="true"
+-            android:exported="true">
+-        </activity>
++        android:supportsRtl="true"
++        android:theme="@style/Theme.RidiBrowser" >
+         <activity
+             android:name=".WebViewBrowserActivity"
+-            android:label="@string/title_activity_browser"
+             android:exported="true"
++            android:launchMode="singleTop"
+             android:windowSoftInputMode="adjustResize">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+@@ -85,16 +51,5 @@
+                 <data android:mimeType="application/vnd.wap.xhtml+xml"/> <!-- XHTML MP -->
+             </intent-filter>
+         </activity>
+-        <activity
+-            android:name=".WebViewLayoutTestActivity"
+-            android:label="@string/title_activity_layout_test"
+-            android:exported="true">
+-        </activity>
+-
+-        <uses-library android:name="android.test.runner" />
+     </application>
+-
+-    <instrumentation android:name="org.chromium.webview_shell.WebViewLayoutTestRunner"
+-        android:targetPackage="org.chromium.webview_shell"
+-        android:label="Tests for org.chromium.webview_shell" />
+ </manifest>
+diff --git a/res/drawable/address_background.xml b/res/drawable/address_background.xml
+new file mode 100644
+index 0000000..becb472
+--- /dev/null
++++ b/res/drawable/address_background.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/browser_background" />
++    <stroke
++        android:width="1dp"
++        android:color="@color/browser_divider" />
++</shape>
+diff --git a/res/drawable/browser_button_background.xml b/res/drawable/browser_button_background.xml
+new file mode 100644
+index 0000000..83e13e7
+--- /dev/null
++++ b/res/drawable/browser_button_background.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true" android:drawable="@color/browser_button_pressed" />
++    <item android:state_focused="true" android:drawable="@color/browser_button_pressed" />
++    <item android:drawable="@android:color/transparent" />
++</selector>
+diff --git a/res/drawable/ic_back.xml b/res/drawable/ic_back.xml
+new file mode 100644
+index 0000000..8ccbca5
+--- /dev/null
++++ b/res/drawable/ic_back.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@color/browser_text"
++        android:pathData="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z" />
++</vector>
+diff --git a/res/drawable/ic_browser.xml b/res/drawable/ic_browser.xml
+new file mode 100644
+index 0000000..afaddeb
+--- /dev/null
++++ b/res/drawable/ic_browser.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="48dp"
++    android:height="48dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@color/browser_background"
++        android:pathData="M0,0h24v24H0z" />
++    <path
++        android:fillColor="@color/browser_text"
++        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM4.07,13h2.96c0.16,2.08 0.88,4.02 2.03,5.62A8.03,8.03 0,0 1,4.07 13zM7.03,11H4.07a8.03,8.03 0,0 1,4.99 -5.62A11.9,11.9 0,0 0,7.03 11zM12,19.9c-1.24,-1.44 -2.16,-3.16 -2.36,-4.9h4.72c-0.2,1.74 -1.12,3.46 -2.36,4.9zM9.64,11c0.2,-1.74 1.12,-3.46 2.36,-4.9 1.24,1.44 2.16,3.16 2.36,4.9H9.64zM14.94,18.62A11.9,11.9 0,0 0,16.97 13h2.96a8.03,8.03 0,0 1,-4.99 5.62zM16.97,11a11.9,11.9 0,0 0,-2.03 -5.62A8.03,8.03 0,0 1,19.93 11h-2.96z" />
++</vector>
+diff --git a/res/drawable/ic_forward.xml b/res/drawable/ic_forward.xml
+new file mode 100644
+index 0000000..1f9a68a
+--- /dev/null
++++ b/res/drawable/ic_forward.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@color/browser_text"
++        android:pathData="M12,4l-1.41,1.41L16.17,11H4v2h12.17l-5.58,5.59L12,20l8,-8z" />
++</vector>
+diff --git a/res/drawable/ic_refresh.xml b/res/drawable/ic_refresh.xml
+new file mode 100644
+index 0000000..b38f60b
+--- /dev/null
++++ b/res/drawable/ic_refresh.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@color/browser_text"
++        android:pathData="M17.65,6.35C16.2,4.9 14.21,4 12,4c-4.09,0 -7.19,3.72 -6.39,7.69L3,11v6h6l-2.76,-2.76C5.2,11.15 7.5,8 12,8c1.1,0 2.1,0.45 2.83,1.17L12,12h9V3z" />
++</vector>
+diff --git a/res/layout/activity_webview.xml b/res/layout/activity_webview.xml
+deleted file mode 100644
+index 547bb2c..0000000
+--- a/res/layout/activity_webview.xml
++++ /dev/null
+@@ -1,18 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright 2015 The Chromium Authors. All rights reserved.
+-     Use of this source code is governed by a BSD-style license that can be
+-     found in the LICENSE file.
+--->
+-
+-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:tools="http://schemas.android.com/tools"
+-    android:id="@+id/container"
+-    android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    android:orientation="vertical"
+-    android:gravity="center">
+-    <WebView
+-        android:id="@+id/webview"
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent" />
+-</LinearLayout>
+diff --git a/res/layout/activity_webview_browser.xml b/res/layout/activity_webview_browser.xml
+index 07483c5..81cfdd9 100644
+--- a/res/layout/activity_webview_browser.xml
++++ b/res/layout/activity_webview_browser.xml
+@@ -1,39 +1,70 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright 2015 The Chromium Authors. All rights reserved.
+-     Use of this source code is governed by a BSD-style license that can be
+-     found in the LICENSE file.
+--->
+-
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:tools="http://schemas.android.com/tools"
+-    android:id="@+id/container"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:orientation="vertical"
+-    android:gravity="center">
++    android:background="@color/browser_background"
++    android:orientation="vertical">
++
+     <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="52dp"
++        android:background="@color/browser_toolbar"
++        android:gravity="center_vertical"
+         android:orientation="horizontal"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content">
++        android:paddingLeft="2dp"
++        android:paddingRight="2dp">
++
++        <ImageButton
++            android:id="@+id/back"
++            style="@style/RidiBrowserButton"
++            android:contentDescription="@string/back"
++            android:src="@drawable/ic_back" />
++
++        <ImageButton
++            android:id="@+id/forward"
++            style="@style/RidiBrowserButton"
++            android:contentDescription="@string/forward"
++            android:src="@drawable/ic_forward" />
++
++        <ImageButton
++            android:id="@+id/refresh"
++            style="@style/RidiBrowserButton"
++            android:contentDescription="@string/refresh"
++            android:src="@drawable/ic_refresh" />
++
+         <EditText
+-            android:id="@+id/url_field"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:layout_weight="1.0"
+-            android:singleLine="true"
++            android:id="@+id/address"
++            android:layout_width="0dp"
++            android:layout_height="40dp"
++            android:layout_weight="1"
++            android:background="@drawable/address_background"
++            android:hint="@string/address_hint"
++            android:imeOptions="actionGo|flagNoExtractUi"
+             android:inputType="textUri"
+-            android:imeOptions="actionGo" />
+-        <ImageButton
+-            android:layout_width="wrap_content" 
+-            android:layout_height="match_parent" 
+-            android:src="@drawable/breadcrumb_arrow_black"
+-            android:contentDescription="@string/load_url"
+-            android:onClick="loadUrlFromUrlBar" />
++            android:paddingLeft="10dp"
++            android:paddingRight="8dp"
++            android:selectAllOnFocus="true"
++            android:singleLine="true"
++            android:textColor="@color/browser_text"
++            android:textColorHint="@color/browser_secondary_text"
++            android:textSize="14sp" />
++
+         <ImageButton
+-            android:layout_width="wrap_content" 
+-            android:layout_height="match_parent" 
+-            android:src="@drawable/item_more_black"
+-            android:contentDescription="@string/menu_about"
+-            android:onClick="showPopup" />
++            android:id="@+id/go"
++            style="@style/RidiBrowserButton"
++            android:contentDescription="@string/go"
++            android:src="@drawable/ic_forward" />
+     </LinearLayout>
++
++    <View
++        android:layout_width="match_parent"
++        android:layout_height="1dp"
++        android:background="@color/browser_divider" />
++
++    <FrameLayout
++        android:id="@+id/web_container"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:background="@color/browser_background" />
+ </LinearLayout>
+diff --git a/res/menu/main_menu.xml b/res/menu/main_menu.xml
+deleted file mode 100644
+index a22610d..0000000
+--- a/res/menu/main_menu.xml
++++ /dev/null
+@@ -1,11 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright 2015 The Chromium Authors. All rights reserved.
+-     Use of this source code is governed by a BSD-style license that can be
+-     found in the LICENSE file. -->
+-
+-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:id="@+id/menu_reset_webview"
+-          android:title="@string/menu_reset_webview"/>
+-    <item android:id="@+id/menu_about"
+-          android:title="@string/menu_about"/>
+-</menu>
+diff --git a/res/mipmap-anydpi/ic_browser.xml b/res/mipmap-anydpi/ic_browser.xml
+new file mode 100644
+index 0000000..470029d
+--- /dev/null
++++ b/res/mipmap-anydpi/ic_browser.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@color/browser_background" />
++    <foreground android:drawable="@mipmap/ic_browser_foreground" />
++</adaptive-icon>
+diff --git a/res/values-ko/strings.xml b/res/values-ko/strings.xml
+new file mode 100644
+index 0000000..b0c2ebc
+--- /dev/null
++++ b/res/values-ko/strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="app_name">인터넷</string>
++    <string name="address_hint">주소 또는 검색어</string>
++    <string name="back">뒤로</string>
++    <string name="forward">앞으로</string>
++    <string name="refresh">새로고침</string>
++    <string name="go">이동</string>
++    <string name="unsupported_address">지원하지 않는 주소입니다.</string>
++    <string name="no_external_handler">이 링크를 열 수 있는 앱이 없습니다.</string>
++</resources>
+diff --git a/res/values/colors.xml b/res/values/colors.xml
+new file mode 100644
+index 0000000..4c7f0d1
+--- /dev/null
++++ b/res/values/colors.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="browser_background">#ffffffff</color>
++    <color name="browser_toolbar">#fff5f5f5</color>
++    <color name="browser_divider">#ffbdbdbd</color>
++    <color name="browser_text">#ff111111</color>
++    <color name="browser_secondary_text">#ff616161</color>
++    <color name="browser_button_pressed">#ffd6d6d6</color>
++</resources>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 82ccaea..b0c2ebc 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -1,18 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright 2015 The Chromium Authors. All rights reserved.
+-     Use of this source code is governed by a BSD-style license that can be
+-     found in the LICENSE file.
+--->
+-
+ <resources>
+-    <string name="app_name">WebView Shell</string>
+-    <string name="title_activity_telemetry">WebView Telemetry</string>
+-    <string name="title_activity_jank">WebView Jank Tester</string>
+-    <string name="title_activity_startup_time">WebView Startup Time Tester</string>
+-    <string name="title_activity_browser">WebView Browser Tester</string>
+-    <string name="title_activity_layout_test">WebView Layout Test</string>
+-    <string name="title_activity_page_cycler">WebView Page Cycler Test</string>
+-    <string name="menu_reset_webview">Destroy and create new WebView</string>
+-    <string name="menu_about">About WebView</string>
+-    <string name="load_url">Load URL</string>
++    <string name="app_name">인터넷</string>
++    <string name="address_hint">주소 또는 검색어</string>
++    <string name="back">뒤로</string>
++    <string name="forward">앞으로</string>
++    <string name="refresh">새로고침</string>
++    <string name="go">이동</string>
++    <string name="unsupported_address">지원하지 않는 주소입니다.</string>
++    <string name="no_external_handler">이 링크를 열 수 있는 앱이 없습니다.</string>
+ </resources>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+new file mode 100644
+index 0000000..d8e8baa
+--- /dev/null
++++ b/res/values/styles.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <style name="Theme.RidiBrowser" parent="@android:style/Theme.Material.Light.NoActionBar">
++        <item name="android:windowBackground">@color/browser_background</item>
++        <item name="android:colorAccent">@color/browser_text</item>
++        <item name="android:colorPrimary">@color/browser_toolbar</item>
++        <item name="android:colorPrimaryDark">@color/browser_divider</item>
++        <item name="android:statusBarColor">@color/browser_divider</item>
++        <item name="android:windowLightStatusBar">true</item>
++        <item name="android:windowAnimationStyle">@null</item>
++        <item name="android:windowContentTransitions">false</item>
++        <item name="android:windowActivityTransitions">false</item>
++    </style>
++
++    <style name="RidiBrowserButton" parent="@android:style/Widget.Material.ImageButton">
++        <item name="android:layout_width">44dp</item>
++        <item name="android:layout_height">48dp</item>
++        <item name="android:background">@drawable/browser_button_background</item>
++        <item name="android:padding">10dp</item>
++        <item name="android:scaleType">centerInside</item>
++    </style>
++</resources>
+diff --git a/src/org/chromium/webview_shell/WebViewBrowserActivity.java b/src/org/chromium/webview_shell/WebViewBrowserActivity.java
+index 1da563e..85ae14e 100644
+--- a/src/org/chromium/webview_shell/WebViewBrowserActivity.java
++++ b/src/org/chromium/webview_shell/WebViewBrowserActivity.java
+@@ -4,524 +4,363 @@
+ 
+ package org.chromium.webview_shell;
+ 
+-import android.Manifest;
+ import android.app.Activity;
+-import android.app.AlertDialog;
+ import android.content.ActivityNotFoundException;
+ import android.content.Context;
++import android.graphics.Canvas;
+ import android.content.Intent;
+-import android.content.IntentFilter;
+-import android.content.pm.PackageManager;
+-import android.content.pm.ResolveInfo;
+ import android.graphics.Bitmap;
+ import android.graphics.Color;
+ import android.net.Uri;
+-import android.os.Build;
+ import android.os.Bundle;
+-import android.provider.Browser;
++import android.text.TextUtils;
+ import android.util.Log;
+-import android.util.SparseArray;
+-
+ import android.view.KeyEvent;
+-import android.view.MenuItem;
++import android.view.MotionEvent;
+ import android.view.View;
+-import android.view.View.OnKeyListener;
+ import android.view.ViewGroup;
+-import android.view.ViewGroup.LayoutParams;
++import android.view.inputmethod.EditorInfo;
+ import android.view.inputmethod.InputMethodManager;
+-
+-import android.webkit.GeolocationPermissions;
+-import android.webkit.PermissionRequest;
+ import android.webkit.WebChromeClient;
+ import android.webkit.WebResourceRequest;
+ import android.webkit.WebSettings;
+ import android.webkit.WebView;
+ import android.webkit.WebViewClient;
+-
+ import android.widget.EditText;
+-import android.widget.PopupMenu;
+-import android.widget.TextView;
+-
+-import java.lang.reflect.InvocationTargetException;
+-import java.lang.reflect.Method;
+-
+-import java.net.URI;
+-import java.net.URISyntaxException;
+-
+-import java.util.ArrayList;
+-import java.util.HashMap;
+-import java.util.List;
+-import java.util.regex.Matcher;
+-import java.util.regex.Pattern;
++import android.widget.ImageButton;
++import android.widget.Toast;
+ 
+ /**
+- * This activity is designed for starting a "mini-browser" for manual testing of WebView.
+- * It takes an optional URL as an argument, and displays the page. There is a URL bar
+- * on top of the webview for manually specifying URLs to load.
++ * Minimal local browser for the RIDI reader.
++ *
++ * It intentionally has no tabs, account integration, telemetry, media capture, location,
++ * bookmarks or animated chrome. Web content is rendered by the system WebView already required
++ * by reader applications.
+  */
+-public class WebViewBrowserActivity extends Activity implements PopupMenu.OnMenuItemClickListener {
+-    private static final String TAG = "WebViewShell";
+-
+-    // Our imaginary Android permission to associate with the WebKit geo permission
+-    private static final String RESOURCE_GEO = "RESOURCE_GEO";
+-    // Our imaginary WebKit permission to request when loading a file:// URL
+-    private static final String RESOURCE_FILE_URL = "RESOURCE_FILE_URL";
+-    // WebKit permissions with no corresponding Android permission can always be granted
+-    private static final String NO_ANDROID_PERMISSION = "NO_ANDROID_PERMISSION";
+-
+-    // Map from WebKit permissions to Android permissions
+-    private static final HashMap<String, String> sPermissions;
+-    static {
+-        sPermissions = new HashMap<String, String>();
+-        sPermissions.put(RESOURCE_GEO, Manifest.permission.ACCESS_FINE_LOCATION);
+-        sPermissions.put(RESOURCE_FILE_URL, Manifest.permission.READ_EXTERNAL_STORAGE);
+-        sPermissions.put(PermissionRequest.RESOURCE_AUDIO_CAPTURE,
+-                Manifest.permission.RECORD_AUDIO);
+-        sPermissions.put(PermissionRequest.RESOURCE_MIDI_SYSEX, NO_ANDROID_PERMISSION);
+-        sPermissions.put(PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID, NO_ANDROID_PERMISSION);
+-        sPermissions.put(PermissionRequest.RESOURCE_VIDEO_CAPTURE,
+-                Manifest.permission.CAMERA);
+-    }
+-
+-    private static final Pattern WEBVIEW_VERSION_PATTERN =
+-            Pattern.compile("(Chrome/)([\\d\\.]+)\\s");
+-
+-    private EditText mUrlBar;
++public final class WebViewBrowserActivity extends Activity {
++    private static final String HOME_URL = "about:blank";
++    private static final String SEARCH_URL = "https://www.google.com/search?q=";
++    private static final String STATE_WEBVIEW = "webview_state";
++    // CP0.5 Diagnostic A only. This does not change Activity Window flags.
++    private static final boolean CP05_SOFTWARE_VIEW = true;
++    private static final String CP05_SOFTWARE_VIEW_EXTRA = "cp05-software-view";
++    private static final String CP05_TAG = "EinkWebViewCP05";
++
++    private EditText mAddress;
++    private ImageButton mBack;
++    private ImageButton mForward;
+     private WebView mWebView;
+-    private String mWebViewVersion;
+-
+-    // Each time we make a request, store it here with an int key. onRequestPermissionsResult will
+-    // look up the request in order to grant the approprate permissions.
+-    private SparseArray<PermissionRequest> mPendingRequests = new SparseArray<PermissionRequest>();
+-    private int mNextRequestKey = 0;
+-
+-    // Work around our wonky API by wrapping a geo permission prompt inside a regular
+-    // PermissionRequest.
+-    private static class GeoPermissionRequest extends PermissionRequest {
+-        private String mOrigin;
+-        private GeolocationPermissions.Callback mCallback;
+-
+-        public GeoPermissionRequest(String origin, GeolocationPermissions.Callback callback) {
+-            mOrigin = origin;
+-            mCallback = callback;
+-        }
+-
+-        public Uri getOrigin() {
+-            return Uri.parse(mOrigin);
+-        }
+-
+-        public String[] getResources() {
+-            return new String[] { WebViewBrowserActivity.RESOURCE_GEO };
+-        }
+-
+-        public void grant(String[] resources) {
+-            assert resources.length == 1;
+-            assert WebViewBrowserActivity.RESOURCE_GEO.equals(resources[0]);
+-            mCallback.invoke(mOrigin, true, false);
+-        }
+-
+-        public void deny() {
+-            mCallback.invoke(mOrigin, false, false);
+-        }
+-    }
+-
+-    // For simplicity, also treat the read access needed for file:// URLs as a regular
+-    // PermissionRequest.
+-    private class FilePermissionRequest extends PermissionRequest {
+-        private String mOrigin;
+-
+-        public FilePermissionRequest(String origin) {
+-            mOrigin = origin;
+-        }
+-
+-        public Uri getOrigin() {
+-            return Uri.parse(mOrigin);
+-        }
+-
+-        public String[] getResources() {
+-            return new String[] { WebViewBrowserActivity.RESOURCE_FILE_URL };
+-        }
+-
+-        public void grant(String[] resources) {
+-            assert resources.length == 1;
+-            assert WebViewBrowserActivity.RESOURCE_FILE_URL.equals(resources[0]);
+-            // Try again now that we have read access.
+-            WebViewBrowserActivity.this.mWebView.loadUrl(mOrigin);
+-        }
+-
+-        public void deny() {
+-            // womp womp
+-        }
+-    }
++    private boolean mCp05SoftwareView;
+ 
+     @Override
+-    public void onCreate(Bundle savedInstanceState) {
++    protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+-            WebView.setWebContentsDebuggingEnabled(true);
+-        }
+         setContentView(R.layout.activity_webview_browser);
+-        mUrlBar = (EditText) findViewById(R.id.url_field);
+-        mUrlBar.setOnKeyListener(new OnKeyListener() {
+-            public boolean onKey(View view, int keyCode, KeyEvent event) {
+-                if (keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP) {
+-                    loadUrlFromUrlBar(view);
+-                    return true;
+-                }
+-                return false;
++        Log.i(CP05_TAG, "HOST_WINDOW_HW="
++                + (getWindow().getDecorView().isHardwareAccelerated() ? 1 : 0));
++        mCp05SoftwareView = getIntent() == null
++                || getIntent().getBooleanExtra(CP05_SOFTWARE_VIEW_EXTRA, CP05_SOFTWARE_VIEW);
++
++        mAddress = (EditText) findViewById(R.id.address);
++        mBack = (ImageButton) findViewById(R.id.back);
++        mForward = (ImageButton) findViewById(R.id.forward);
++
++        mBack.setOnClickListener((View view) -> goBack());
++        mForward.setOnClickListener((View view) -> goForward());
++        findViewById(R.id.refresh).setOnClickListener((View view) -> mWebView.reload());
++        findViewById(R.id.go).setOnClickListener((View view) -> loadAddress());
++        mAddress.setOnEditorActionListener((textView, actionId, event) -> {
++            boolean enterReleased = event != null
++                    && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
++                    && event.getAction() == KeyEvent.ACTION_UP;
++            if (actionId == EditorInfo.IME_ACTION_GO || enterReleased) {
++                loadAddress();
++                return true;
++            }
++            return false;
++        });
++        mAddress.setOnFocusChangeListener((View view, boolean hasFocus) -> {
++            if (hasFocus) {
++                mAddress.selectAll();
+             }
+         });
+ 
+-        createAndInitializeWebView();
++        createWebView();
+ 
+-        String url = getUrlFromIntent(getIntent());
+-        if (url != null) {
+-            setUrlBarText(url);
+-            setUrlFail(false);
+-            loadUrlFromUrlBar(mUrlBar);
++        Bundle webViewState = savedInstanceState != null
++                ? savedInstanceState.getBundle(STATE_WEBVIEW) : null;
++        if (webViewState != null && mWebView.restoreState(webViewState) != null) {
++            updateNavigation();
++            updateAddress(mWebView.getUrl());
++            return;
+         }
+-    }
+ 
+-    ViewGroup getContainer() {
+-        return (ViewGroup) findViewById(R.id.container);
++        String requestedUrl = getIntent() != null ? getIntent().getDataString() : null;
++        loadUrl(TextUtils.isEmpty(requestedUrl) ? HOME_URL : requestedUrl);
+     }
+ 
+-    private void createAndInitializeWebView() {
+-        WebView webview = new WebView(this);
+-        WebSettings settings = webview.getSettings();
+-        initializeSettings(settings);
+-
+-        Matcher matcher = WEBVIEW_VERSION_PATTERN.matcher(settings.getUserAgentString());
+-        if (matcher.find()) {
+-            mWebViewVersion = matcher.group(2);
++    private void createWebView() {
++        WebView.setWebContentsDebuggingEnabled(false);
++        mWebView = new DiagnosticWebView(this);
++        if (mCp05SoftwareView) {
++            mWebView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
++            Log.i(CP05_TAG, "SOFTWARE_VIEW_LAYER=1 HOST_WINDOW_HW="
++                    + (getWindow().getDecorView().isHardwareAccelerated() ? 1 : 0));
+         } else {
+-            mWebViewVersion = "-";
++            Log.i(CP05_TAG, "SOFTWARE_VIEW_LAYER=0 HOST_WINDOW_HW="
++                    + (getWindow().getDecorView().isHardwareAccelerated() ? 1 : 0));
+         }
+-        setTitle(getResources().getString(R.string.title_activity_browser) + " " + mWebViewVersion);
++        mWebView.setBackgroundColor(Color.WHITE);
++        mWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
++        mWebView.setVerticalScrollBarEnabled(false);
++        mWebView.setHorizontalScrollBarEnabled(false);
++        mWebView.setScrollbarFadingEnabled(false);
+ 
+-        webview.setWebViewClient(new WebViewClient() {
++        WebSettings settings = mWebView.getSettings();
++        settings.setJavaScriptEnabled(true);
++        settings.setSaveFormData(false);
++        settings.setSavePassword(false);
++        settings.setDomStorageEnabled(true);
++        settings.setDatabaseEnabled(false);
++        settings.setGeolocationEnabled(false);
++        settings.setAppCacheEnabled(false);
++        settings.setAllowFileAccess(false);
++        settings.setAllowContentAccess(true);
++        settings.setAllowFileAccessFromFileURLs(false);
++        settings.setAllowUniversalAccessFromFileURLs(false);
++        settings.setSupportMultipleWindows(false);
++        settings.setJavaScriptCanOpenWindowsAutomatically(false);
++        settings.setMediaPlaybackRequiresUserGesture(true);
++        settings.setBuiltInZoomControls(true);
++        settings.setDisplayZoomControls(false);
++        settings.setLoadWithOverviewMode(true);
++        settings.setUseWideViewPort(true);
++        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
++        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
++
++        mWebView.setWebViewClient(new WebViewClient() {
+             @Override
+             public void onPageStarted(WebView view, String url, Bitmap favicon) {
+-                setUrlBarText(url);
++                updateAddress(url);
++                updateNavigation();
+             }
+ 
+             @Override
+             public void onPageFinished(WebView view, String url) {
+-                setUrlBarText(url);
++                updateAddress(url);
++                updateNavigation();
+             }
+ 
+             @Override
+             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+-                String url = request.getUrl().toString();
+-                // "about:" and "chrome:" schemes are internal to Chromium;
+-                // don't want these to be dispatched to other apps.
+-                if (url.startsWith("about:") || url.startsWith("chrome:")) {
+-                    return false;
+-                }
+-                boolean allowLaunchingApps = request.hasGesture() || request.isRedirect();
+-                return startBrowsingIntent(WebViewBrowserActivity.this, url, allowLaunchingApps);
++                return openExternalScheme(request.getUrl());
+             }
+ 
++            @SuppressWarnings("deprecation")
+             @Override
+-            public void onReceivedError(WebView view, int errorCode, String description,
+-                    String failingUrl) {
+-                setUrlFail(true);
++            public boolean shouldOverrideUrlLoading(WebView view, String url) {
++                return openExternalScheme(Uri.parse(url));
+             }
+         });
+-
+-        webview.setWebChromeClient(new WebChromeClient() {
++        mWebView.setWebChromeClient(new WebChromeClient() {
+             @Override
+-            public Bitmap getDefaultVideoPoster() {
+-                return Bitmap.createBitmap(
+-                        new int[] {Color.TRANSPARENT}, 1, 1, Bitmap.Config.ARGB_8888);
+-            }
+-
+-            @Override
+-            public void onGeolocationPermissionsShowPrompt(String origin,
+-                    GeolocationPermissions.Callback callback) {
+-                onPermissionRequest(new GeoPermissionRequest(origin, callback));
+-            }
+-
+-            @Override
+-            public void onPermissionRequest(PermissionRequest request) {
+-                WebViewBrowserActivity.this.requestPermissionsForPage(request);
++            public void onProgressChanged(WebView view, int progress) {
++                if (progress == 100) {
++                    updateNavigation();
++                }
+             }
+         });
+ 
+-        mWebView = webview;
+-        getContainer().addView(
+-                webview, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+-        setUrlBarText("");
++        ViewGroup container = (ViewGroup) findViewById(R.id.web_container);
++        container.addView(mWebView, new ViewGroup.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+     }
+ 
+-    // WebKit permissions which can be granted because either they have no associated Android
+-    // permission or the associated Android permission has been granted
+-    private boolean canGrant(String webkitPermission) {
+-        String androidPermission = sPermissions.get(webkitPermission);
+-        if (androidPermission == NO_ANDROID_PERMISSION) {
+-            return true;
+-        }
+-        return PackageManager.PERMISSION_GRANTED == checkSelfPermission(androidPermission);
+-    }
++    private static final class DiagnosticWebView extends WebView {
++        private int mDrawCount;
+ 
+-    private void requestPermissionsForPage(PermissionRequest request) {
+-        // Deny any unrecognized permissions.
+-        for (String webkitPermission : request.getResources()) {
+-            if (!sPermissions.containsKey(webkitPermission)) {
+-                Log.w(TAG, "Unrecognized WebKit permission: " + webkitPermission);
+-                request.deny();
+-                return;
+-            }
++        DiagnosticWebView(Context context) {
++            super(context);
+         }
+ 
+-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+-            request.grant(request.getResources());
+-            return;
++        @Override
++        public void flingScroll(int velocityX, int velocityY) {
++            // Keep E Ink scrolling tied directly to the finger; no momentum frames.
+         }
+ 
+-        // Find what Android permissions we need before we can grant these WebKit permissions.
+-        ArrayList<String> androidPermissionsNeeded = new ArrayList<String>();
+-        for (String webkitPermission : request.getResources()) {
+-            if (!canGrant(webkitPermission)) {
+-                // We already checked for unrecognized permissions, and canGrant will skip over
+-                // NO_ANDROID_PERMISSION cases, so this is guaranteed to be a regular Android
+-                // permission.
+-                String androidPermission = sPermissions.get(webkitPermission);
+-                androidPermissionsNeeded.add(androidPermission);
++        @Override
++        public boolean onTouchEvent(MotionEvent event) {
++            final boolean handled = super.onTouchEvent(event);
++            final int action = event.getActionMasked();
++            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
++                super.flingScroll(0, 0);
+             }
++            return handled;
+         }
+ 
+-        // If there are no such Android permissions, grant the WebKit permissions immediately.
+-        if (androidPermissionsNeeded.isEmpty()) {
+-            request.grant(request.getResources());
+-            return;
+-        }
+-
+-        // Otherwise, file a new request
+-        if (mNextRequestKey == Integer.MAX_VALUE) {
+-            Log.e(TAG, "Too many permission requests");
+-            return;
++        @Override
++        protected void onDraw(Canvas canvas) {
++            if (mDrawCount < 12) {
++                Log.i(CP05_TAG, "WEBVIEW_ON_DRAW count=" + mDrawCount
++                        + " canvas_hw=" + (canvas.isHardwareAccelerated() ? 1 : 0)
++                        + " view_hw=" + (isHardwareAccelerated() ? 1 : 0));
++                mDrawCount++;
++            }
++            super.onDraw(canvas);
+         }
+-        int requestCode = mNextRequestKey;
+-        mNextRequestKey++;
+-        mPendingRequests.append(requestCode, request);
+-        requestPermissions(androidPermissionsNeeded.toArray(new String[0]), requestCode);
+     }
+ 
+-    @Override
+-    public void onRequestPermissionsResult(int requestCode,
+-            String permissions[], int[] grantResults) {
+-        // Verify that we can now grant all the requested permissions. Note that although grant()
+-        // takes a list of permissions, grant() is actually all-or-nothing. If there are any
+-        // requested permissions not included in the granted permissions, all will be denied.
+-        PermissionRequest request = mPendingRequests.get(requestCode);
+-        for (String webkitPermission : request.getResources()) {
+-            if (!canGrant(webkitPermission)) {
+-                request.deny();
+-                return;
+-            }
++    private void loadAddress() {
++        String input = mAddress.getText().toString().trim();
++        if (input.length() == 0) {
++            return;
+         }
+-        request.grant(request.getResources());
+-        mPendingRequests.delete(requestCode);
+-    }
+ 
+-    public void loadUrlFromUrlBar(View view) {
+-        String url = mUrlBar.getText().toString();
+-        try {
+-            URI uri = new URI(url);
+-            url = (uri.getScheme() == null) ? "http://" + uri.toString() : uri.toString();
+-        } catch (URISyntaxException e) {
+-            String message = "<html><body>URISyntaxException: " + e.getMessage() + "</body></html>";
+-            mWebView.loadData(message, "text/html", "UTF-8");
+-            setUrlFail(true);
++        Uri parsed = Uri.parse(input);
++        String scheme = parsed.getScheme();
++        String url;
++        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
++            url = input;
++        } else if (scheme == null && input.indexOf(' ') < 0 && input.indexOf('.') >= 0) {
++            url = "https://" + input;
++        } else if (scheme == null) {
++            url = SEARCH_URL + Uri.encode(input);
++        } else {
++            Toast.makeText(this, R.string.unsupported_address, Toast.LENGTH_SHORT).show();
+             return;
+         }
+ 
+-        setUrlBarText(url);
+-        setUrlFail(false);
+         loadUrl(url);
+-        hideKeyboard(mUrlBar);
+-    }
+-
+-    public void showPopup(View v) {
+-        PopupMenu popup = new PopupMenu(this, v);
+-        popup.setOnMenuItemClickListener(this);
+-        popup.inflate(R.menu.main_menu);
+-        popup.show();
++        mAddress.clearFocus();
++        InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
++        keyboard.hideSoftInputFromWindow(mAddress.getWindowToken(), 0);
+     }
+ 
+-    @Override
+-    public boolean onMenuItemClick(MenuItem item) {
+-        switch(item.getItemId()) {
+-            case R.id.menu_reset_webview:
+-                if (mWebView != null) {
+-                    ViewGroup container = getContainer();
+-                    container.removeView(mWebView);
+-                    mWebView.destroy();
+-                    mWebView = null;
+-                }
+-                createAndInitializeWebView();
+-                return true;
+-            case R.id.menu_about:
+-                about();
+-                hideKeyboard(mUrlBar);
+-                return true;
+-            default:
+-                return false;
++    private void loadUrl(String url) {
++        Uri uri = Uri.parse(url);
++        String scheme = uri.getScheme();
++        if (HOME_URL.equals(url) || "http".equalsIgnoreCase(scheme)
++                || "https".equalsIgnoreCase(scheme) || "content".equalsIgnoreCase(scheme)) {
++            mWebView.loadUrl(url);
++        } else if (!openExternalScheme(uri)) {
++            Toast.makeText(this, R.string.unsupported_address, Toast.LENGTH_SHORT).show();
++            mWebView.loadUrl(HOME_URL);
+         }
+     }
+ 
+-    private void initializeSettings(WebSettings settings) {
+-        settings.setJavaScriptEnabled(true);
+-
+-        // configure local storage apis and their database paths.
+-        settings.setAppCachePath(getDir("appcache", 0).getPath());
+-        settings.setGeolocationDatabasePath(getDir("geolocation", 0).getPath());
+-        settings.setDatabasePath(getDir("databases", 0).getPath());
++    private boolean openExternalScheme(Uri uri) {
++        String scheme = uri != null ? uri.getScheme() : null;
++        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
++                || "about".equalsIgnoreCase(scheme) || "data".equalsIgnoreCase(scheme)
++                || "content".equalsIgnoreCase(scheme)) {
++            return false;
++        }
+ 
+-        settings.setAppCacheEnabled(true);
+-        settings.setGeolocationEnabled(true);
+-        settings.setDatabaseEnabled(true);
+-        settings.setDomStorageEnabled(true);
++        try {
++            Intent intent;
++            if ("intent".equalsIgnoreCase(scheme)) {
++                intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
++            } else {
++                intent = new Intent(Intent.ACTION_VIEW, uri);
++            }
++            intent.addCategory(Intent.CATEGORY_BROWSABLE);
++            intent.setComponent(null);
++            if (intent.getSelector() != null) {
++                intent.getSelector().addCategory(Intent.CATEGORY_BROWSABLE);
++                intent.getSelector().setComponent(null);
++            }
++            startActivity(intent);
++            return true;
++        } catch (ActivityNotFoundException exception) {
++            Toast.makeText(this, R.string.no_external_handler, Toast.LENGTH_SHORT).show();
++            return true;
++        } catch (Exception exception) {
++            Toast.makeText(this, R.string.unsupported_address, Toast.LENGTH_SHORT).show();
++            return true;
++        }
+     }
+ 
+-    private void about() {
+-        WebSettings settings = mWebView.getSettings();
+-        StringBuilder summary = new StringBuilder();
+-        summary.append("WebView version : " + mWebViewVersion + "\n");
+-
+-        for (Method method : settings.getClass().getMethods()) {
+-            if (!methodIsSimpleInspector(method)) continue;
+-            try {
+-                summary.append(method.getName() + " : " + method.invoke(settings) + "\n");
+-            } catch (IllegalAccessException e) {
+-            } catch (InvocationTargetException e) { }
++    private void goBack() {
++        if (mWebView.canGoBack()) {
++            mWebView.goBack();
+         }
+-
+-        AlertDialog dialog = new AlertDialog.Builder(this)
+-                .setTitle(getResources().getString(R.string.menu_about))
+-                .setMessage(summary)
+-                .setPositiveButton("OK", null)
+-                .create();
+-        dialog.show();
+-        dialog.getWindow().setLayout(LayoutParams.FILL_PARENT, LayoutParams.FILL_PARENT);
+     }
+ 
+-    // Returns true is a method has no arguments and returns either a boolean or a String.
+-    private boolean methodIsSimpleInspector(Method method) {
+-        Class<?> returnType = method.getReturnType();
+-        return ((returnType.equals(boolean.class) || returnType.equals(String.class))
+-                && method.getParameterTypes().length == 0);
++    private void goForward() {
++        if (mWebView.canGoForward()) {
++            mWebView.goForward();
++        }
+     }
+ 
+-    private void loadUrl(String url) {
+-        // Request read access if necessary
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+-                && "file".equals(Uri.parse(url).getScheme())
+-                && PackageManager.PERMISSION_DENIED
+-                        == checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)) {
+-            requestPermissionsForPage(new FilePermissionRequest(url));
++    private void updateAddress(String url) {
++        if (!mAddress.hasFocus() && !TextUtils.isEmpty(url) && !HOME_URL.equals(url)) {
++            mAddress.setText(url);
++        } else if (!mAddress.hasFocus() && HOME_URL.equals(url)) {
++            mAddress.setText("");
+         }
++    }
+ 
+-        // If it is file:// and we don't have permission, they'll get the "Webpage not available"
+-        // "net::ERR_ACCESS_DENIED" page. When we get permission, FilePermissionRequest.grant()
+-        // will reload.
+-        mWebView.loadUrl(url);
+-        mWebView.requestFocus();
++    private void updateNavigation() {
++        setButtonEnabled(mBack, mWebView.canGoBack());
++        setButtonEnabled(mForward, mWebView.canGoForward());
+     }
+ 
+-    private void setUrlBarText(String url) {
+-        mUrlBar.setText(url, TextView.BufferType.EDITABLE);
++    private static void setButtonEnabled(ImageButton button, boolean enabled) {
++        button.setEnabled(enabled);
++        button.setAlpha(enabled ? 1.0f : 0.32f);
+     }
+ 
+-    private void setUrlFail(boolean fail) {
+-        mUrlBar.setTextColor(fail ? Color.RED : Color.BLACK);
++    @Override
++    public void onBackPressed() {
++        if (mWebView != null && mWebView.canGoBack()) {
++            mWebView.goBack();
++        } else {
++            super.onBackPressed();
++        }
+     }
+ 
+-    /**
+-     * Hides the keyboard.
+-     * @param view The {@link View} that is currently accepting input.
+-     * @return Whether the keyboard was visible before.
+-     */
+-    private static boolean hideKeyboard(View view) {
+-        InputMethodManager imm = (InputMethodManager) view.getContext().getSystemService(
+-                Context.INPUT_METHOD_SERVICE);
+-        return imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
++    @Override
++    protected void onNewIntent(Intent intent) {
++        super.onNewIntent(intent);
++        setIntent(intent);
++        if (intent != null && !TextUtils.isEmpty(intent.getDataString())) {
++            loadUrl(intent.getDataString());
++        }
+     }
+ 
+-    private static String getUrlFromIntent(Intent intent) {
+-        return intent != null ? intent.getDataString() : null;
++    @Override
++    protected void onSaveInstanceState(Bundle outState) {
++        Bundle webViewState = new Bundle();
++        mWebView.saveState(webViewState);
++        outState.putBundle(STATE_WEBVIEW, webViewState);
++        super.onSaveInstanceState(outState);
+     }
+ 
+-    static final Pattern BROWSER_URI_SCHEMA = Pattern.compile(
+-            "(?i)"   // switch on case insensitive matching
+-            + "("    // begin group for schema
+-            + "(?:http|https|file):\\/\\/"
+-            + "|(?:inline|data|about|chrome|javascript):"
+-            + ")"
+-            + "(.*)");
+-
+-    private static boolean startBrowsingIntent(Context context, String url,
+-            boolean allowLaunchingApps) {
+-        Intent intent;
+-        // Perform generic parsing of the URI to turn it into an Intent.
+-        try {
+-            intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+-        } catch (Exception ex) {
+-            Log.w(TAG, "Bad URI " + url, ex);
+-            return false;
+-        }
+-        // Check for regular URIs that WebView supports by itself, but also
+-        // check if there is a specialized app that had registered itself
+-        // for this kind of an intent.
+-        Matcher m = BROWSER_URI_SCHEMA.matcher(url);
+-        if (m.matches() && !isSpecializedHandlerAvailable(context, intent)) {
+-            return false;
+-        }
+-        // Sanitize the Intent, ensuring web pages can not bypass browser
+-        // security (only access to BROWSABLE activities).
+-        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+-        intent.setComponent(null);
+-        Intent selector = intent.getSelector();
+-        if (selector != null) {
+-            selector.addCategory(Intent.CATEGORY_BROWSABLE);
+-            selector.setComponent(null);
+-        }
++    @Override
++    protected void onPause() {
++        mWebView.onPause();
++        super.onPause();
++    }
+ 
+-        // Pass the package name as application ID so that the intent from the
+-        // same application can be opened in the same tab.
+-        intent.putExtra(Browser.EXTRA_APPLICATION_ID, context.getPackageName());
+-        try {
+-            if (allowLaunchingApps) {
+-                context.startActivity(intent);
+-            }
+-            return true;
+-        } catch (ActivityNotFoundException ex) {
+-            Log.w(TAG, "No application can handle " + url);
+-        }
+-        return false;
++    @Override
++    protected void onResume() {
++        super.onResume();
++        mWebView.onResume();
+     }
+ 
+-    /**
+-     * Search for intent handlers that are specific to the scheme of the URL in the intent.
+-     */
+-    private static boolean isSpecializedHandlerAvailable(Context context, Intent intent) {
+-        PackageManager pm = context.getPackageManager();
+-        List<ResolveInfo> handlers = pm.queryIntentActivities(intent,
+-                PackageManager.GET_RESOLVED_FILTER);
+-        if (handlers == null || handlers.size() == 0) {
+-            return false;
+-        }
+-        for (ResolveInfo resolveInfo : handlers) {
+-            if (!isNullOrGenericHandler(resolveInfo.filter)) {
+-                return true;
++    @Override
++    protected void onDestroy() {
++        if (mWebView != null) {
++            mWebView.stopLoading();
++            mWebView.setWebChromeClient(null);
++            mWebView.setWebViewClient(null);
++            ViewGroup parent = (ViewGroup) mWebView.getParent();
++            if (parent != null) {
++                parent.removeView(mWebView);
+             }
++            mWebView.destroy();
++            mWebView = null;
+         }
+-        return false;
+-    }
+-
+-    private static boolean isNullOrGenericHandler(IntentFilter filter) {
+-        return filter == null
+-                || (filter.countDataAuthorities() == 0 && filter.countDataPaths() == 0);
++        super.onDestroy();
+     }
+ }

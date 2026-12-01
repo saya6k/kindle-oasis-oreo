@@ -1,0 +1,2283 @@
+From: PW3 Android port
+Subject: [PW3] Settings: RIDI PAPER PRO's reader settings
+
+RIDI PAPER PRO (INO-33/ridi-paper-pro-android-patches, packages/apps/Settings.patch)
+does not show the Android settings to the reader: the launcher's Settings and
+ACTION_SETTINGS open RidiReaderSettingsActivity, four tabs of fixed rows that
+draw once (화면 및 조명, 네트워크, 앱 및 저장소, 기기), with RidiDetailSettingsActivity's
+own pages for the installed applications, storage, notifications, device
+information, developer options and date and time. This is that port's code
+(Apache-2.0, "E70Q10 Android port"), with its layouts and icons, made to fit
+this platform:
+
+  - The front light has one channel: its panel keeps the brightness column
+    only, and the level is SCREEN_BRIGHTNESS in the steps of SystemUI's slider
+    and quick panel (frameworks/base 0011, 0083) rather than RIDI's sysfs node.
+  - The navigation bar rows write pw3_nav_bar_*, which this SystemUI reads
+    (frameworks/base 0081), instead of ridi_nav_bar_*.
+  - RIDI's E Ink View API (REAGL update modes) does not exist here; the panel's
+    own policy picks the waveform, so its calls are plain invalidations.
+  - Left out, each because nothing here reads it: the cover's hall-sensor
+    property, Wi-Fi off during sleep, the page-key refresh switch (both page
+    keys always repaint, frameworks/base 0077), the sleep screen picker (the
+    sleep pictures are the Kindle's own, device/amazon/pw3/kindle-assets),
+    RIDI's restyled Wi-Fi pages (the Android ones open instead), its root
+    switch and its developer credit row.
+  - Added: an "Android 설정" row, since the Android settings lose their launcher
+    entry and would otherwise be reachable only through other applications.
+
+Only a product that sets ro.pw3.reader_settings=true has these pages; on any
+other the launcher entry and ACTION_SETTINGS go on to the Android settings.
+
+Not run on the device yet when this patch was written.
+
+In this repository the eighteen PNGs under res/drawable-xhdpi (RIDI's artwork)
+are left out of this patch; 0012 puts drawables of the same names in their
+place, so the series ends in the same tree.
+---
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 591a132..11ae048 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -101,6 +101,41 @@
+ 
+         <!-- Settings -->
+ 
++        <!-- PW3: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
++             the launcher and ACTION_SETTINGS open; these Android settings stay, reached from
++             their "Android 설정" row. -->
++        <activity android:name=".ridi.RidiReaderSettingsActivity"
++                android:taskAffinity="com.android.settings"
++                android:label="@string/settings_label_launcher"
++                android:launchMode="singleTask"
++                android:screenOrientation="portrait"
++                android:theme="@style/Theme.Settings.NoActionBar"
++                android:exported="true">
++            <intent-filter android:priority="20">
++                <action android:name="android.settings.SETTINGS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.LAUNCHER" />
++            </intent-filter>
++        </activity>
++
++        <activity android:name=".ridi.RidiFrontlightActivity"
++                android:label="@string/ridi_frontlight"
++                android:parentActivityName=".ridi.RidiReaderSettingsActivity"
++                android:screenOrientation="portrait"
++                android:theme="@style/Theme.Settings.RidiFrontlightPanel"
++                android:exported="false" />
++
++        <activity android:name=".ridi.RidiDetailSettingsActivity"
++                android:label="@string/settings_label"
++                android:parentActivityName=".ridi.RidiReaderSettingsActivity"
++                android:screenOrientation="portrait"
++                android:theme="@style/Theme.Settings.NoActionBar"
++                android:exported="false" />
++
+         <activity android:name="Settings"
+                 android:taskAffinity="com.android.settings"
+                 android:label="@string/settings_label_launcher"
+@@ -119,11 +154,6 @@
+                 android:label="@string/settings_label_launcher"
+                 android:launchMode="singleTask"
+                 android:targetActivity="Settings">
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN" />
+-                <category android:name="android.intent.category.DEFAULT" />
+-                <category android:name="android.intent.category.LAUNCHER" />
+-            </intent-filter>
+             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+         </activity-alias>
+ 
+diff --git a/res/drawable/ridi_brightness_button.xml b/res/drawable/ridi_brightness_button.xml
+new file mode 100644
+index 0000000..c7e6fb0
+--- /dev/null
++++ b/res/drawable/ridi_brightness_button.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Reconstructed from stock brightness_bg_plus_minus_btn. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#ff000000" />
++            <corners android:radius="4dp" />
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="#ffffffff" />
++            <corners android:radius="4dp" />
++        </shape>
++    </item>
++</selector>
+diff --git a/res/drawable/ridi_confirmation_button.xml b/res/drawable/ridi_confirmation_button.xml
+new file mode 100644
+index 0000000..b7ff338
+--- /dev/null
++++ b/res/drawable/ridi_confirmation_button.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#ffe0e0e0" />
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="#ffffffff" />
++        </shape>
++    </item>
++</selector>
+diff --git a/res/drawable/ridi_confirmation_panel.xml b/res/drawable/ridi_confirmation_panel.xml
+new file mode 100644
+index 0000000..e3e504a
+--- /dev/null
++++ b/res/drawable/ridi_confirmation_panel.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="#ffffffff" />
++    <stroke android:width="2.5dp" android:color="#ff222222" />
++    <corners android:radius="4dp" />
++</shape>
+diff --git a/res/drawable/ridi_icon_applications.xml b/res/drawable/ridi_icon_applications.xml
+new file mode 100644
+index 0000000..6f42f44
+--- /dev/null
++++ b/res/drawable/ridi_icon_applications.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Stock Settings application grid is white; retain its alpha and tint it black. -->
++<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
++    android:src="@drawable/ridi_stock_applications" android:tint="#ff000000" />
+diff --git a/res/drawable/ridi_icon_developer.xml b/res/drawable/ridi_icon_developer.xml
+new file mode 100644
+index 0000000..b8c791d
+--- /dev/null
++++ b/res/drawable/ridi_icon_developer.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="30dp"
++    android:height="30dp"
++    android:viewportWidth="60"
++    android:viewportHeight="60">
++    <path
++        android:fillColor="@android:color/transparent"
++        android:strokeColor="#ff000000"
++        android:strokeWidth="3"
++        android:pathData="M10,11 L50,11 L50,49 L10,49 Z" />
++    <path
++        android:fillColor="@android:color/transparent"
++        android:strokeColor="#ff000000"
++        android:strokeWidth="3"
++        android:pathData="M18,23 L25,30 L18,37 M29,37 L42,37" />
++</vector>
+diff --git a/res/drawable/ridi_icon_navigation.xml b/res/drawable/ridi_icon_navigation.xml
+new file mode 100644
+index 0000000..aa3d829
+--- /dev/null
++++ b/res/drawable/ridi_icon_navigation.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Remove the stock navigation bitmap's transparent padding for Settings rows. -->
++<inset xmlns:android="http://schemas.android.com/apk/res/android"
++    android:drawable="@drawable/ridi_stock_nav_back"
++    android:insetLeft="-21dp"
++    android:insetRight="-21dp"
++    android:insetTop="-14dp"
++    android:insetBottom="-10dp" />
+diff --git a/res/drawable/ridi_panel_background.xml b/res/drawable/ridi_panel_background.xml
+new file mode 100644
+index 0000000..7c64579
+--- /dev/null
++++ b/res/drawable/ridi_panel_background.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Reconstructed from stock drawable/panel_bg. -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="#ffffffff" />
++    <stroke
++        android:width="1dp"
++        android:color="#ff000000" />
++    <corners android:radius="4dp" />
++    <padding
++        android:left="1dp"
++        android:top="1dp"
++        android:right="1dp"
++        android:bottom="1dp" />
++</shape>
+diff --git a/res/drawable/ridi_row_background.xml b/res/drawable/ridi_row_background.xml
+new file mode 100644
+index 0000000..54acf0b
+--- /dev/null
++++ b/res/drawable/ridi_row_background.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#ffe0e0e0"/>
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="#ffffffff"/>
++        </shape>
++    </item>
++</selector>
+diff --git a/res/drawable/ridi_row_divider.xml b/res/drawable/ridi_row_divider.xml
+new file mode 100644
+index 0000000..6094591
+--- /dev/null
++++ b/res/drawable/ridi_row_divider.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="#ffb0b0b0"/>
++    <size android:height="1dp"/>
++</shape>
+diff --git a/res/drawable/ridi_stock_onoff_button.xml b/res/drawable/ridi_stock_onoff_button.xml
+new file mode 100644
+index 0000000..86ae32b
+--- /dev/null
++++ b/res/drawable/ridi_stock_onoff_button.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Exact two-frame ON/OFF button used by the stock PAPER reader settings. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_checked="true"
++        android:drawable="@drawable/ridi_stock_onoff_on" />
++    <item android:drawable="@drawable/ridi_stock_onoff_off" />
++</selector>
+diff --git a/res/drawable/ridi_tab_selected.xml b/res/drawable/ridi_tab_selected.xml
+new file mode 100644
+index 0000000..2e96d74
+--- /dev/null
++++ b/res/drawable/ridi_tab_selected.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="#ffffffff"/>
++        </shape>
++    </item>
++    <item android:gravity="bottom" android:height="2dp">
++        <shape android:shape="rectangle">
++            <solid android:color="#ff000000"/>
++        </shape>
++    </item>
++</layer-list>
+diff --git a/res/layout/ridi_detail_settings.xml b/res/layout/ridi_detail_settings.xml
+new file mode 100644
+index 0000000..4abb3c6
+--- /dev/null
++++ b/res/layout/ridi_detail_settings.xml
+@@ -0,0 +1,37 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="#ffffffff"
++    android:orientation="vertical">
++
++    <TextView
++        android:id="@+id/detail_back"
++        android:layout_width="match_parent"
++        android:layout_height="@dimen/ridi_title_height"
++        android:background="@drawable/ridi_row_background"
++        android:drawableStart="@drawable/ridi_panel_back"
++        android:drawablePadding="7dp"
++        android:gravity="center_vertical"
++        android:paddingStart="5dp"
++        android:textColor="#ff000000"
++        android:textSize="18sp"
++        android:textStyle="bold" />
++
++    <View
++        android:layout_width="match_parent"
++        android:layout_height="1dp"
++        android:background="#ff000000" />
++
++    <com.android.settings.ridi.RidiEinkListView
++        android:id="@+id/detail_list"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:background="#ffffffff"
++        android:divider="@drawable/ridi_row_divider"
++        android:dividerHeight="1dp"
++        android:overScrollMode="never"
++        android:smoothScrollbar="false"
++        android:scrollbars="none" />
++</LinearLayout>
+diff --git a/res/layout/ridi_frontlight_column.xml b/res/layout/ridi_frontlight_column.xml
+new file mode 100644
+index 0000000..eadb465
+--- /dev/null
++++ b/res/layout/ridi_frontlight_column.xml
+@@ -0,0 +1,75 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Structure follows stock activity_brightness.xml and its 53dp controls. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:gravity="center_horizontal"
++    android:orientation="vertical"
++    android:paddingStart="16dp"
++    android:paddingEnd="16dp"
++    android:paddingBottom="14dp">
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="48dp"
++        android:gravity="center"
++        android:orientation="horizontal">
++
++        <ImageView
++            android:id="@+id/control_icon"
++            android:layout_width="40dp"
++            android:layout_height="40dp"
++            android:contentDescription="@null" />
++
++        <TextView
++            android:id="@+id/control_title"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:drawablePadding="7dp"
++            android:gravity="center_vertical"
++            android:textColor="#ff000000"
++            android:textSize="18sp"
++            android:textStyle="bold" />
++    </LinearLayout>
++
++    <TextView
++        android:id="@+id/high_label"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:textColor="#ff666666"
++        android:textSize="14sp" />
++
++    <ImageButton
++        android:id="@+id/increase"
++        android:layout_width="53dp"
++        android:layout_height="53dp"
++        android:background="@drawable/ridi_brightness_button"
++        android:contentDescription="@null"
++        android:src="@drawable/ridi_brightness_plus" />
++
++    <!-- The level stack itself is the control: drag it to set the value. -->
++    <com.android.settings.ridi.RidiLevelBar
++        android:id="@+id/level_stack"
++        android:layout_width="66dp"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:contentDescription="@null" />
++
++    <ImageButton
++        android:id="@+id/decrease"
++        android:layout_width="53dp"
++        android:layout_height="53dp"
++        android:background="@drawable/ridi_brightness_button"
++        android:contentDescription="@null"
++        android:src="@drawable/ridi_brightness_minus" />
++
++    <TextView
++        android:id="@+id/low_label"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="10dp"
++        android:gravity="center"
++        android:textColor="#ff666666"
++        android:textSize="14sp" />
++</LinearLayout>
+diff --git a/res/layout/ridi_frontlight_settings.xml b/res/layout/ridi_frontlight_settings.xml
+new file mode 100644
+index 0000000..9dd3c83
+--- /dev/null
++++ b/res/layout/ridi_frontlight_settings.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- PW3: one column; the Oasis 1 front light has no colour temperature. -->
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="@drawable/ridi_panel_background">
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:layout_margin="3dp"
++        android:orientation="vertical">
++
++        <TextView
++            android:id="@+id/frontlight_back"
++            android:layout_width="match_parent"
++            android:layout_height="@dimen/ridi_title_height"
++            android:background="@drawable/ridi_row_background"
++            android:drawableStart="@drawable/ridi_panel_back"
++            android:drawablePadding="7dp"
++            android:gravity="center_vertical"
++            android:paddingStart="5dp"
++            android:text="@string/ridi_frontlight"
++            android:textColor="#ff000000"
++            android:textSize="18sp"
++            android:textStyle="bold" />
++
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1"
++            android:baselineAligned="false"
++            android:orientation="horizontal">
++
++            <include
++                android:id="@+id/brightness_column"
++                layout="@layout/ridi_frontlight_column"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1" />
++        </LinearLayout>
++    </LinearLayout>
++</FrameLayout>
+diff --git a/res/layout/ridi_reader_settings.xml b/res/layout/ridi_reader_settings.xml
+new file mode 100644
+index 0000000..9a4d22f
+--- /dev/null
++++ b/res/layout/ridi_reader_settings.xml
+@@ -0,0 +1,100 @@
++<?xml version="1.0" encoding="utf-8"?>
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="#ffffffff"
++    android:foregroundGravity="center">
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:background="#ffffffff"
++        android:orientation="vertical">
++
++        <!-- Stock PanelTitleView: 48dp, white, 40dp icon and 18sp title. -->
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="@dimen/ridi_title_height"
++            android:gravity="center_vertical"
++            android:orientation="horizontal"
++            android:paddingStart="4dp"
++            android:paddingEnd="8dp">
++
++            <ImageView
++                android:layout_width="40dp"
++                android:layout_height="40dp"
++                android:contentDescription="@null"
++                android:src="@drawable/ridi_panel_icon_settings" />
++
++            <TextView
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:drawablePadding="7dp"
++                android:gravity="center_vertical"
++                android:text="@string/ridi_reader_settings_title"
++                android:textColor="#ff000000"
++                android:textSize="18sp"
++                android:textStyle="bold" />
++        </LinearLayout>
++
++        <FrameLayout
++            android:layout_width="match_parent"
++            android:layout_height="@dimen/ridi_tab_height"
++            android:layout_marginBottom="4dp">
++
++            <LinearLayout
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                android:baselineAligned="false"
++                android:orientation="horizontal"
++                android:paddingStart="12dp"
++                android:paddingEnd="12dp">
++
++                <TextView
++                    android:id="@+id/tab_display"
++                    style="@style/RidiReaderTab"
++                    android:background="@drawable/ridi_tab_selected"
++                    android:text="@string/ridi_tab_display" />
++
++                <TextView
++                    android:id="@+id/tab_network"
++                    style="@style/RidiReaderTab"
++                    android:text="@string/ridi_tab_network" />
++
++                <TextView
++                    android:id="@+id/tab_apps"
++                    style="@style/RidiReaderTab"
++                    android:text="@string/ridi_tab_apps" />
++
++                <TextView
++                    android:id="@+id/tab_device"
++                    style="@style/RidiReaderTab"
++                    android:text="@string/ridi_tab_device" />
++            </LinearLayout>
++
++            <View
++                android:layout_width="match_parent"
++                android:layout_height="1dp"
++                android:layout_gravity="bottom"
++                android:background="#ff000000" />
++        </FrameLayout>
++
++        <com.android.settings.ridi.RidiEinkListView
++            android:id="@+id/settings_list"
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1"
++            android:animationCache="false"
++            android:cacheColorHint="#ffffffff"
++            android:divider="@drawable/ridi_row_divider"
++            android:dividerHeight="1dp"
++            android:drawSelectorOnTop="false"
++            android:fastScrollEnabled="false"
++            android:listSelector="@android:color/transparent"
++            android:overScrollMode="never"
++            android:smoothScrollbar="false"
++            android:scrollbars="none"
++            android:scrollingCache="false" />
++    </LinearLayout>
++</FrameLayout>
+diff --git a/res/layout/ridi_setting_row.xml b/res/layout/ridi_setting_row.xml
+new file mode 100644
+index 0000000..245155b
+--- /dev/null
++++ b/res/layout/ridi_setting_row.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="@dimen/ridi_setting_row_height"
++    android:background="@drawable/ridi_row_background"
++    android:clickable="true"
++    android:focusable="true"
++    android:gravity="center_vertical"
++    android:orientation="horizontal"
++    android:paddingStart="@dimen/ridi_setting_horizontal_padding"
++    android:paddingEnd="@dimen/ridi_setting_horizontal_padding">
++
++    <ImageView
++        android:id="@+id/icon"
++        android:layout_width="@dimen/ridi_setting_icon_size"
++        android:layout_height="@dimen/ridi_setting_icon_size"
++        android:layout_marginEnd="12dp"
++        android:contentDescription="@null"
++        android:scaleType="centerInside" />
++
++    <LinearLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:orientation="vertical">
++
++        <TextView
++            android:id="@+id/title"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:includeFontPadding="false"
++            android:textColor="#ff000000"
++            android:textSize="@dimen/ridi_primary_text_size"
++            android:textStyle="bold" />
++
++        <TextView
++            android:id="@+id/summary"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:includeFontPadding="false"
++            android:maxLines="1"
++            android:textColor="#ff666666"
++            android:textSize="@dimen/ridi_secondary_text_size" />
++    </LinearLayout>
++
++    <CheckBox
++        android:id="@+id/toggle"
++        android:layout_width="71dp"
++        android:layout_height="30dp"
++        android:layout_marginStart="10dp"
++        android:background="@drawable/ridi_stock_onoff_button"
++        android:button="@null"
++        android:clickable="false"
++        android:focusable="false"
++        android:minHeight="0dp"
++        android:minWidth="0dp"
++        android:padding="0dp"
++        android:visibility="gone" />
++
++    <TextView
++        android:id="@+id/chevron"
++        android:layout_width="26dp"
++        android:layout_height="match_parent"
++        android:gravity="center"
++        android:text="›"
++        android:textColor="#ff666666"
++        android:textSize="24sp" />
++</LinearLayout>
+diff --git a/res/layout/ridi_usb_debugging_confirmation.xml b/res/layout/ridi_usb_debugging_confirmation.xml
+new file mode 100644
+index 0000000..50c0ad0
+--- /dev/null
++++ b/res/layout/ridi_usb_debugging_confirmation.xml
+@@ -0,0 +1,62 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/ridi_confirmation_panel"
++    android:orientation="vertical"
++    android:padding="3dp">
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="48dp"
++        android:gravity="center_vertical"
++        android:paddingStart="22dp"
++        android:paddingEnd="22dp"
++        android:text="@string/ridi_usb_debugging_confirm_title"
++        android:textColor="#ff111111"
++        android:textSize="20sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="68dp"
++        android:gravity="center_vertical"
++        android:paddingStart="22dp"
++        android:paddingEnd="22dp"
++        android:text="@string/ridi_usb_debugging_confirm_message"
++        android:textColor="#ff222222"
++        android:textSize="17sp" />
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="48dp"
++        android:gravity="end|center_vertical"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <TextView
++            android:id="@+id/ridi_usb_debugging_confirm_cancel"
++            android:layout_width="76dp"
++            android:layout_height="match_parent"
++            android:background="@drawable/ridi_confirmation_button"
++            android:clickable="true"
++            android:focusable="true"
++            android:gravity="center"
++            android:text="@string/ridi_usb_debugging_confirm_cancel"
++            android:textColor="#ff222222"
++            android:textSize="17sp" />
++
++        <TextView
++            android:id="@+id/ridi_usb_debugging_confirm_accept"
++            android:layout_width="76dp"
++            android:layout_height="match_parent"
++            android:background="@drawable/ridi_confirmation_button"
++            android:clickable="true"
++            android:focusable="true"
++            android:gravity="center"
++            android:text="@string/ridi_usb_debugging_confirm_accept"
++            android:textColor="#ff111111"
++            android:textSize="17sp"
++            android:textStyle="bold" />
++    </LinearLayout>
++</LinearLayout>
+diff --git a/res/values/ridi_reader_dimens.xml b/res/values/ridi_reader_dimens.xml
+new file mode 100644
+index 0000000..26f9a3c
+--- /dev/null
++++ b/res/values/ridi_reader_dimens.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Recovered from com.ridi.paper's RidiMainSettingsPanel resources. -->
++    <dimen name="ridi_settings_panel_width">510dp</dimen>
++    <dimen name="ridi_settings_panel_height">685dp</dimen>
++    <dimen name="ridi_title_height">48dp</dimen>
++    <dimen name="ridi_tab_height">40dp</dimen>
++    <dimen name="ridi_setting_row_height">52dp</dimen>
++    <dimen name="ridi_setting_icon_size">26dp</dimen>
++    <dimen name="ridi_setting_horizontal_padding">16dp</dimen>
++    <dimen name="ridi_primary_text_size">17sp</dimen>
++    <dimen name="ridi_secondary_text_size">13sp</dimen>
++</resources>
+diff --git a/res/values/ridi_reader_strings.xml b/res/values/ridi_reader_strings.xml
+new file mode 100644
+index 0000000..2bf7c21
+--- /dev/null
++++ b/res/values/ridi_reader_strings.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="ridi_wifi_available_networks">사용 가능한 네트워크</string>
++    <string name="ridi_wifi_refresh">새로고침</string>
++    <string name="ridi_reader_settings_title">설정</string>
++    <string name="ridi_tab_display">화면 및 조명</string>
++    <string name="ridi_tab_network">네트워크</string>
++    <string name="ridi_tab_apps">앱 및 저장소</string>
++    <string name="ridi_tab_device">기기</string>
++    <string name="ridi_frontlight">프론트라이트</string>
++    <string name="ridi_frontlight_title_back">‹  프론트라이트</string>
++    <string name="ridi_frontlight_summary">밝기 및 색온도 조절</string>
++    <string name="ridi_sleep_screen">슬립 화면</string>
++    <string name="ridi_screensaver">슬립 화면</string>
++    <string name="ridi_screen_timeout">화면 꺼짐 시간</string>
++    <string name="ridi_full_refresh_now">지금 전체 새로고침</string>
++    <string name="ridi_full_refresh_summary">패널 잔상을 즉시 정리합니다</string>
++    <string name="ridi_brightness">밝기 조절</string>
++    <string name="ridi_color_temperature">색 온도 조절</string>
++    <string name="ridi_max_brightness">최대 밝기</string>
++    <string name="ridi_min_brightness">최소 밝기</string>
++    <string name="ridi_warm_color">따뜻한 색</string>
++    <string name="ridi_less_warm_color">덜 따뜻한 색</string>
++</resources>
+diff --git a/res/values/ridi_reader_styles.xml b/res/values/ridi_reader_styles.xml
+new file mode 100644
+index 0000000..80f095f
+--- /dev/null
++++ b/res/values/ridi_reader_styles.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="ridi_reader_panel_window_background">#ffffffff</color>
++
++    <style name="Theme.Settings.RidiFrontlightPanel"
++        parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
++        <item name="android:windowActionModeOverlay">true</item>
++        <item name="android:windowAnimationStyle">@null</item>
++        <item name="android:windowDisablePreview">true</item>
++        <item name="android:windowBackground">@color/ridi_reader_panel_window_background</item>
++        <item name="android:windowNoTitle">true</item>
++        <item name="android:windowIsFloating">true</item>
++        <item name="android:windowIsTranslucent">false</item>
++        <item name="android:backgroundDimEnabled">false</item>
++        <item name="android:windowElevation">0dp</item>
++        <item name="android:windowContentTransitions">false</item>
++        <item name="android:windowActivityTransitions">false</item>
++        <item name="android:colorAccent">#ff111111</item>
++    </style>
++
++    <style name="RidiReaderTab">
++        <item name="android:layout_width">0dp</item>
++        <item name="android:layout_height">match_parent</item>
++        <item name="android:layout_weight">1</item>
++        <item name="android:background">#ffffffff</item>
++        <item name="android:gravity">center</item>
++        <item name="android:includeFontPadding">false</item>
++        <item name="android:textColor">#ff000000</item>
++        <item name="android:textSize">14sp</item>
++    </style>
++</resources>
+diff --git a/res/values/ridi_usb_debugging_strings.xml b/res/values/ridi_usb_debugging_strings.xml
+new file mode 100644
+index 0000000..06762e2
+--- /dev/null
++++ b/res/values/ridi_usb_debugging_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="ridi_usb_debugging_confirm_title">USB 디버깅 켜기</string>
++    <string name="ridi_usb_debugging_confirm_message">USB로 연결된 컴퓨터에서 기기를 제어할 수 있습니다.</string>
++    <string name="ridi_usb_debugging_confirm_cancel">취소</string>
++    <string name="ridi_usb_debugging_confirm_accept">확인</string>
++</resources>
+diff --git a/src/com/android/settings/ridi/RidiBarSettings.java b/src/com/android/settings/ridi/RidiBarSettings.java
+new file mode 100644
+index 0000000..002854d
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiBarSettings.java
+@@ -0,0 +1,42 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++package com.android.settings.ridi;
++
++import android.content.ContentResolver;
++import android.provider.Settings;
++
++/**
++ * The navigation bar's two settings. RIDI PAPER PRO's keys are ridi_nav_bar_*; this
++ * platform's SystemUI reads pw3_nav_bar_* (frameworks/base 0081), as its quick panel
++ * writes them (0083).
++ */
++final class RidiBarSettings {
++    static final String NAV_ALWAYS_VISIBLE = "pw3_nav_bar_always_visible";
++    static final String NAV_BAR_TIMEOUT = "pw3_nav_bar_timeout_seconds";
++
++    static final int[] TIMEOUT_CHOICES_SECONDS = {2, 3, 5, 8, 10, 15};
++
++    private RidiBarSettings() {}
++
++    static boolean isAlwaysVisible(ContentResolver resolver) {
++        return Settings.System.getInt(resolver, NAV_ALWAYS_VISIBLE, 1) != 0;
++    }
++
++    static void setAlwaysVisible(ContentResolver resolver, boolean visible) {
++        Settings.System.putInt(resolver, NAV_ALWAYS_VISIBLE, visible ? 1 : 0);
++    }
++
++    static int getTimeoutSeconds(ContentResolver resolver) {
++        final int seconds = Settings.System.getInt(resolver, NAV_BAR_TIMEOUT, 0);
++        // Unset is AOSP's 2.25 s, which the list does not have; 2 is nearest.
++        return seconds <= 0 ? 2 : Math.min(15, seconds);
++    }
++
++    static void setTimeoutSeconds(ContentResolver resolver, int seconds) {
++        Settings.System.putInt(resolver, NAV_BAR_TIMEOUT, seconds);
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiDetailSettingsActivity.java b/src/com/android/settings/ridi/RidiDetailSettingsActivity.java
+new file mode 100644
+index 0000000..5b3636f
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiDetailSettingsActivity.java
+@@ -0,0 +1,538 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ *
++ * Reader-oriented replacements for fragile generic Settings dashboards.
++ */
++package com.android.settings.ridi;
++
++import android.app.Activity;
++import android.app.AlarmManager;
++import android.app.AlertDialog;
++import android.app.DatePickerDialog;
++import android.app.Dialog;
++import android.app.TimePickerDialog;
++import android.content.Intent;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageInfo;
++import android.content.pm.PackageManager;
++import android.graphics.Color;
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.Drawable;
++import android.net.Uri;
++import android.os.Build;
++import android.os.Bundle;
++import android.os.Environment;
++import android.os.StatFs;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.text.format.DateFormat;
++import android.text.format.Formatter;
++import android.util.DisplayMetrics;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.Window;
++import android.view.WindowManager;
++import android.widget.ArrayAdapter;
++import android.widget.ImageView;
++import android.widget.ListView;
++import android.widget.CheckBox;
++import android.widget.TextView;
++import android.widget.Toast;
++
++import com.android.settings.R;
++import com.android.settings.notification.NotificationBackend;
++import com.android.settingslib.datetime.ZoneGetter;
++
++import java.io.File;
++import java.util.ArrayList;
++import java.util.Calendar;
++import java.util.Collections;
++import java.util.Comparator;
++import java.util.Date;
++import java.util.List;
++import java.util.Map;
++import java.util.TimeZone;
++
++/** Stock-inspired, opaque list pages suitable for an EPDC display. */
++public class RidiDetailSettingsActivity extends Activity {
++    public static final String EXTRA_MODE = "mode";
++    public static final String MODE_APPS = "apps";
++    public static final String MODE_STORAGE = "storage";
++    public static final String MODE_NOTIFICATIONS = "notifications";
++    public static final String MODE_DEVICE_INFO = "device_info";
++    public static final String MODE_DEVELOPER = "developer";
++    public static final String MODE_DATE_TIME = "date_time";
++    private static final String MODE_APP_DETAIL = "app_detail";
++    private static final String EXTRA_PACKAGE = "package";
++
++    private final NotificationBackend mNotificationBackend = new NotificationBackend();
++    private PackageManager mPackageManager;
++    private ListView mList;
++    private String mMode;
++    private boolean mHasResumed;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        RidiEinkRefresh.configure(getWindow().getDecorView());
++        setContentView(R.layout.ridi_detail_settings);
++        mPackageManager = getPackageManager();
++        mList = findViewById(R.id.detail_list);
++        findViewById(R.id.detail_back).setOnClickListener(v -> finish());
++        mMode = getIntent().getStringExtra(EXTRA_MODE);
++        showPage();
++    }
++
++    @Override
++    protected void onResume() {
++        super.onResume();
++        overridePendingTransition(0, 0);
++        if (mHasResumed && mList != null && (MODE_APPS.equals(mMode)
++                || MODE_NOTIFICATIONS.equals(mMode)
++                || MODE_DEVELOPER.equals(mMode)
++                || MODE_APP_DETAIL.equals(mMode))) {
++            showPage();
++        }
++        mHasResumed = true;
++    }
++
++    @Override
++    public void finish() {
++        super.finish();
++        overridePendingTransition(0, 0);
++    }
++
++    private void showPage() {
++        final TextView title = findViewById(R.id.detail_back);
++        final List<Row> rows;
++        if (MODE_STORAGE.equals(mMode)) {
++            title.setText("저장소");
++            rows = storageRows();
++        } else if (MODE_NOTIFICATIONS.equals(mMode)) {
++            title.setText("알림");
++            rows = notificationRows();
++        } else if (MODE_DEVICE_INFO.equals(mMode)) {
++            title.setText("기기 정보");
++            rows = deviceInfoRows();
++        } else if (MODE_DEVELOPER.equals(mMode)) {
++            title.setText("개발자 옵션");
++            rows = developerRows();
++        } else if (MODE_DATE_TIME.equals(mMode)) {
++            title.setText("날짜 및 시간");
++            rows = dateTimeRows();
++        } else if (MODE_APP_DETAIL.equals(mMode)) {
++            title.setText("앱 정보");
++            rows = appDetailRows(getIntent().getStringExtra(EXTRA_PACKAGE));
++        } else {
++            mMode = MODE_APPS;
++            title.setText("설치된 앱");
++            rows = installedAppRows();
++        }
++        mList.setAdapter(new RowAdapter(rows));
++        RidiEinkRefresh.invalidate(getWindow().getDecorView());
++    }
++
++    private List<ApplicationInfo> visibleApplications() {
++        final List<ApplicationInfo> apps = new ArrayList<>(
++                mPackageManager.getInstalledApplications(
++                        PackageManager.MATCH_DISABLED_COMPONENTS));
++        // The stock reader list is an app-facing list, not a dump of every
++        // headless framework package. Keeping those packages out also avoids
++        // loading scores of icons and binder states on the single-core target.
++        for (int i = apps.size() - 1; i >= 0; i--) {
++            final ApplicationInfo app = apps.get(i);
++            final boolean userApp = (app.flags & ApplicationInfo.FLAG_SYSTEM) == 0
++                    || (app.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
++            if (!userApp && mPackageManager.getLaunchIntentForPackage(app.packageName) == null) {
++                apps.remove(i);
++            }
++        }
++        Collections.sort(apps, new Comparator<ApplicationInfo>() {
++            @Override
++            public int compare(ApplicationInfo left, ApplicationInfo right) {
++                return label(left).compareToIgnoreCase(label(right));
++            }
++        });
++        return apps;
++    }
++
++    private String label(ApplicationInfo app) {
++        try {
++            final CharSequence label = app.loadLabel(mPackageManager);
++            return TextUtils.isEmpty(label) ? app.packageName : label.toString();
++        } catch (RuntimeException e) {
++            return app.packageName;
++        }
++    }
++
++    private Drawable icon(ApplicationInfo app) {
++        try {
++            return app.loadIcon(mPackageManager);
++        } catch (RuntimeException e) {
++            return getDrawable(R.drawable.ridi_icon_applications);
++        }
++    }
++
++    private List<Row> installedAppRows() {
++        final List<Row> rows = new ArrayList<>();
++        for (ApplicationInfo app : visibleApplications()) {
++            final ApplicationInfo selected = app;
++            rows.add(new Row(icon(app), label(app), app.packageName, true, () -> {
++                final Intent intent = new Intent(this, RidiDetailSettingsActivity.class);
++                intent.putExtra(EXTRA_MODE, MODE_APP_DETAIL);
++                intent.putExtra(EXTRA_PACKAGE, selected.packageName);
++                startActivity(intent);
++            }));
++        }
++        return rows;
++    }
++
++    private List<Row> notificationRows() {
++        final List<Row> rows = new ArrayList<>();
++        for (ApplicationInfo app : visibleApplications()) {
++            final ApplicationInfo selected = app;
++            final boolean enabled = !mNotificationBackend.getNotificationsBanned(
++                    app.packageName, app.uid);
++            rows.add(Row.switchRow(icon(app), label(app),
++                    enabled ? "알림 허용" : "알림 차단", enabled, () -> {
++                        final boolean currentlyEnabled = !mNotificationBackend
++                                .getNotificationsBanned(selected.packageName, selected.uid);
++                        if (!mNotificationBackend.setNotificationsEnabledForPackage(
++                                selected.packageName, selected.uid, !currentlyEnabled)) {
++                            Toast.makeText(this, "알림 설정을 변경할 수 없습니다.",
++                                    Toast.LENGTH_SHORT).show();
++                        }
++                        showPage();
++                    }));
++        }
++        return rows;
++    }
++
++    private List<Row> storageRows() {
++        final List<Row> rows = new ArrayList<>();
++        addStorageRow(rows, "내부 저장소", Environment.getDataDirectory());
++        final File external = Environment.getExternalStorageDirectory();
++        if (Environment.isExternalStorageRemovable(external)) {
++            addStorageRow(rows, "SD 카드", external);
++        }
++        return rows;
++    }
++
++    private void addStorageRow(List<Row> rows, String title, File path) {
++        try {
++            final StatFs stats = new StatFs(path.getAbsolutePath());
++            final long total = stats.getTotalBytes();
++            final long available = stats.getAvailableBytes();
++            final String summary = Formatter.formatFileSize(this, total - available)
++                    + " 사용 · " + Formatter.formatFileSize(this, available) + " 사용 가능"
++                    + " · 전체 " + Formatter.formatFileSize(this, total);
++            rows.add(new Row(getDrawable(R.drawable.ridi_icon_storage), title, summary,
++                    false, null));
++        } catch (RuntimeException e) {
++            rows.add(new Row(getDrawable(R.drawable.ridi_icon_storage), title,
++                    "저장소 정보를 읽을 수 없음", false, null));
++        }
++    }
++
++    private List<Row> deviceInfoRows() {
++        final List<Row> rows = new ArrayList<>();
++        final Drawable icon = getDrawable(R.drawable.ridi_icon_device_info);
++        rows.add(new Row(icon, "모델", safe(Build.MODEL), false, null));
++        rows.add(new Row(icon, "Android 버전", safe(Build.VERSION.RELEASE), false, null));
++        rows.add(new Row(icon, "빌드 번호", safe(Build.DISPLAY), false, null));
++        rows.add(new Row(icon, "커널 버전", safe(System.getProperty("os.version")), false, null));
++        rows.add(new Row(icon, "기기", safe(Build.DEVICE), false, null));
++        rows.add(new Row(icon, "보드", safe(Build.BOARD), false, null));
++        return rows;
++    }
++
++    private List<Row> developerRows() {
++        final List<Row> rows = new ArrayList<>();
++        final Drawable icon = getDrawable(R.drawable.ridi_icon_developer);
++        final boolean adbEnabled = Settings.Global.getInt(getContentResolver(),
++                Settings.Global.ADB_ENABLED, 0) != 0;
++        rows.add(Row.switchRow(icon, "USB 디버깅",
++                adbEnabled ? "켜짐 · ADB 연결 가능" : "꺼짐 · 필요할 때 켤 수 있음",
++                adbEnabled, () -> {
++                    if (adbEnabled) {
++                        Settings.Global.putInt(getContentResolver(),
++                                Settings.Global.ADB_ENABLED, 0);
++                        showPage();
++                    } else {
++                        showUsbDebuggingConfirmation();
++                    }
++                }));
++        rows.add(new Row(icon, "USB 파일 전송",
++                "케이블 연결 시 내부 저장소 자동 공유", false, null));
++        return rows;
++    }
++
++    private void showUsbDebuggingConfirmation() {
++        final Dialog dialog = new Dialog(this);
++        dialog.setContentView(R.layout.ridi_usb_debugging_confirmation);
++        dialog.findViewById(R.id.ridi_usb_debugging_confirm_cancel)
++                .setOnClickListener(v -> dialog.dismiss());
++        dialog.findViewById(R.id.ridi_usb_debugging_confirm_accept)
++                .setOnClickListener(v -> {
++                    Settings.Global.putInt(getContentResolver(), Settings.Global.ADB_ENABLED, 1);
++                    dialog.dismiss();
++                    showPage();
++                });
++        dialog.setCanceledOnTouchOutside(false);
++        dialog.setOnDismissListener(ignored -> {
++            // Dialog.dismiss() removes its window before this callback is delivered.
++            // Repaint uncovered pixels without a flashing whole-panel cleanup.
++            final View decor = getWindow().getDecorView();
++            decor.post(() -> RidiEinkRefresh.invalidate(decor));
++        });
++
++        final Window window = dialog.getWindow();
++        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
++        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
++        window.setWindowAnimations(0);
++        dialog.show();
++        final DisplayMetrics metrics = getResources().getDisplayMetrics();
++        final int width = Math.min((int) (430 * metrics.density + 0.5f),
++                metrics.widthPixels - (int) (48 * metrics.density + 0.5f));
++        window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
++    }
++
++    private List<Row> dateTimeRows() {
++        final List<Row> rows = new ArrayList<>();
++        final Drawable icon = getDrawable(R.drawable.ridi_icon_date);
++        final boolean autoTime = Settings.Global.getInt(getContentResolver(),
++                Settings.Global.AUTO_TIME, 0) != 0;
++        final boolean autoTimeZone = Settings.Global.getInt(getContentResolver(),
++                Settings.Global.AUTO_TIME_ZONE, 0) != 0;
++        final Date now = new Date();
++
++        rows.add(Row.switchRow(icon, "자동 날짜 및 시간",
++                autoTime ? "네트워크에서 제공한 시간 사용" : "수동으로 날짜와 시간 설정",
++                autoTime, () -> {
++                    Settings.Global.putInt(getContentResolver(), Settings.Global.AUTO_TIME,
++                            autoTime ? 0 : 1);
++                    showPage();
++                }));
++        rows.add(Row.switchRow(icon, "자동 시간대",
++                autoTimeZone ? "네트워크에서 제공한 시간대 사용" : "수동으로 시간대 선택",
++                autoTimeZone, () -> {
++                    Settings.Global.putInt(getContentResolver(), Settings.Global.AUTO_TIME_ZONE,
++                            autoTimeZone ? 0 : 1);
++                    showPage();
++                }));
++        rows.add(new Row(icon, "날짜 설정",
++                DateFormat.getDateFormat(this).format(now), !autoTime,
++                autoTime ? null : this::showDatePicker));
++        rows.add(new Row(icon, "시간 설정",
++                DateFormat.getTimeFormat(this).format(now), !autoTime,
++                autoTime ? null : this::showTimePicker));
++        rows.add(new Row(icon, "시간대 선택",
++                autoTimeZone ? "자동으로 설정됨"
++                        : ZoneGetter.getTimeZoneOffsetAndName(this, TimeZone.getDefault(), now).toString(),
++                !autoTimeZone, autoTimeZone ? null : this::showTimeZonePicker));
++        return rows;
++    }
++
++    private void showDatePicker() {
++        final Calendar current = Calendar.getInstance();
++        new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
++            final Calendar selected = Calendar.getInstance();
++            selected.set(Calendar.YEAR, year);
++            selected.set(Calendar.MONTH, month);
++            selected.set(Calendar.DAY_OF_MONTH, dayOfMonth);
++            ((AlarmManager) getSystemService(ALARM_SERVICE)).setTime(selected.getTimeInMillis());
++            showPage();
++        }, current.get(Calendar.YEAR), current.get(Calendar.MONTH),
++                current.get(Calendar.DAY_OF_MONTH)).show();
++    }
++
++    private void showTimePicker() {
++        final Calendar current = Calendar.getInstance();
++        new TimePickerDialog(this, (view, hourOfDay, minute) -> {
++            final Calendar selected = Calendar.getInstance();
++            selected.set(Calendar.HOUR_OF_DAY, hourOfDay);
++            selected.set(Calendar.MINUTE, minute);
++            selected.set(Calendar.SECOND, 0);
++            selected.set(Calendar.MILLISECOND, 0);
++            ((AlarmManager) getSystemService(ALARM_SERVICE)).setTime(selected.getTimeInMillis());
++            showPage();
++        }, current.get(Calendar.HOUR_OF_DAY), current.get(Calendar.MINUTE),
++                DateFormat.is24HourFormat(this)).show();
++    }
++
++    private void showTimeZonePicker() {
++        final List<Map<String, Object>> zones = ZoneGetter.getZonesList(this);
++        final CharSequence[] labels = new CharSequence[zones.size()];
++        int checked = -1;
++        final String currentId = TimeZone.getDefault().getID();
++        for (int i = 0; i < zones.size(); i++) {
++            final Map<String, Object> zone = zones.get(i);
++            labels[i] = TextUtils.concat((CharSequence) zone.get(ZoneGetter.KEY_OFFSET_LABEL),
++                    "  ", (CharSequence) zone.get(ZoneGetter.KEY_DISPLAY_LABEL));
++            if (currentId.equals(zone.get(ZoneGetter.KEY_ID))) {
++                checked = i;
++            }
++        }
++        new AlertDialog.Builder(this)
++                .setTitle("시간대 선택")
++                .setNegativeButton(android.R.string.cancel, null)
++                .setSingleChoiceItems(labels, checked, (dialog, position) -> {
++                    final String zoneId = (String) zones.get(position).get(ZoneGetter.KEY_ID);
++                    ((AlarmManager) getSystemService(ALARM_SERVICE)).setTimeZone(zoneId);
++                    dialog.dismiss();
++                    showPage();
++                })
++                .show();
++    }
++
++    private List<Row> appDetailRows(String packageName) {
++        final List<Row> rows = new ArrayList<>();
++        try {
++            final PackageInfo info = mPackageManager.getPackageInfo(packageName, 0);
++            final ApplicationInfo app = info.applicationInfo;
++            final Drawable appIcon = icon(app);
++            rows.add(new Row(appIcon, label(app), packageName, false, null));
++            rows.add(new Row(appIcon, "버전", safe(info.versionName)
++                    + " (" + info.versionCode + ")", false, null));
++            final Intent launch = mPackageManager.getLaunchIntentForPackage(packageName);
++            if (launch != null) {
++                rows.add(new Row(appIcon, "앱 열기", "앱을 실행합니다", true,
++                        () -> startActivity(launch)));
++            }
++            // Per-app runtime permissions are owned by PackageInstaller's
++            // ManagePermissionsActivity, exactly as in AOSP InstalledAppDetails.
++            final Intent permissions = new Intent(Intent.ACTION_MANAGE_APP_PERMISSIONS)
++                    .putExtra(Intent.EXTRA_PACKAGE_NAME, packageName);
++            if (permissions.resolveActivity(mPackageManager) != null) {
++                rows.add(new Row(appIcon, "권한", permissionSummary(packageName), true,
++                        () -> startActivity(permissions)));
++            }
++            if ((app.flags & ApplicationInfo.FLAG_SYSTEM) == 0
++                    || (app.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0) {
++                rows.add(new Row(appIcon, "앱 삭제", "기기에서 앱을 제거합니다", true,
++                        () -> confirmUninstall(packageName, label(app))));
++            }
++        } catch (PackageManager.NameNotFoundException e) {
++            rows.add(new Row(getDrawable(R.drawable.ridi_icon_applications), "앱 없음",
++                    "이미 삭제된 앱입니다", false, null));
++        }
++        return rows;
++    }
++
++    private String permissionSummary(String packageName) {
++        boolean requestsStorage = false;
++        try {
++            final PackageInfo info = mPackageManager.getPackageInfo(packageName,
++                    PackageManager.GET_PERMISSIONS);
++            if (info.requestedPermissions != null) {
++                for (String permission : info.requestedPermissions) {
++                    if (android.Manifest.permission.READ_EXTERNAL_STORAGE.equals(permission)
++                            || android.Manifest.permission.WRITE_EXTERNAL_STORAGE
++                                    .equals(permission)) {
++                        requestsStorage = true;
++                        break;
++                    }
++                }
++            }
++        } catch (PackageManager.NameNotFoundException e) {
++            return "앱 권한을 허용하거나 거부합니다";
++        }
++        if (!requestsStorage) {
++            return "앱 권한을 허용하거나 거부합니다";
++        }
++        final boolean granted = mPackageManager.checkPermission(
++                android.Manifest.permission.READ_EXTERNAL_STORAGE, packageName)
++                == PackageManager.PERMISSION_GRANTED;
++        return granted ? "저장소 허용됨" : "저장소 거부됨";
++    }
++
++    private void confirmUninstall(String packageName, String appLabel) {
++        new AlertDialog.Builder(this)
++                .setTitle("앱 삭제")
++                .setMessage(appLabel + " 앱을 삭제할까요?")
++                .setNegativeButton(android.R.string.cancel, null)
++                .setPositiveButton("삭제", (dialog, which) -> startActivity(
++                        new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
++                                Uri.parse("package:" + packageName))))
++                .show();
++    }
++
++    private static String safe(String value) {
++        return TextUtils.isEmpty(value) ? "알 수 없음" : value;
++    }
++
++    private static final class Row {
++        final Drawable icon;
++        final String title;
++        final String summary;
++        final boolean actionable;
++        final Boolean checked;
++        final Runnable action;
++
++        Row(Drawable icon, String title, String summary, boolean actionable, Runnable action) {
++            this(icon, title, summary, actionable, null, action);
++        }
++
++        private Row(Drawable icon, String title, String summary, boolean actionable,
++                Boolean checked, Runnable action) {
++            this.icon = icon;
++            this.title = title;
++            this.summary = summary;
++            this.actionable = actionable;
++            this.checked = checked;
++            this.action = action;
++        }
++
++        static Row switchRow(Drawable icon, String title, String summary,
++                boolean checked, Runnable action) {
++            return new Row(icon, title, summary, true, Boolean.valueOf(checked), action);
++        }
++    }
++
++    private final class RowAdapter extends ArrayAdapter<Row> {
++        RowAdapter(List<Row> rows) {
++            super(RidiDetailSettingsActivity.this, R.layout.ridi_setting_row, rows);
++        }
++
++        @Override
++        public boolean areAllItemsEnabled() {
++            return false;
++        }
++
++        @Override
++        public boolean isEnabled(int position) {
++            return getItem(position).actionable;
++        }
++
++        @Override
++        public View getView(int position, View convertView, ViewGroup parent) {
++            final View rowView = convertView != null ? convertView
++                    : LayoutInflater.from(getContext()).inflate(
++                            R.layout.ridi_setting_row, parent, false);
++            final Row row = getItem(position);
++            ((ImageView) rowView.findViewById(R.id.icon)).setImageDrawable(row.icon);
++            ((TextView) rowView.findViewById(R.id.title)).setText(row.title);
++            ((TextView) rowView.findViewById(R.id.summary)).setText(row.summary);
++            final CheckBox toggle = rowView.findViewById(R.id.toggle);
++            final View chevron = rowView.findViewById(R.id.chevron);
++            if (row.checked != null) {
++                toggle.setVisibility(View.VISIBLE);
++                toggle.setChecked(row.checked);
++                toggle.jumpDrawablesToCurrentState();
++                chevron.setVisibility(View.GONE);
++            } else {
++                toggle.setVisibility(View.GONE);
++                chevron.setVisibility(row.actionable ? View.VISIBLE : View.INVISIBLE);
++            }
++            rowView.setOnClickListener(row.action == null ? null : v -> row.action.run());
++            // setOnClickListener(null) also sets clickable; apply the row policy last.
++            rowView.setClickable(row.actionable);
++            rowView.setFocusable(row.actionable);
++            return rowView;
++        }
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiEinkListView.java b/src/com/android/settings/ridi/RidiEinkListView.java
+new file mode 100644
+index 0000000..a043811
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiEinkListView.java
+@@ -0,0 +1,61 @@
++package com.android.settings.ridi;
++
++import android.content.Context;
++import android.util.AttributeSet;
++import android.widget.ListView;
++
++/** Reader list that stops immediately when the finger is released. */
++public final class RidiEinkListView extends ListView {
++    public RidiEinkListView(Context context) {
++        super(context);
++        configure();
++    }
++
++    public RidiEinkListView(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        configure();
++    }
++
++    public RidiEinkListView(Context context, AttributeSet attrs, int defStyleAttr) {
++        super(context, attrs, defStyleAttr);
++        configure();
++    }
++
++    private void configure() {
++        setOverScrollMode(OVER_SCROLL_NEVER);
++        setSmoothScrollbarEnabled(false);
++        setScrollingCacheEnabled(false);
++        setAnimationCacheEnabled(false);
++        setVerticalScrollBarEnabled(false);
++    }
++
++    @Override
++    public boolean dispatchNestedPreFling(float velocityX, float velocityY) {
++        return true;
++    }
++
++    @Override
++    public void fling(int velocityY) {
++        // Deliberately no momentum frames.
++    }
++
++    @Override
++    public void smoothScrollToPosition(int position) {
++        setSelection(position);
++    }
++
++    @Override
++    public void smoothScrollToPositionFromTop(int position, int offset) {
++        setSelectionFromTop(position, offset);
++    }
++
++    @Override
++    public void smoothScrollToPositionFromTop(int position, int offset, int duration) {
++        setSelectionFromTop(position, offset);
++    }
++
++    @Override
++    public void smoothScrollBy(int distance, int duration) {
++        scrollListBy(distance);
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiEinkRefresh.java b/src/com/android/settings/ridi/RidiEinkRefresh.java
+new file mode 100644
+index 0000000..7c7d588
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiEinkRefresh.java
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++package com.android.settings.ridi;
++
++import android.graphics.Rect;
++import android.view.View;
++
++/**
++ * RIDI PAPER PRO's port gives these screens REAGL partial updates through its own View
++ * API, which this platform does not have: here the panel's own policy (gralloc) picks the
++ * waveform, and these are plain invalidations kept so the screens read as they do there.
++ */
++final class RidiEinkRefresh {
++    private RidiEinkRefresh() {}
++
++    static void configure(View decorView) {}
++
++    static void invalidate(View view) {
++        if (view != null) view.invalidate();
++    }
++
++    static void invalidate(View view, Rect dirty) {
++        if (view != null) view.invalidate(dirty);
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiFrontlightActivity.java b/src/com/android/settings/ridi/RidiFrontlightActivity.java
+new file mode 100644
+index 0000000..ee6568c
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiFrontlightActivity.java
+@@ -0,0 +1,134 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++package com.android.settings.ridi;
++
++import android.app.Activity;
++import android.content.Context;
++import android.content.pm.PackageManager;
++import android.content.res.Resources;
++import android.os.Bundle;
++import android.os.PowerManager;
++import android.os.UserHandle;
++import android.provider.Settings;
++import android.util.DisplayMetrics;
++import android.view.View;
++import android.view.WindowManager;
++import android.widget.ImageView;
++import android.widget.TextView;
++
++import com.android.settings.R;
++
++/**
++ * RIDI PAPER PRO's frontlight panel with its brightness column only: the Oasis 1 front
++ * light has one channel, so there is no colour temperature. The level is
++ * SCREEN_BRIGHTNESS in the steps of SystemUI's slider and quick panel
++ * (config_brightnessSliderSteps, frameworks/base 0011 and 0083), so all three agree.
++ */
++public class RidiFrontlightActivity extends Activity {
++    private static final int DEFAULT_STEPS = 25;
++
++    private RidiLevelBar mBar;
++    private int mMinimum;
++    private int mMaximum;
++    private int mSteps;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        setContentView(R.layout.ridi_frontlight_settings);
++        final PowerManager power = getSystemService(PowerManager.class);
++        mMinimum = power.getMinimumScreenBrightnessSetting();
++        mMaximum = power.getMaximumScreenBrightnessSetting();
++        final int steps = sliderSteps();
++        mSteps = steps > 0 && steps < mMaximum - mMinimum ? steps : mMaximum - mMinimum;
++
++        final View column = findViewById(R.id.brightness_column);
++        ((TextView) column.findViewById(R.id.control_title)).setText(R.string.ridi_brightness);
++        ((TextView) column.findViewById(R.id.high_label)).setText(R.string.ridi_max_brightness);
++        ((TextView) column.findViewById(R.id.low_label)).setText(R.string.ridi_min_brightness);
++        ((ImageView) column.findViewById(R.id.control_icon))
++                .setImageResource(R.drawable.ridi_frontlight_brightness);
++        mBar = column.findViewById(R.id.level_stack);
++        mBar.setMax(mSteps);
++        column.findViewById(R.id.increase).setOnClickListener(v -> setStep(mBar.getLevel() + 1));
++        column.findViewById(R.id.decrease).setOnClickListener(v -> setStep(mBar.getLevel() - 1));
++        mBar.setOnLevelChangeListener(new RidiLevelBar.OnLevelChangeListener() {
++            @Override
++            public void onLevelChanging(RidiLevelBar bar, int level) {}
++
++            // Once, when the finger lifts: every level on the way would be a light change.
++            @Override
++            public void onLevelChanged(RidiLevelBar bar, int level) {
++                setStep(level);
++            }
++        });
++        findViewById(R.id.frontlight_back).setOnClickListener(v -> finish());
++    }
++
++    @Override
++    protected void onStart() {
++        super.onStart();
++        final DisplayMetrics metrics = getResources().getDisplayMetrics();
++        getWindow().setDimAmount(0f);
++        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
++        getWindow().getDecorView().setElevation(0f);
++        getWindow().setLayout(
++                Math.min(Math.round(300f * metrics.density), Math.round(metrics.widthPixels * 0.94f)),
++                Math.min(Math.round(685f * metrics.density), Math.round(metrics.heightPixels * 0.92f)));
++        mBar.setLevel(toStep(Settings.System.getIntForUser(getContentResolver(),
++                Settings.System.SCREEN_BRIGHTNESS, mMaximum, UserHandle.USER_CURRENT)));
++    }
++
++    @Override
++    protected void onResume() {
++        super.onResume();
++        overridePendingTransition(0, 0);
++    }
++
++    @Override
++    public void finish() {
++        super.finish();
++        overridePendingTransition(0, 0);
++    }
++
++    static String summary(Context context) {
++        final PowerManager power = context.getSystemService(PowerManager.class);
++        final int minimum = power.getMinimumScreenBrightnessSetting();
++        final int maximum = power.getMaximumScreenBrightnessSetting();
++        final int value = Settings.System.getIntForUser(context.getContentResolver(),
++                Settings.System.SCREEN_BRIGHTNESS, maximum, UserHandle.USER_CURRENT);
++        final int percent = maximum > minimum
++                ? Math.round(100f * Math.max(0, value - minimum) / (maximum - minimum)) : 100;
++        return "밝기 " + percent + "%";
++    }
++
++    private void setStep(int step) {
++        step = Math.max(0, Math.min(mSteps, step));
++        mBar.setLevel(step);
++        Settings.System.putIntForUser(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS,
++                mMinimum + (2 * step * (mMaximum - mMinimum) + mSteps) / (2 * mSteps),
++                UserHandle.USER_CURRENT);
++    }
++
++    private int toStep(int brightness) {
++        final int range = mMaximum - mMinimum;
++        final int offset = Math.max(0, Math.min(range, brightness - mMinimum));
++        return (2 * offset * mSteps + range) / (2 * range);
++    }
++
++    private int sliderSteps() {
++        try {
++            final Resources systemUi = getPackageManager()
++                    .getResourcesForApplication("com.android.systemui");
++            final int id = systemUi.getIdentifier("config_brightnessSliderSteps", "integer",
++                    "com.android.systemui");
++            return id != 0 ? systemUi.getInteger(id) : DEFAULT_STEPS;
++        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
++            return DEFAULT_STEPS;
++        }
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiLevelBar.java b/src/com/android/settings/ridi/RidiLevelBar.java
+new file mode 100644
+index 0000000..4b2d449
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiLevelBar.java
+@@ -0,0 +1,232 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++package com.android.settings.ridi;
++
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.Rect;
++import android.util.AttributeSet;
++import android.view.MotionEvent;
++import android.view.View;
++
++/**
++ * Vertical segmented level indicator that is also the control surface.
++ *
++ * The stock reader shows the frontlight level as a stack of segments and lets
++ * the user drag that stack directly, so no separate slider is needed. Segment
++ * changes are reported while dragging and the final value is reported once on
++ * release, which keeps the number of E Ink updates low.
++ */
++public final class RidiLevelBar extends View {
++    /** Reports level changes coming from touch. */
++    public interface OnLevelChangeListener {
++        /** Called for every segment change while the user drags. */
++        void onLevelChanging(RidiLevelBar bar, int level);
++
++        /** Called once when the user lifts the finger. */
++        void onLevelChanged(RidiLevelBar bar, int level);
++    }
++
++    /* Stock StackProgressBar attributes: cellsCount=20, cellHeight=8dp. */
++    private static final int SEGMENTS = 20;
++    private static final int COLOR_ON = 0xff000000;
++    private static final int COLOR_OFF = 0xffdddddd;
++
++    private final Paint mPaint = new Paint();
++    private final Rect mDirty = new Rect();
++    private final Rect mDrawClip = new Rect();
++    private final float mCellHeight;
++    private final float mOffInset;
++
++    private int mMax = 100;
++    private int mLevel;
++    private boolean mDragging;
++    private OnLevelChangeListener mListener;
++
++    public RidiLevelBar(Context context) {
++        this(context, null);
++    }
++
++    public RidiLevelBar(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        mPaint.setStyle(Paint.Style.FILL);
++        final float density = getResources().getDisplayMetrics().density;
++        mCellHeight = 8f * density;
++        mOffInset = 2f * density;
++        setClickable(true);
++        setFocusable(true);
++    }
++
++    public void setOnLevelChangeListener(OnLevelChangeListener listener) {
++        mListener = listener;
++    }
++
++    public void setMax(int max) {
++        final int safeMax = Math.max(1, max);
++        if (safeMax == mMax) {
++            return;
++        }
++        mMax = safeMax;
++        mLevel = Math.min(mLevel, mMax);
++        // The same level occupies a different fraction after a max change.
++        RidiEinkRefresh.invalidate(this);
++    }
++
++    public int getMax() {
++        return mMax;
++    }
++
++    public int getLevel() {
++        return mLevel;
++    }
++
++    /** Applies a level that did not come from touch. */
++    public void setLevel(int level) {
++        setLevelInternal(level, false);
++    }
++
++    private void setLevelInternal(int level, boolean fromUser) {
++        final int clamped = Math.max(0, Math.min(mMax, level));
++        if (clamped == mLevel) {
++            return;
++        }
++        final int previous = mLevel;
++        mLevel = clamped;
++        invalidateChangedCells(previous, clamped);
++        if (fromUser && mListener != null) {
++            mListener.onLevelChanging(this, mLevel);
++        }
++    }
++
++    private void invalidateChangedCells(int previous, int current) {
++        final int width = getWidth() - getPaddingLeft() - getPaddingRight();
++        final int height = getHeight() - getPaddingTop() - getPaddingBottom();
++        if (width <= 0 || height <= 0) {
++            RidiEinkRefresh.invalidate(this);
++            return;
++        }
++        final float oldBoundary = SEGMENTS - SEGMENTS * previous / (float) mMax;
++        final float newBoundary = SEGMENTS - SEGMENTS * current / (float) mMax;
++        final int first = Math.max(0, Math.min(SEGMENTS - 1,
++                (int) Math.floor(Math.min(oldBoundary, newBoundary))));
++        final int last = Math.max(first, Math.min(SEGMENTS - 1,
++                (int) Math.ceil(Math.max(oldBoundary, newBoundary)) - 1));
++        final float cellHeight = Math.min(mCellHeight, height / (float) SEGMENTS);
++        final float gap = Math.max(0f,
++                (height - cellHeight * SEGMENTS) / (SEGMENTS - 1));
++        mDirty.set(getPaddingLeft(),
++                (int) Math.floor(getPaddingTop() + first * (cellHeight + gap)),
++                getWidth() - getPaddingRight(),
++                (int) Math.ceil(getPaddingTop() + last * (cellHeight + gap) + cellHeight));
++        RidiEinkRefresh.invalidate(this, mDirty);
++    }
++
++    @Override
++    public boolean onTouchEvent(MotionEvent event) {
++        if (!isEnabled()) {
++            return false;
++        }
++        switch (event.getActionMasked()) {
++            case MotionEvent.ACTION_DOWN:
++                // Only this gesture bypasses frame-timed input batching.
++                // ViewRootImpl restores batching on UP/CANCEL.
++                requestUnbufferedDispatch(event);
++                mDragging = true;
++                getParent().requestDisallowInterceptTouchEvent(true);
++                setLevelInternal(levelForY(event.getY()), true);
++                return true;
++            case MotionEvent.ACTION_MOVE:
++                if (mDragging) {
++                    setLevelInternal(levelForY(event.getY()), true);
++                }
++                return true;
++            case MotionEvent.ACTION_UP:
++                if (mDragging) {
++                    mDragging = false;
++                    setLevelInternal(levelForY(event.getY()), true);
++                    if (mListener != null) {
++                        mListener.onLevelChanged(this, mLevel);
++                    }
++                }
++                return true;
++            case MotionEvent.ACTION_CANCEL:
++                if (mDragging) {
++                    mDragging = false;
++                    /*
++                     * A live hardware preview may already be active. Commit
++                     * the current level so hardware and persisted state cannot
++                     * diverge when the gesture is cancelled by the window.
++                     */
++                    if (mListener != null) {
++                        mListener.onLevelChanged(this, mLevel);
++                    }
++                }
++                return true;
++            default:
++                return super.onTouchEvent(event);
++        }
++    }
++
++    /** Top of the view is the maximum level, matching the stock stack. */
++    private int levelForY(float y) {
++        final int usable = getHeight() - getPaddingTop() - getPaddingBottom();
++        if (usable <= 0) {
++            return mLevel;
++        }
++        final float offset = y - getPaddingTop();
++        final float fraction = 1f - (offset / usable);
++        final float clamped = Math.max(0f, Math.min(1f, fraction));
++        return Math.round(clamped * mMax);
++    }
++
++    @Override
++    protected void onDraw(Canvas canvas) {
++        final int width = getWidth() - getPaddingLeft() - getPaddingRight();
++        final int height = getHeight() - getPaddingTop() - getPaddingBottom();
++        if (width <= 0 || height <= 0) {
++            return;
++        }
++        if (!canvas.getClipBounds(mDrawClip)) return;
++        /*
++         * The stock widget keeps every active cell 8dp high and distributes
++         * the remaining height between its 20 cells. Inactive cells are only
++         * 4dp high (2dp inset at the top and bottom), which is what gives the
++         * gauge its alternating fine/coarse rhythm.
++         */
++        final float cellHeight = Math.min(mCellHeight, height / (float) SEGMENTS);
++        final float gap = SEGMENTS > 1
++                ? Math.max(0f, (height - cellHeight * SEGMENTS) / (SEGMENTS - 1))
++                : 0f;
++        final float filled = SEGMENTS * mLevel / (float) mMax;
++        final float fillBoundary = SEGMENTS - filled;
++        final float left = getPaddingLeft();
++        final float right = left + width;
++        for (int i = 0; i < SEGMENTS; i++) {
++            final float top = getPaddingTop() + i * (cellHeight + gap);
++            final float bottom = top + cellHeight;
++            if (bottom <= mDrawClip.top || top >= mDrawClip.bottom) continue;
++            if (i + 1 <= fillBoundary) {
++                drawOffCell(canvas, left, right, top, bottom);
++            } else if (i < fillBoundary) {
++                final float activeTop = top + (fillBoundary - i) * cellHeight;
++                drawOffCell(canvas, left, right, top, activeTop);
++                mPaint.setColor(COLOR_ON);
++                canvas.drawRect(left, activeTop, right, bottom, mPaint);
++            } else {
++                mPaint.setColor(COLOR_ON);
++                canvas.drawRect(left, top, right, bottom, mPaint);
++            }
++        }
++    }
++
++    private void drawOffCell(Canvas canvas, float left, float right,
++            float top, float bottom) {
++        mPaint.setColor(COLOR_OFF);
++        final float inset = Math.min(mOffInset, Math.max(0f, (bottom - top) / 2f));
++        canvas.drawRect(left, top + inset, right, bottom - inset, mPaint);
++    }
++}
+diff --git a/src/com/android/settings/ridi/RidiReaderSettingsActivity.java b/src/com/android/settings/ridi/RidiReaderSettingsActivity.java
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/src/com/android/settings/ridi/RidiReaderSettingsActivity.java
+@@ -0,0 +1,406 @@
++/*
++ * Copyright (C) 2026 E70Q10 Android port
++ * Copyright (C) 2026 The PW3 port authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++package com.android.settings.ridi;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.content.Intent;
++import android.os.Bundle;
++import android.os.PowerManager;
++import android.os.SystemProperties;
++import android.provider.Settings;
++import android.text.format.DateFormat;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ArrayAdapter;
++import android.widget.ImageView;
++import android.widget.ListView;
++import android.widget.CheckBox;
++import android.widget.TextView;
++
++import com.android.settings.R;
++
++/** E70Q10's static reader-oriented replacement for the generic Settings home. */
++public class RidiReaderSettingsActivity extends Activity {
++    private static final int[] SCREEN_TIMEOUT_MINUTES = {3, 5, 10, 15, 30, 45, 60};
++
++    private static final int TAB_DISPLAY = 0;
++    private static final int TAB_NETWORK = 1;
++    private static final int TAB_APPS = 2;
++    private static final int TAB_DEVICE = 3;
++
++    private ListView mList;
++    private TextView[] mTabs;
++    private ItemAdapter mAdapter;
++    private int mCurrentTab = TAB_DISPLAY;
++    private boolean mHasResumed;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        // PW3: only a product that sets ro.pw3.reader_settings (the Oasis 1 test image)
++        // has these pages; elsewhere the launcher entry opens the Android settings.
++        if (!SystemProperties.getBoolean("ro.pw3.reader_settings", false)) {
++            launchSettings("com.android.settings.Settings");
++            finish();
++            return;
++        }
++        RidiEinkRefresh.configure(getWindow().getDecorView());
++        setContentView(R.layout.ridi_reader_settings);
++        initBatteryPercentDefault();
++        mList = findViewById(R.id.settings_list);
++        mTabs = new TextView[] {
++                findViewById(R.id.tab_display),
++                findViewById(R.id.tab_network),
++                findViewById(R.id.tab_apps),
++                findViewById(R.id.tab_device)
++        };
++        for (int i = 0; i < mTabs.length; i++) {
++            final int tab = i;
++            mTabs[i].setOnClickListener(v -> showTab(tab));
++        }
++        showTab(TAB_DISPLAY);
++    }
++
++    @Override
++    protected void onResume() {
++        super.onResume();
++        overridePendingTransition(0, 0);
++        if (mHasResumed && mAdapter != null) {
++            mAdapter.replace(itemsForTab(mCurrentTab));
++        }
++        mHasResumed = true;
++    }
++
++    @Override
++    public void finish() {
++        super.finish();
++        overridePendingTransition(0, 0);
++    }
++
++    private void showTab(int tab) {
++        mCurrentTab = tab;
++        for (int i = 0; i < mTabs.length; i++) {
++            mTabs[i].setBackgroundResource(i == tab
++                    ? R.drawable.ridi_tab_selected : android.R.color.white);
++        }
++        if (mAdapter == null) {
++            mAdapter = new ItemAdapter(itemsForTab(tab));
++            mList.setAdapter(mAdapter);
++        } else {
++            mAdapter.replace(itemsForTab(tab));
++        }
++        if (mList.getFirstVisiblePosition() != 0) {
++            mList.setSelection(0);
++        }
++        for (TextView tabView : mTabs) {
++            RidiEinkRefresh.invalidate(tabView);
++        }
++        RidiEinkRefresh.invalidate(mList);
++    }
++
++    private Item[] itemsForTab(int tab) {
++        switch (tab) {
++            case TAB_NETWORK:
++                return new Item[] {
++                        item(R.drawable.ridi_icon_wifi, "Wi-Fi",
++                                "무선 네트워크 연결",
++                                () -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS))),
++                        switchItem(R.drawable.ridi_icon_date, "24시간 형식",
++                                timeFormatSummary(), is24HourFormat(),
++                                this::toggleTimeFormat),
++                        item(R.drawable.ridi_icon_date, "날짜 및 시간",
++                                "표준 시간대와 자동 시간 설정",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_DATE_TIME))
++                };
++            case TAB_APPS:
++                return new Item[] {
++                        item(R.drawable.ridi_icon_applications, "설치된 앱",
++                                "앱 목록, 실행 및 삭제",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_APPS)),
++                        item(R.drawable.ridi_icon_storage, "저장소",
++                                "내부 저장소",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_STORAGE)),
++                        item(R.drawable.ridi_icon_notification, "알림",
++                                "앱별 알림 표시 설정",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_NOTIFICATIONS))
++                };
++            case TAB_DEVICE:
++                return new Item[] {
++                        switchItem(R.drawable.ridi_icon_battery, "배터리 잔량 숫자",
++                                batteryPercentSummary(), isBatteryPercentEnabled(),
++                                this::toggleBatteryPercent),
++                        item(R.drawable.ridi_icon_device_info, "기기 정보",
++                                "Android 버전과 기기 상태",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_DEVICE_INFO)),
++                        item(R.drawable.ridi_icon_developer, "개발자 옵션",
++                                "USB 디버깅",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_DEVELOPER)),
++                        // PW3: what these pages leave out is still in the Android settings,
++                        // which no longer have a launcher entry of their own.
++                        item(R.drawable.ridi_icon_applications, "Android 설정",
++                                "전체 시스템 설정",
++                                () -> launchSettings("com.android.settings.Settings")),
++                        item(R.drawable.ridi_icon_shutdown, "재부팅",
++                                "Android를 안전하게 다시 시작",
++                                this::confirmReboot)
++                };
++            case TAB_DISPLAY:
++            default:
++                return new Item[] {
++                        item(R.drawable.ridi_icon_frontlight, "프론트라이트",
++                                RidiFrontlightActivity.summary(this),
++                                () -> startActivity(new Intent(this,
++                                        RidiFrontlightActivity.class))),
++                        item(R.drawable.ridi_icon_sleep, "화면 꺼짐 시간",
++                                screenTimeoutSummary(),
++                                this::pickScreenTimeout),
++                        switchItem(R.drawable.ridi_icon_navigation, "내비게이션 바 숨기기",
++                                "끄면 일반 화면에서 표시 · 전체화면에서는 숨김",
++                                !RidiBarSettings.isAlwaysVisible(getContentResolver()), () -> {
++                                    RidiBarSettings.setAlwaysVisible(getContentResolver(),
++                                            !RidiBarSettings.isAlwaysVisible(getContentResolver()));
++                                    showTab(TAB_DISPLAY);
++                                }),
++                        item(R.drawable.ridi_icon_navigation, "내비게이션 바 표시 시간",
++                                navBarTimeoutSummary(), this::pickNavBarTimeout)
++                };
++        }
++    }
++
++    private Item item(int icon, String title, String summary, Runnable action) {
++        return new Item(icon, title, summary, null, action);
++    }
++
++    private Item switchItem(int icon, String title, String summary, boolean checked,
++            Runnable action) {
++        return new Item(icon, title, summary, checked, action);
++    }
++
++    private void launchSettings(String className) {
++        final Intent intent = new Intent();
++        intent.setClassName(getPackageName(), className);
++        startActivity(intent);
++        overridePendingTransition(0, 0);
++    }
++
++    private void openDetail(String mode) {
++        final Intent intent = new Intent(this, RidiDetailSettingsActivity.class);
++        intent.putExtra(RidiDetailSettingsActivity.EXTRA_MODE, mode);
++        startActivity(intent);
++        overridePendingTransition(0, 0);
++    }
++
++    /**
++     * SystemUI's BatteryMeterView only observes
++     * {@link Settings.System#SHOW_BATTERY_PERCENT}, so this toggle has to read
++     * and write that key. The previous private property and "ridi_battery_percent"
++     * key were never read by the status bar, so the switch had no visible effect.
++     */
++    private boolean isBatteryPercentEnabled() {
++        return Settings.System.getInt(getContentResolver(),
++                Settings.System.SHOW_BATTERY_PERCENT, 0) != 0;
++    }
++
++    /**
++     * The platform default for SHOW_BATTERY_PERCENT is off, but this reader
++     * showed the battery text by default. Materialise that default once so the
++     * summary here and the status bar always agree.
++     */
++    private void initBatteryPercentDefault() {
++        if (Settings.System.getString(getContentResolver(),
++                Settings.System.SHOW_BATTERY_PERCENT) == null) {
++            Settings.System.putInt(getContentResolver(),
++                    Settings.System.SHOW_BATTERY_PERCENT, 1);
++        }
++    }
++
++    private String batteryPercentSummary() {
++        return isBatteryPercentEnabled() ? "표시" : "숨김";
++    }
++
++    private void toggleBatteryPercent() {
++        final boolean enabled = !isBatteryPercentEnabled();
++        Settings.System.putInt(getContentResolver(),
++                Settings.System.SHOW_BATTERY_PERCENT, enabled ? 1 : 0);
++        showTab(TAB_DEVICE);
++    }
++
++    /**
++     * The navigation bar is hidden until the user swipes up from the bottom
++     * edge. This picks how long it then stays on screen. SystemUI observes
++     * {@link RidiBarSettings#NAV_BAR_TIMEOUT}, so a change applies immediately.
++     */
++    private String navBarTimeoutSummary() {
++        return (RidiBarSettings.isAlwaysVisible(getContentResolver())
++                ? "전체화면에서 쓸어올린 뒤 " : "쓸어올린 뒤 ")
++                + RidiBarSettings.getTimeoutSeconds(getContentResolver()) + "초간 표시";
++    }
++
++    private int getScreenTimeoutMillis() {
++        return Settings.System.getInt(getContentResolver(),
++                Settings.System.SCREEN_OFF_TIMEOUT, 10 * 60 * 1000);
++    }
++
++    private String screenTimeoutSummary() {
++        return Math.max(1, getScreenTimeoutMillis() / 60000) + "분 후 슬립 모드";
++    }
++
++    /** Reproduces the stock 4.4.2 "슬립 모드 타이머" choices. */
++    private void pickScreenTimeout() {
++        final String[] labels = new String[SCREEN_TIMEOUT_MINUTES.length];
++        final int current = getScreenTimeoutMillis();
++        int checked = -1;
++        for (int i = 0; i < SCREEN_TIMEOUT_MINUTES.length; i++) {
++            labels[i] = SCREEN_TIMEOUT_MINUTES[i] + "분";
++            if (SCREEN_TIMEOUT_MINUTES[i] * 60 * 1000 == current) {
++                checked = i;
++            }
++        }
++        new AlertDialog.Builder(this)
++                .setTitle("슬립 모드 타이머")
++                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
++                    Settings.System.putInt(getContentResolver(),
++                            Settings.System.SCREEN_OFF_TIMEOUT,
++                            SCREEN_TIMEOUT_MINUTES[which] * 60 * 1000);
++                    dialog.dismiss();
++                    showTab(TAB_DISPLAY);
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    private void pickNavBarTimeout() {
++        final int[] choices = RidiBarSettings.TIMEOUT_CHOICES_SECONDS;
++        final String[] labels = new String[choices.length];
++        for (int i = 0; i < choices.length; i++) {
++            labels[i] = choices[i] + "초";
++        }
++        final int current = RidiBarSettings.getTimeoutSeconds(getContentResolver());
++        int checked = 0;
++        for (int i = 0; i < choices.length; i++) {
++            if (choices[i] == current) {
++                checked = i;
++                break;
++            }
++        }
++        new AlertDialog.Builder(this)
++                .setTitle("내비게이션 바 표시 시간")
++                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
++                    RidiBarSettings.setTimeoutSeconds(getContentResolver(), choices[which]);
++                    dialog.dismiss();
++                    showTab(TAB_DISPLAY);
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    /**
++     * Status bar clock format.
++     *
++     * This is the platform's {@link Settings.System#TIME_12_24}, so it also
++     * applies to every app that asks {@code DateFormat.is24HourFormat()}.
++     */
++    private boolean is24HourFormat() {
++        return DateFormat.is24HourFormat(this);
++    }
++
++    private String timeFormatSummary() {
++        return is24HourFormat() ? "24시간으로 표시" : "오전 / 오후 12시간으로 표시";
++    }
++
++    private void toggleTimeFormat() {
++        setTimeFormat(!is24HourFormat());
++        showTab(TAB_NETWORK);
++    }
++
++    /**
++     * Writes the setting and broadcasts the change the same way the AOSP date
++     * and time screen does, so the status bar clock and running apps pick the
++     * new format up immediately.
++     */
++    private void setTimeFormat(boolean is24Hour) {
++        Settings.System.putString(getContentResolver(), Settings.System.TIME_12_24,
++                is24Hour ? "24" : "12");
++
++        final Intent timeChanged = new Intent(Intent.ACTION_TIME_CHANGED);
++        timeChanged.putExtra(Intent.EXTRA_TIME_PREF_24_HOUR_FORMAT,
++                is24Hour ? Intent.EXTRA_TIME_PREF_VALUE_USE_24_HOUR
++                        : Intent.EXTRA_TIME_PREF_VALUE_USE_12_HOUR);
++        sendBroadcast(timeChanged);
++    }
++
++    private void confirmReboot() {
++        new AlertDialog.Builder(this)
++                .setTitle("재부팅")
++                .setMessage("기기를 다시 시작할까요?")
++                .setNegativeButton(android.R.string.cancel, null)
++                .setPositiveButton("재부팅", (dialog, which) -> {
++                    final PowerManager power = getSystemService(PowerManager.class);
++                    if (power != null) {
++                        power.reboot(null);
++                    }
++                })
++                .show();
++    }
++
++    private static final class Item {
++        final int icon;
++        final String title;
++        final String summary;
++        final Boolean checked;
++        final Runnable action;
++
++        Item(int icon, String title, String summary, Boolean checked, Runnable action) {
++            this.icon = icon;
++            this.title = title;
++            this.summary = summary;
++            this.checked = checked;
++            this.action = action;
++        }
++    }
++
++    private final class ItemAdapter extends ArrayAdapter<Item> {
++        ItemAdapter(Item[] items) {
++            super(RidiReaderSettingsActivity.this, R.layout.ridi_setting_row);
++            setNotifyOnChange(false);
++            addAll(items);
++        }
++
++        void replace(Item[] items) {
++            setNotifyOnChange(false);
++            clear();
++            addAll(items);
++            notifyDataSetChanged();
++        }
++
++        @Override
++        public View getView(int position, View convertView, ViewGroup parent) {
++            final View row = convertView != null ? convertView
++                    : LayoutInflater.from(getContext()).inflate(
++                            R.layout.ridi_setting_row, parent, false);
++            final Item item = getItem(position);
++            ((ImageView) row.findViewById(R.id.icon)).setImageResource(item.icon);
++            ((TextView) row.findViewById(R.id.title)).setText(item.title);
++            ((TextView) row.findViewById(R.id.summary)).setText(item.summary);
++            final CheckBox toggle = row.findViewById(R.id.toggle);
++            final View chevron = row.findViewById(R.id.chevron);
++            if (item.checked != null) {
++                toggle.setVisibility(View.VISIBLE);
++                toggle.setChecked(item.checked);
++                toggle.jumpDrawablesToCurrentState();
++                chevron.setVisibility(View.GONE);
++            } else {
++                toggle.setVisibility(View.GONE);
++                chevron.setVisibility(View.VISIBLE);
++            }
++            row.setOnClickListener(v -> item.action.run());
++            return row;
++        }
++    }
++}

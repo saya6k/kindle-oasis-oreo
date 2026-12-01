@@ -154,10 +154,28 @@ static int lipc_number(const char *service, const char *property, int *value)
 	return 0;
 }
 
+/* A Kindle with a second battery in its cover (the Oasis 1) reports the two
+ * apart: battLevel is the one inside the device, and the level the status bar
+ * shows -- both together, the cover charging the inside one -- is the
+ * "aggr_batt" of battStateInfo. A Kindle without the property keeps battLevel. */
+static int aggregate_battery(int *percent)
+{
+	char info[512], *at, *end;
+	if (lipc_get("com.lab126.powerd", "battStateInfo", info, sizeof(info)) ||
+	    !(at = strstr(info, "\"aggr_batt\":")))
+		return -1;
+	at += strlen("\"aggr_batt\":");
+	long v = strtol(at, &end, 10);
+	if (end == at || v < 0 || v > 100)
+		return -1;
+	*percent = (int)v;
+	return 0;
+}
+
 static int battery(void *ctx, int *percent, int *charging)
 {
 	(void)ctx;
-	if (lipc_number("com.lab126.powerd", "battLevel", percent))
+	if (aggregate_battery(percent) && lipc_number("com.lab126.powerd", "battLevel", percent))
 		return -1;
 	if (lipc_number("com.lab126.powerd", "isCharging", charging))
 		*charging = 0;

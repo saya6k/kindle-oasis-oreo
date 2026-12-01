@@ -1,0 +1,55 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] max77696: choose the power-off at run time
+
+1063 showed that the full shutdown reaches the PMIC (both writes return 0,
+GLBLCNFG0 reads 0x05, and the next start finds ERCFLAG SFT_FSHDN), and that the
+PMIC turns the Oasis 1 straight back on. GLBLCNFG2 reads 0x3E there: the RTC
+alarm, watchdog and manual-reset wakes are on, and SFTPDRR returns the registers
+to defaults during the shutdown. A parameter, poweroff_mode, chooses among the
+full shutdown as it is (0, the default), the three wakes cleared and a full
+shutdown that keeps the registers (1), and Lab126's factory ship (2), so that
+each can be tried on the device without another kernel.
+
+Not run on the device yet when this patch was written.
+---
+--- a/drivers/mfd/max77696-topsys.c
++++ b/drivers/mfd/max77696-topsys.c
+@@ -350,14 +350,37 @@ static void sw_factoryship_cb(void *obj, void *param)
+  * reset as for factory ship, so that the next start is a cold one. */
+ static struct max77696_topsys *poweroff_topsys;
+ 
++/* PW3 Android, Oasis 1: the full shutdown above is carried out (ERCFLAG reads
++ * SFT_FSHDN at the next start) and the PMIC turns straight back on. Which way of
++ * switching off stays off is chosen at run time, so that each can be tried
++ * without a new kernel (/sys/module/max77696_topsys/parameters/poweroff_mode):
++ * 0, the full shutdown with the registers reset (1037); 1, the RTC alarm,
++ * watchdog and manual-reset wakes cleared first, and a full shutdown that keeps
++ * the registers, so that they stay cleared; 2, Lab126's factory ship. */
++static int poweroff_mode;
++module_param(poweroff_mode, int, 0644);
++
+ void max77696_chip_poweroff(void)
+ {
+ 	struct max77696_topsys *me = poweroff_topsys;
+ 	u8 cnfg0 = 0xff, erc[2] = { 0xff, 0xff };
+ 	int rc_clear, rc_shdn, rc_read;
+ 
++	if (poweroff_mode == 1) {
++		u8 cnfg2 = 0xff;
++
++		max77696_write_masked(me->i2c, GLBLCNFG2_REG,
++				GLBLCNFG2_RTCAWK_MASK | GLBLCNFG2_WDWK_MASK | GLBLCNFG2_MROWK_MASK, 0);
++		max77696_read(me->i2c, GLBLCNFG2_REG, &cnfg2);
++		printk(KERN_CRIT "pw3-poweroff: mode 1, GLBLCNFG2 0x%02x\n", cnfg2);
++	} else {
++		printk(KERN_CRIT "pw3-poweroff: mode %d\n", poweroff_mode);
++	}
+ 	rc_clear = max77696_write(me->i2c, GLBLCNFG0_REG, 0);
+-	rc_shdn = max77696_write(me->i2c, GLBLCNFG0_REG, GLBLCNFG0_FSHDN | GLBLCNFG0_SFTPDRR);
++	rc_shdn = max77696_write(me->i2c, GLBLCNFG0_REG,
++			poweroff_mode == 1 ? GLBLCNFG0_FSHDN :
++			poweroff_mode == 2 ? GLBLCNFG0_FSENT | GLBLCNFG0_SFTPDRR :
++			GLBLCNFG0_FSHDN | GLBLCNFG0_SFTPDRR);
+ 	/* PW3 Android, Oasis 1: the device was seen to stay on after this (and the
+ 	 * kernel then panics, reboots and starts the Kindle). Whether the request
+ 	 * reached the PMIC is what these lines tell, kept across the reboot by the

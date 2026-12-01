@@ -1,0 +1,44 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] brcmfmac: wake the Wario chip before loading its firmware
+
+With the chip kept powered across unloads (0005), the first load after Wi-Fi
+was switched off failed on the Oasis 1: "brcmf_sdio_download_code_file:
+error -5 on writing 357387 membytes at 0x00000000", after 15 s, and the
+framework had given Wi-Fi up by the time the next load worked. Wake the chip
+(KSO) before the download, and try the download again if it still fails.
+
+--- a/drivers/net/wireless/brcm80211/brcmfmac/sdio.c
++++ b/drivers/net/wireless/brcm80211/brcmfmac/sdio.c
+@@ -3373,14 +3373,32 @@
+ {
+ 	int bcmerror = -EFAULT;
+ 	u32 rstvec;
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	int tries;
++#endif
+ 
+ 	sdio_claim_host(bus->sdiodev->func[1]);
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	/* The Wario chip keeps its power across unloads (0005), so a load can
++	 * find it asleep where the last firmware left it, and the first write
++	 * to its RAM then fails (-EIO). Wake it first, as the driver does
++	 * before any backplane access on a save-restore chip. */
++	brcmf_sdio_kso_control(bus, true);
++#endif
+ 	brcmf_sdio_clkctl(bus, CLK_AVAIL, false);
+ 
+ 	rstvec = get_unaligned_le32(fw->data);
+ 	brcmf_dbg(SDIO, "firmware rstvec: %x\n", rstvec);
+ 
+ 	bcmerror = brcmf_sdio_download_code_file(bus, fw);
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	for (tries = 1; bcmerror && tries < 3; tries++) {
++		brcmf_err("firmware download failed (%d), trying again\n", bcmerror);
++		brcmf_sdio_kso_control(bus, true);
++		brcmf_sdio_clkctl(bus, CLK_AVAIL, false);
++		bcmerror = brcmf_sdio_download_code_file(bus, fw);
++	}
++#endif
+ 	release_firmware(fw);
+ 	if (bcmerror) {
+ 		brcmf_err("dongle image file download failed\n");

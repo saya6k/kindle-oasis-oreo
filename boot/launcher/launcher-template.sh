@@ -31,7 +31,7 @@ finish() {
     fallback_shown=0
     if [ "$helper_exit" != 0 ] && [ "$helper_exit" != 3 ]; then
         eips_hash=$("$B" sha256sum /usr/sbin/eips 2>/dev/null | "$B" cut -d ' ' -f 1)
-        if [ "$eips_hash" = 73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae ]; then
+        if [ "$eips_hash" = @EIPS_HASH@ ]; then
             /usr/sbin/eips 1 1 '@STOPPED_MESSAGE@' && fallback_shown=1 || true
         fi
     fi
@@ -100,6 +100,35 @@ if ! "$B" mkdir -p @LOGPARENT@ || ! "$B" mkdir "$OUT"; then
     exit 70
 fi
 exec > "$OUT/launcher.log" 2>&1
+# Bring your own device: the Oasis 1 image carries no Amazon artwork or fonts.
+# Its sleep pictures and reading fonts are copied from this Kindle's own system
+# into the store Android reads (device/amazon/pw3/kindle-assets), once each,
+# and a failure here is never a reason not to start.
+kindle_assets() {
+    A=/mnt/us/android/kindle-assets
+    "$B" mkdir -p "$A/sleep" "$A/fonts" "$A/power" "$A/kindle-ui" || return 0
+    for f in /usr/share/blanket/screensaver/bg_ss[0-9]*.png; do
+        [ -f "$f" ] || continue
+        [ -f "$A/sleep/${f##*/}" ] || "$B" cp "$f" "$A/sleep/" || return 0
+    done
+    # What the panel keeps after Android powers off (gralloc shutdownLoop): the
+    # Oasis's own "Power On" picture, and the empty battery when that was why.
+    S=/usr/share/blanket/shutdown
+    [ -f "$A/power/off.png" ] || [ ! -f "$S/bg_shipping.png" ] || "$B" cp "$S/bg_shipping.png" "$A/power/off.png" || return 0
+    [ -f "$A/power/battery.png" ] || [ ! -f "$S/bg_critbatt.png" ] || "$B" cp "$S/bg_critbatt.png" "$A/power/battery.png" || return 0
+    # The settings booklet's icons, for the Android reader settings to look like the
+    # Kindle's (aosp-settings 0015); pw3-kindle-assets takes them out of the jar.
+    U=/opt/amazon/ebook/booklet/settings-assets.jar
+    [ -f "$A/kindle-ui/settings-assets.jar" ] || [ ! -f "$U" ] || "$B" cp "$U" "$A/kindle-ui/" || return 0
+    for f in /usr/java/lib/fonts/Bookerly*.ttf /usr/java/lib/fonts/Amazon-Ember-*.ttf \
+             /usr/java/lib/fonts/Caecilia_*.ttf /usr/java/lib/fonts/Palatino-*.ttf \
+             /usr/java/lib/fonts/Baskerville-*.ttf /usr/java/lib/fonts/Futura-*.ttf \
+             /usr/java/lib/fonts/Helvetica_*.ttf; do
+        [ -f "$f" ] || continue
+        [ -f "$A/fonts/${f##*/}" ] || "$B" cp "$f" "$A/fonts/" || return 0
+    done
+}
+kindle_assets || true
 unpack_helper
 set +e
 "$TMP/helper" "$OUT"

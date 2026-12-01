@@ -24,11 +24,13 @@ def elf_sections(p):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',type=Path,required=True)
-    ap.add_argument('--profile',choices=['pw3','vexpress'],default='pw3');a=ap.parse_args()
+    ap.add_argument('--profile',choices=['pw3','vexpress','duet'],default='pw3');a=ap.parse_args()
     require(platform.node()=='lima-pw3' and os.geteuid()!=0,'Use project VM builder')
     virtual=a.profile=='vexpress';flavor='loader-stage' if virtual else 'android-core'
-    out=Path('/home/builder/pw3-build/out-'+flavor);source=Path('/home/builder/pw3-build/linux-'+flavor)
-    export=Path('/mnt/build-share/'+flavor+'-kernel');prefix='/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'
+    # Oasis 1 (duet) shares the patched tree but has its own output, and is 2G/2G.
+    suffix='-duet' if a.profile=='duet' else '';page_offset=0x80000000 if a.profile=='duet' else 0xc0000000
+    out=Path('/home/builder/pw3-build/out-'+flavor+suffix);source=Path('/home/builder/pw3-build/linux-'+flavor)
+    export=Path('/mnt/build-share/'+flavor+'-kernel'+suffix);prefix='/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'
     base=0x60000000 if virtual else 0x80000000
     locked={'arch/arm/boot/compressed/head.S':'7cba08a3c830058b537183f9c7dd1def7e6a6c7939e96bb5bff32091188e0a52',
             'arch/arm/boot/compressed/vmlinux.lds.in':'ec0fec295f09aa3c12ab52d793344f275469b3d8a725423bf00233a881d82221'}
@@ -55,7 +57,7 @@ def main():
     zimage=files['arch/arm/boot/zImage'].read_bytes();raw=files['arch/arm/boot/Image'].read_bytes()
     require(sym['start']==0 and sym['_text']==0 and sym['_edata']==len(zimage),'Unsupported zImage link layout')
     require(struct.unpack_from('<III',zimage,0x24)==(0x016f2818,0,len(zimage)),'zImage header mismatch')
-    require(sym['zreladdr']==base+0x8000 and kernel['_stext']==0xc0008000,'Unexpected output base')
+    require(sym['zreladdr']==base+0x8000 and kernel['_stext']==page_offset+0x8000,'Unexpected output base')
     compressed_bytes=zimage[sym['input_data']:sym['input_data_end']]
     dec=zlib.decompressobj(31);got=dec.decompress(compressed_bytes)+dec.flush()
     require(dec.eof and not dec.unused_data and got==raw,'Actual gzip content does not match built Image')
@@ -66,7 +68,7 @@ def main():
     relocated_start=(image_end+reloc_padding)&~255
     copied_bytes=(sym['_edata']-copy_offset+31)&~31
     delta=relocated_start-(entry+copy_offset)
-    kernel_end=kernel['_end']-0xc0000000+base
+    kernel_end=kernel['_end']-page_offset+base
     pgdir=(entry-16384)&~16383
     ranges=[{'name':'kernel output and BSS','start':entry,'end':kernel_end},
             {'name':'decompressor page directory','start':pgdir,'end':pgdir+16384},

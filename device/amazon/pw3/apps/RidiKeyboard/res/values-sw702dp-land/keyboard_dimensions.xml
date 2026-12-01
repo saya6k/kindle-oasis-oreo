@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Scale horizontal geometry to the available width.
+         Stock reference width: 936dp. Vertical sizes and text compensate stock density320 -> PAPER density300
+         to preserve the measured 132px key height and 710px keyboard height. -->
+    <item type="dimen" name="keyboard_top_arrow_width">9.5619658%p</item>
+    <item type="dimen" name="keyboard_centering_gap">0.267094%p</item>
+    <item type="dimen" name="keyboard_top_center_width">79.4871795%p</item>
+    <item type="dimen" name="keyboard_indent_gap">5.2350427%p</item>
+    <item type="dimen" name="keyboard_function_width">14.5299145%p</item>
+    <item type="dimen" name="keyboard_mode_width">14.5299145%p</item>
+    <item type="dimen" name="keyboard_language_width">19.5512821%p</item>
+    <item type="dimen" name="keyboard_key_space_narrow_width">29.5405983%p</item>
+    <item type="dimen" name="keyboard_key_width">9.5619658%p</item>
+    <item type="dimen" name="keyboard_enter_width">14.5833333%p</item>
+    <item type="dimen" name="keyboard_key_height">70.4001dp</item>
+    <item type="dimen" name="keyboard_horizontal_gap">0.4273504%p</item>
+    <item type="dimen" name="keyboard_vertical_gap">4.2667dp</item>
+    <item type="dimen" name="keyboard_key_space_wide_width">49.5192308%p</item>
+    <item type="dimen" name="keyboard_email_action_width">19.5512821%p</item>
+    <item type="dimen" name="keyboard_email_at_width">19.5512821%p</item>
+    <item type="dimen" name="keyboard_padding_top">5.3334dp</item>
+    <item type="dimen" name="keyboard_bottom_padding">4.2667dp</item>
+    <item type="dimen" name="key_text_size">23.4667sp</item>
+    <item type="dimen" name="key_label_text_size">21.3334sp</item>
+    <item type="dimen" name="keyboard_delete_width">14.5833333%p</item>
+</resources>

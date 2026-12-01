@@ -1,0 +1,35 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] cgroup: remove synchronize_rcu() from cgroup_attach_{task|proc}()
+
+Backport of upstream 5d65bc0ca1bceb73204dab943922ba3c83276a8c (Li Zefan,
+v3.9): the same two lines removed. This tree already frees the old css_set
+with kfree_rcu() (put_css_set), which is what makes the wait unneeded.
+
+On the Oasis 1 every move of a thread between cpusets waited for an RCU grace
+period, about 25 ms on this one-CPU, HZ=100 kernel. ActivityManager moves every
+thread of an app when it comes to the front or goes behind, holding its lock:
+opening or closing a small SystemUI panel took 1.5 to 1.7 s, almost all of it
+in Process.setProcessGroup() (traces of system_server taken during the stall).
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/kernel/cgroup.c b/kernel/cgroup.c
+--- a/kernel/cgroup.c
++++ b/kernel/cgroup.c
+@@ -1861,8 +1861,6 @@
+ 		if (ss->attach)
+ 			ss->attach(ss, cgrp, oldcgrp, tsk);
+ 	}
+-
+-	synchronize_rcu();
+ 
+ 	/*
+ 	 * wake up rmdir() waiter. the rmdir should fail since the cgroup
+@@ -2151,7 +2149,6 @@
+ 	/*
+ 	 * step 5: success! and cleanup
+ 	 */
+-	synchronize_rcu();
+ 	cgroup_wakeup_rmdir_waiter(cgrp);
+ 	retval = 0;
+ out_list_teardown:

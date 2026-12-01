@@ -36,7 +36,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent
-PROFILE = HERE / 'profiles/pw3-5.16.2.1.1.json'
+# Which Kindle: the same switch as tools/build-kernel.sh, which named the kernel.
+PROFILE = HERE / ('profiles/%s-5.16.2.1.1.json' % os.environ.get('PW3_KERNEL_MODEL', 'pw3'))
 KERNEL_SOURCE = Path('/home/builder/pw3-build/linux-android-core')   # tools/build-kernel.sh android-core
 TOOLS = '/home/builder/toolchains/aosp-arm-gcc49/bin/arm-linux-androideabi-'
 MUSL = '/home/builder/toolchains/musl-arm/bin/musl-gcc'

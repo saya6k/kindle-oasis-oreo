@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2012 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+
+<!-- Oasis 1 (duet): the PW3 home screen (packages/apps/Launcher3
+     res/xml/default_workspace_pw3.xml, whose comment says how it is read and why
+     pw3_workspace_layout_version moves with it) for what this image has. Neither
+     WeRead's installer nor EinkBro is on it; the browser is Browser2; and the
+     settings entry is the reader settings (aosp-settings 0010), which took the
+     launcher category from com.android.settings.Settings, so that an entry naming
+     that one said the application was not installed (koa1-dev33). -->
+<favorites xmlns:launcher="http://schemas.android.com/apk/res-auto/com.android.launcher3">
+
+    <favorite
+        launcher:screen="0"
+        launcher:x="0"
+        launcher:y="1"
+        launcher:packageName="org.chromium.webview_shell"
+        launcher:className="org.chromium.webview_shell.WebViewBrowserActivity" />
+
+    <favorite
+        launcher:screen="0"
+        launcher:x="1"
+        launcher:y="1"
+        launcher:packageName="com.android.documentsui"
+        launcher:className="com.android.documentsui.LauncherActivity" />
+
+    <favorite
+        launcher:screen="0"
+        launcher:x="2"
+        launcher:y="1"
+        launcher:packageName="com.android.settings"
+        launcher:className="com.android.settings.ridi.RidiReaderSettingsActivity" />
+
+    <shortcut
+        launcher:screen="0"
+        launcher:x="0"
+        launcher:y="2"
+        launcher:title="@string/all_apps_entry_label"
+        launcher:icon="@drawable/ic_all_apps_pw3"
+        launcher:uri="#Intent;action=org.readom.action.ALL_APPS;end" />
+
+</favorites>

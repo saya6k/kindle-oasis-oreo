@@ -97,6 +97,12 @@ extern "C" int32_t property_get_int32(const char*, int32_t fallback) { return fa
 
 #include "../framebuffer.cpp"
 
+// bionic's property waiting: no property is ever there, so refreshLoop would end
+// at once. The tests below call refreshLocked() directly.
+extern "C" const prop_info* __system_property_find(const char*) { return nullptr; }
+extern "C" void __system_property_read_callback(const prop_info*, void (*)(void*, const char*, const char*, uint32_t), void*) {}
+extern "C" bool __system_property_wait(const prop_info*, uint32_t, uint32_t*, const timespec*) { return false; }
+
 namespace {
 // Small enough to be quick, and the logic does not read the size: a repaint is
 // the whole screen whatever that is.
@@ -278,9 +284,42 @@ void theAttemptComesBackWhenAnUpdateEnds() {
     if (fake.sent.size() == 2) CHECK(wholeScreenGc16(fake.sent[1]));
     pthread_mutex_unlock(&d.lock);
 }
+// Both page keys (frameworks/base 0077): one GC16 of the whole screen, from the
+// picture the panel knows, and the request is answered.
+void aRefreshIsOneGc16() {
+    fake.reset();
+    Fixture f;
+    Device& d = f.d;
+    Hold held(&d.lock);
+    pw3::PanelUpdate known{};
+    d.panel->repaint(visiblePixels(&d), d.fixed.line_length, &known);
+    d.refresh = true;
+    refreshLocked(&d);
+    CHECK(fake.sent.size() == 1);
+    if (fake.sent.size() == 1) CHECK(wholeScreenGc16(fake.sent[0]));
+    CHECK(!d.refresh);
+    CHECK(!d.panel->unknown());
+    CHECK(d.failures == 0);
+}
+
+// Asleep, the request is dropped: the sleep picture stays, and the frame after
+// waking repaints anyway.
+void aRefreshWhileAsleepSendsNothing() {
+    fake.reset();
+    Fixture f;
+    Device& d = f.d;
+    Hold held(&d.lock);
+    d.asleep = true;
+    d.refresh = true;
+    refreshLocked(&d);
+    CHECK(fake.attempts == 0);
+    CHECK(!d.refresh);
+}
 }  // namespace
 
 int main() {
+    aRefreshIsOneGc16();
+    aRefreshWhileAsleepSendsNothing();
     aRepaintPerFailure();
     aSecondFailureWaitsForTheNextFrame();
     asleepSendsNothing();

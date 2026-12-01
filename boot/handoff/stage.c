@@ -30,9 +30,11 @@
 #ifndef PWS_PROFILE
 #define PWS_PROFILE 0
 #endif
-#if PWS_PROFILE < 0 || PWS_PROFILE > 2
-#error "PWS_PROFILE: 0 = insertion disabled, 1 = pinned stock, 2 = virtual test"
+#if PWS_PROFILE < 0 || PWS_PROFILE > 3
+#error "PWS_PROFILE: 0 = insertion disabled, 1 = pinned stock PW3, 2 = virtual test, 3 = pinned stock Oasis 1"
 #endif
+/* Both stock profiles run on the same i.MX6SL stock hardware paths. */
+#define PWS_STOCK (PWS_PROFILE == 1 || PWS_PROFILE == 3)
 #if !defined(CONFIG_ARM) || defined(CONFIG_SMP) || PAGE_SHIFT != 12
 #error "Only UP ARM32 with 4 KiB pages is supported"
 #endif
@@ -72,6 +74,17 @@
  * port to a machine with another split gets a table that does not match the
  * plan it was checked against, with nothing to say so. */
 #define IDENTITY_SECTIONS (TARGET_IDENTITY_LIMIT>>20)
+/* Oasis 1 (profile 3) is 2G/2G: PAGE_OFFSET equals PHYS_OFFSET, so the
+ * kernel's own lowmem mapping is already one to one and identity_limit is the
+ * top of lowmem, above the module area. There the table is cleared only below
+ * the module area (the user half) and copied from it up, and the control
+ * page's section -- which lies in the copied lowmem part -- is rewritten with
+ * the identity attributes. docs/design/porting-to-other-models.md section 6. */
+#if PWS_PROFILE == 3
+#define PRIVATE_CLEARED_SECTIONS ((unsigned int)MODULES_VADDR>>20)
+#else
+#define PRIVATE_CLEARED_SECTIONS IDENTITY_SECTIONS
+#endif
 struct allocation { struct page *page; unsigned int order; };
 struct slot { unsigned int bytes, written, first, pages; u8 expected[32]; };
 struct store {
@@ -361,10 +374,15 @@ static int audit_plan(struct store *s)
         if(!pws_allocation_allowed(PHYS_OFFSET,TARGET_FOOTPRINT_END,
             s->slot[0].bytes,s->slot[2].bytes,owned_phys(s,i),
             PAGE_SIZE<<s->allocations[i].order))return -EUCLEAN;
-    for(i=0;i<IDENTITY_SECTIONS;++i) {
+    for(i=0;i<PRIVATE_CLEARED_SECTIONS;++i) {
         u32 expected=i==(owned_phys(s,s->control_first)>>20)?(i<<20|PW3_IDENTITY_SECTION):0;
         if(table[i]!=expected)return -EUCLEAN;
     }
+#if PWS_PROFILE == 3
+    i=owned_phys(s,s->control_first)>>20;
+    if(i<PRIVATE_CLEARED_SECTIONS || i>=IDENTITY_SECTIONS || table[i]!=(i<<20|PW3_IDENTITY_SECTION))
+        return -EUCLEAN;
+#endif
     for(i=0;i<PWS_SLOTS+1;++i) {
         unsigned int n=i<PWS_SLOTS?s->slot[i].pages+1:1;
         for(j=0;j<n;++j) {
@@ -414,15 +432,26 @@ static int prepare(struct store *s)
         preempt_enable();rc=-EOPNOTSUPP;goto fail;
     }
     current_pgd=phys_to_virt(pa);
+#if PWS_PROFILE == 3
+    for(i=0;i<PRIVATE_CLEARED_SECTIONS;++i)pgd[i]=0;
+    for(;i<4096;++i)pgd[i]=current_pgd[i];
+    pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|PW3_IDENTITY_SECTION;
+#else
     for(i=0;i<IDENTITY_SECTIONS;++i)pgd[i]=0;
     pgd[owned_phys(s,s->control_first)>>20]=(owned_phys(s,s->control_first)&0xfff00000u)|PW3_IDENTITY_SECTION;
     for(;i<4096;++i)pgd[i]=current_pgd[i];
+#endif
 #if PWS_PROFILE == 2
     if(plan_fault==4)pgd[0xc00]^=1;
     if(plan_fault==5)pgd[0x600]^=4;
 #endif
+#if PWS_PROFILE == 3
+    for(i=PRIVATE_CLEARED_SECTIONS;i<4096;++i)
+        if(pgd[i]!=current_pgd[i] && i!=owned_phys(s,s->control_first)>>20)break;
+#else
     for(i=IDENTITY_SECTIONS;i<4096;++i)
         if(pgd[i]!=current_pgd[i])break;
+#endif
     preempt_enable();
     if(i!=4096){rc=-EUCLEAN;goto fail;}
 #if PWS_PROFILE == 2
@@ -526,7 +555,17 @@ static int __init stage_init(void)
      * keep a second region, not a wider profile number -- and it should find
      * that out from this line rather than from a device that stops booting.
      * docs/design/porting-to-other-models.md section 6 says what it costs. */
+#if PWS_PROFILE == 3
+    /* Here the bound is the top of the 512 MiB lowmem, which this kernel maps
+     * one to one only because PAGE_OFFSET is the RAM base (checked at run time
+     * against PHYS_OFFSET below), and everything the module runs from is at or
+     * above the module area, which the table copies. */
+    BUILD_BUG_ON(PAGE_OFFSET!=0x80000000UL);
+    BUILD_BUG_ON(TARGET_IDENTITY_LIMIT!=PAGE_OFFSET+512u*1024u*1024u);
+    BUILD_BUG_ON(PRIVATE_CLEARED_SECTIONS>=(PAGE_OFFSET>>20));
+#else
     BUILD_BUG_ON(TARGET_IDENTITY_LIMIT>(unsigned int)MODULES_VADDR);
+#endif
     if(!PWS_PROFILE)return -EOPNOTSUPP;
 #if PWS_PROFILE == 1
     if(strcmp(u->release,"3.0.35-lab126") ||
@@ -534,6 +573,10 @@ static int __init stage_init(void)
        strcmp(u->machine,"armv7l") || PHYS_OFFSET!=0x80000000)return -ENOEXEC;
 #elif PWS_PROFILE == 2
     if(!strstr(u->release,"-pw3-core-smoke") || PHYS_OFFSET!=0x60000000)return -ENOEXEC;
+#elif PWS_PROFILE == 3
+    if(strcmp(u->release,"3.0.35-lab126") ||
+       strcmp(u->version,"#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023") ||
+       strcmp(u->machine,"armv7l") || PHYS_OFFSET!=0x80000000 || PHYS_OFFSET!=PAGE_OFFSET)return -ENOEXEC;
 #else
     (void)u;
 #endif

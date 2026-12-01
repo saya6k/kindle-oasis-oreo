@@ -22,6 +22,22 @@ const struct dd_profile dd_pw3_5_16_2_1_1 = {
     "/opt/ar6k/target/AR6003/hw2.1.1/bin/fw-4.bin",
     "3.0.35-lab126",
     "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023",
+    "ath6k/AR6003/hw2.1.1", "board.bin", "fw-4.bin", 2048,
+};
+
+/* Kindle Oasis 1 (Wario/duet), stock firmware 5.16.2.1.1. The command line is
+ * the stock kernel's built-in one (boot/profiles/duet-5.16.2.1.1.json), not yet
+ * compared with a running device's /proc/cmdline; a difference fails the
+ * identity check rather than booting. The BCM4343W's firmware and NVRAM are
+ * where the stock system keeps them, given the names brcmfmac asks for. */
+const struct dd_profile dd_duet_5_16_2_1_1 = {
+    "no_console_suspend log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M",
+    "/mnt/base-us",
+    "/opt/brcm_4343w/wifi/nvram/nvram.txt",
+    "/opt/brcm_4343w/wifi/firmware/fw_bcmdhd_sr.bin",
+    "3.0.35-lab126",
+    "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023",
+    "brcm", "brcmfmac43430-sdio.txt", "brcmfmac43430-sdio.bin", 0,
 };
 
 void dd_free(struct dd_buf *b) { free(b->data); b->data = NULL; b->size = b->cap = 0; }
@@ -498,18 +514,30 @@ int dd_archive(const char *root, const struct dd_profile *profile, const struct 
     if (dd_gzip_stored(envelope.data, envelope.size, &gz)) { fail(why, "out of memory"); goto done; }
     if (read_file(root, profile->wifi_board, 65536, &board, why) ||
         read_file(root, profile->wifi_firmware, 1u << 20, &firmware, why)) goto done;
-    if (board.size != 2048) { fail(why, "Wi-Fi calibration is not 2048 bytes"); goto done; }
+    if (profile->wifi_board_size ? board.size != profile->wifi_board_size : !board.size) {
+        fail(why, "Wi-Fi calibration is not %zu bytes", profile->wifi_board_size); goto done;
+    }
     if (append(&conf, build->preinit_conf, strlen(build->preinit_conf)) || storage_lines(root, profile, &conf, why)) {
         if (!why->text[0]) fail(why, "out of memory");
         goto done;
     }
     if (build->data_path && data_conf(root, profile, build, &data, why)) goto done;
-    static const char *const dirs[] = {"firmware", "firmware/image", "firmware/image/ath6k", "firmware/image/ath6k/AR6003",
-        "firmware/image/ath6k/AR6003/hw2.1.1", "firmware/image/epdc", "firmware/image/epdc/pw3"};
-    for (unsigned i = 0; i < sizeof(dirs) / sizeof(dirs[0]); ++i)
-        if (dd_newc(out, dirs[i], 0040700, NULL, 0)) goto oom;
-    if (dd_newc(out, "firmware/image/ath6k/AR6003/hw2.1.1/board.bin", 0100600, board.data, board.size) ||
-        dd_newc(out, "firmware/image/ath6k/AR6003/hw2.1.1/fw-4.bin", 0100600, firmware.data, firmware.size) ||
+    /* firmware, firmware/image, each level of the Wi-Fi directory, then the EPDC's. */
+    char dir[128], board_path[192], firmware_path[192];
+    if (dd_newc(out, "firmware", 0040700, NULL, 0) || dd_newc(out, "firmware/image", 0040700, NULL, 0)) goto oom;
+    snprintf(dir, sizeof(dir), "firmware/image/%s", profile->wifi_dir);
+    for (char *slash = dir + strlen("firmware/image/");; ++slash) {
+        if (*slash != '/' && *slash) continue;
+        const char saved = *slash;
+        *slash = 0;
+        if (dd_newc(out, dir, 0040700, NULL, 0)) goto oom;
+        if (!(*slash = saved)) break;
+    }
+    if (dd_newc(out, "firmware/image/epdc", 0040700, NULL, 0) || dd_newc(out, "firmware/image/epdc/pw3", 0040700, NULL, 0)) goto oom;
+    snprintf(board_path, sizeof(board_path), "%s/%s", dir, profile->wifi_board_name);
+    snprintf(firmware_path, sizeof(firmware_path), "%s/%s", dir, profile->wifi_firmware_name);
+    if (dd_newc(out, board_path, 0100600, board.data, board.size) ||
+        dd_newc(out, firmware_path, 0100600, firmware.data, firmware.size) ||
         dd_newc(out, "firmware/image/epdc/pw3/waveform.pw3.gz", 0100600, gz.data, gz.size) ||
         dd_newc(out, "pw3-preinit.conf", 0100400, conf.data, conf.size) ||
         (build->data_path && dd_newc(out, "pw3-testdata.conf", 0100400, data.data, data.size)) ||

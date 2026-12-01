@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PW3 (Oasis 1): a flat battery drawn for this port, 9%, charging (frameworks/base 0086 sizes it 30x14 dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="30dp"
+        android:height="14dp"
+        android:viewportWidth="51"
+        android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M1,3h45v18h-45z M3.5,5.5v13h40v-13z"/>
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M46,8.5h4v7h-4z"/>
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M5,7h3.3v10h-3.3z M27.5,4.5L19,13.2h5.5L22,19.5l8.5,-8.7H25z"/>
+</vector>

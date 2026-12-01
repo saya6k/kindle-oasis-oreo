@@ -113,6 +113,9 @@ def main():
     ap.add_argument('--data-format', type=int, required=True)
     ap.add_argument('--version', required=True)
     ap.add_argument('--output', type=Path, required=True)
+    # A smaller data image than the board's, for a user store with less room
+    # (the Oasis 1 test device); never larger, since the system is built for that one.
+    ap.add_argument('--data-bytes', type=int)
     a = ap.parse_args()
     if platform.node() != 'lima-pw3' or os.geteuid() == 0:
         sys.exit('Run as the builder in the build VM.')
@@ -127,7 +130,12 @@ def main():
     packed_system = a.output / ('readom-system-%s.img.zst' % a.version)
     packed_data = a.output / ('readom-data-%s.img.zst' % a.version)
     raw_data = a.output / ('readom-data-%s.img' % a.version)
-    empty_data_image(raw_data, data_bytes())
+    size = data_bytes()
+    if a.data_bytes is not None:
+        if not 256 << 20 <= a.data_bytes <= size or a.data_bytes % 4096:
+            sys.exit('--data-bytes must be 256 MiB to %d bytes, a whole number of 4 KiB blocks' % size)
+        size = a.data_bytes
+    empty_data_image(raw_data, size)
     compress(system, packed_system)
     compress(raw_data, packed_data)
     manifest = {

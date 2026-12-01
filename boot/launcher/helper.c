@@ -39,8 +39,32 @@
 #include "screen.h"
 #include "ReportArea.h"
 #endif
-#if CHECK_PROFILE != 1 && CHECK_PROFILE != 2
+#if CHECK_PROFILE != 1 && CHECK_PROFILE != 2 && CHECK_PROFILE != 3
 #error "Explicit stock or virtual profile required"
+#endif
+/* Profiles 1 (PW3) and 3 (Oasis 1) are both a stock Kindle kernel; they differ
+ * in which build of it and in the device data's paths. */
+#if CHECK_PROFILE == 3
+#define CHECK_STOCK 1
+#define STOCK_KERNEL_VERSION "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023"
+#define DD_PROFILE dd_duet_5_16_2_1_1
+/* The Oasis 1's own builds of the two stock binaries that differ from the
+ * PW3's (read from the device, 2026-11-28); /sbin/init and init.sh are the same. */
+#define STOCK_EIPS_SHA256 "12282d9521a64bee4eaf2ef37aefc89ebb1fec869ae9cb18be7ea8b963f2b546"
+#define STOCK_EIPS_BYTES 62176
+#define STOCK_INIT_EXE_SHA256 "61e51893b18512131109011ee23019849cd76196110d1d9612ad5581c563c3ba"
+#define STOCK_INIT_EXE_BYTES 111820
+#elif CHECK_PROFILE == 1
+#define CHECK_STOCK 1
+#define STOCK_KERNEL_VERSION "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023"
+#define DD_PROFILE dd_pw3_5_16_2_1_1
+#define STOCK_EIPS_SHA256 "73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae"
+#define STOCK_EIPS_BYTES 62176
+#define STOCK_INIT_EXE_SHA256 "9fcbbf735c2fd4d7758ebdbf836c79c61b405867d28d4488d09315f80e21d2cf"
+#define STOCK_INIT_EXE_BYTES 111824
+#else
+#define CHECK_STOCK 0
+#define DD_PROFILE dd_pw3_5_16_2_1_1
 #endif
 /* Where a run writes what it did. The launcher script is given the same two
  * strings (build_launcher.py), and this is the only place either is written
@@ -97,7 +121,7 @@ static struct screen screen; static char screen_dir[64]; static int screen_ready
  * itself nowhere at all. */
 static int show(enum pw3_screen id) {
     if (!screen_ready) return 0;
-#if CHECK_PROFILE == 1
+#if CHECK_STOCK
     /* These screens too, not only the installer's: a run that finds the
      * system in place draws one CHECK and then only these, so a finger that
      * was down at that one would leave the rest of the run untaken
@@ -156,7 +180,7 @@ static void cleanup(void) {
     if (!module_ok) fprintf(stderr,"First-kernel cleanup incomplete; normal restart clears remaining module\n");
     printf("PW3_FIRST_KERNEL_CLEANUP module_unloaded=%d original_boot_verified=%d root_readonly_verified=%d pm_restore_pending=%d\n",module_ok && !loaded && present()==0,original_boot(),root_readonly(),pm_test_changed);
     fflush(stdout);fsync(STDOUT_FILENO);
-#if defined(PW3_INSTALLER) && CHECK_PROFILE == 1
+#if defined(PW3_INSTALLER) && CHECK_STOCK
     /* A run that stopped with its reason on the screen keeps it there until
      * the reader taps (kindle.h): the launcher that started this script paints
      * the library over the screen about a second after the script exits. After
@@ -226,16 +250,16 @@ static int exact_file(const char *path, const char *expected, size_t bytes) {
     return total == bytes && !strcmp(hex, expected);
 }
 static int original_boot(void) {
-#if CHECK_PROFILE == 1
+#if CHECK_STOCK
     return exact_file("/sbin/init", "ad624cbad3090bf15e65c8420a4e451ee10fd067a40b1bfe662965e82d932d0a", 1360) &&
         exact_file("/etc/upstart/init.sh", "ad624cbad3090bf15e65c8420a4e451ee10fd067a40b1bfe662965e82d932d0a", 1360) &&
-        exact_file("/sbin/init.exe", "9fcbbf735c2fd4d7758ebdbf836c79c61b405867d28d4488d09315f80e21d2cf", 111824);
+        exact_file("/sbin/init.exe", STOCK_INIT_EXE_SHA256, STOCK_INIT_EXE_BYTES);
 #else
     return 1;
 #endif
 }
 static int root_readonly(void) {
-#if CHECK_PROFILE == 1
+#if CHECK_STOCK
     FILE *stream = fopen("/proc/mounts", "r");
     if (!stream) return 0;
     char line[1024], from[256], target[256], type[64], options[256]; int seen = 0, ro = 0;
@@ -251,7 +275,7 @@ static int root_readonly(void) {
 }
 #ifndef PW3_INSTALLER   /* the installer's builds show screen.h's screens */
 static void display(const char *message) {
-#if CHECK_PROFILE == 1
+#if CHECK_STOCK
     pid_t pid = fork(); require(pid >= 0, "display_fork");
     if (!pid) { execl("/usr/sbin/eips", "/usr/sbin/eips", "1", "1", message, (char *)NULL); _exit(127); }
     int status; pid_t got;
@@ -534,7 +558,7 @@ static void install_prepare(void) {
      * that a Kindle this release cannot be installed on is told so rather than
      * having a lock file left on its user store. */
     struct dd_why why = {{0}, 0};
-    if (dd_device_matches("/", &dd_pw3_5_16_2_1_1, &why)) {
+    if (dd_device_matches("/", &DD_PROFILE, &why)) {
         fprintf(stderr, "PW3_DEVICE_DATA %s\n", why.text);
         stop_now(why.other_device ? PW3_SCREEN_E101 : PW3_SCREEN_STOPPED);
     }
@@ -589,7 +613,7 @@ int main(int argc, char **argv) {
      * nothing else: no folder, no module, no lock. A build that draws no
      * installer screens has nothing to hold and answers at once. */
     if (argc == 2 && !strcmp(argv[1], "--hold-screen")) {
-#if defined(PW3_INSTALLER) && CHECK_PROFILE == 1
+#if defined(PW3_INSTALLER) && CHECK_STOCK
         signal(SIGTERM, notice); signal(SIGINT, notice); signal(SIGHUP, notice);
         kindle_hold_screen(&terminated);
 #endif
@@ -633,14 +657,14 @@ int main(int argc, char **argv) {
     save_android_report(previous_found, previous_boot);
 #endif
     struct utsname u; require(uname(&u) == 0, "uname");
-#if CHECK_PROFILE == 1
+#if CHECK_STOCK
     /* The display before the kernel it belongs to: every screen this program can
      * show goes through /usr/sbin/eips, so its identity is what makes a screen
      * trustworthy, and it is checked first. Nothing can be drawn when it fails,
      * and the launcher's own fallback line checks the same hash and stays quiet
      * too, so this one exits 1 -- 3 would tell the launcher a reason is on the
      * screen when none is. */
-    if (!exact_file("/usr/sbin/eips", "73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae", 62176)) {
+    if (!exact_file("/usr/sbin/eips", STOCK_EIPS_SHA256, STOCK_EIPS_BYTES)) {
         fprintf(stderr, "PW3_FIRST_KERNEL_CHECK_FAIL check=display_identity errno=%d checks=%u\n", errno, ++checks);
         exit(1);
     }
@@ -655,8 +679,8 @@ int main(int argc, char **argv) {
 #ifdef PW3_INSTALLER
     open_screens();
 #endif
-#if CHECK_PROFILE == 1
-    if (strcmp(u.release, "3.0.35-lab126") || strcmp(u.version, "#8 PREEMPT Tue Aug 1 12:49:59 UTC 2023") ||
+#if CHECK_STOCK
+    if (strcmp(u.release, "3.0.35-lab126") || strcmp(u.version, STOCK_KERNEL_VERSION) ||
         strcmp(u.machine, "armv7l")) {
         fprintf(stderr, "PW3_FIRST_KERNEL_CHECK_FAIL check=stock_profile errno=%d checks=%u\n", errno, ++checks);
         /* Not this Kindle, or not this firmware: the same answer the device data
@@ -746,12 +770,12 @@ int main(int argc, char **argv) {
      * then the ATAGs that name the whole initramfs. */
     static const struct dd_build build = {BUILD_CMDLINE, BUILD_PREINIT_CONF, BUILD_DATA_PATH, BUILD_DATA_SIZE};
     struct dd_buf archive = {0}, atags = {0}; struct dd_why why = {{0}, 0};
-    if (dd_archive("/", &dd_pw3_5_16_2_1_1, &build, &archive, &why)) { device_data_failed(&why, "device_archive"); }
+    if (dd_archive("/", &DD_PROFILE, &build, &archive, &why)) { device_data_failed(&why, "device_archive"); }
     static const unsigned char zeros[4];
     const uint32_t padding = (4u - PUBLIC_INITRAMFS_BYTES % 4u) % 4u;
     require(archive.size <= 16u << 20, "device_archive_size");
     const uint32_t initramfs_bytes = PUBLIC_INITRAMFS_BYTES + padding + (uint32_t)archive.size;
-    if (dd_atags("/", &dd_pw3_5_16_2_1_1, BUILD_CMDLINE, INITRD_START, initramfs_bytes, &atags, &why)) { device_data_failed(&why, "device_atags"); }
+    if (dd_atags("/", &DD_PROFILE, BUILD_CMDLINE, INITRD_START, initramfs_bytes, &atags, &why)) { device_data_failed(&why, "device_atags"); }
     const struct piece slots[PWS_SLOTS][3] = {
         {{kernel_payload, KERNEL_BYTES}},
         {{atags.data, (uint32_t)atags.size}},

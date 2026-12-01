@@ -119,6 +119,53 @@ make -C "$SOURCE_ROOT" O="$OUTPUT_ROOT" INSTALL_MOD_PATH="$module_stage" modules
   > "/mnt/build-share/logs/$PROFILE-modules-install.log" 2>&1
 kernel_release=$(cat "$OUTPUT_ROOT/include/config/kernel.release")
 cp "$OUTPUT_ROOT/include/config/kernel.release" "$ARTIFACT_ROOT/kernel.release"
+# Oasis 1's Wi-Fi (BCM4343W) has no driver in this kernel tree that it can use;
+# the backported 4.4 wireless stack is built against this very kernel and its
+# modules go into the same archive, under updates/ (config/models/duet.config).
+if [[ "$MODEL" == duet && "$PROFILE" == android-core ]]; then
+  BACKPORTS_ARCHIVE=/mnt/build-share/backports/backports-4.4.2-1.tar.xz
+  python3 - "$BACKPORTS_ARCHIVE" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+lock = json.loads(Path('/mnt/port/source-lock.json').read_text())['wifi_backports']
+if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != lock['archive_sha256']:
+    raise SystemExit('Source checksum mismatch: ' + sys.argv[1])
+PY
+  backports_root="$BUILD_ROOT/backports-duet"
+  rm -rf "$backports_root"
+  mkdir -p "$backports_root"
+  tar --no-same-owner -xJf "$BACKPORTS_ARCHIVE" -C "$backports_root" --strip-components=1
+  git -C "$backports_root" init -q
+  python3 /mnt/port/tools/apply-patch-series.py "$backports_root" /mnt/port/patches/backports-4.4.2/*.patch
+  make -C "$backports_root" KLIB_BUILD="$OUTPUT_ROOT" KLIB="$SOURCE_ROOT" defconfig-brcmfmac \
+    > /mnt/build-share/logs/$PROFILE-backports-configure.log 2>&1
+  make -C "$backports_root" KLIB_BUILD="$OUTPUT_ROOT" KLIB="$SOURCE_ROOT" -j6 \
+    2>&1 | tee /mnt/build-share/logs/$PROFILE-backports-build.log
+  updates="$module_stage/lib/modules/$kernel_release/updates"
+  mkdir -p "$updates"
+  for module in compat/compat.ko net/wireless/cfg80211.ko \
+                drivers/net/wireless/brcm80211/brcmutil/brcmutil.ko \
+                drivers/net/wireless/brcm80211/brcmfmac/brcmfmac.ko; do
+    cp "$backports_root/$module" "$updates/"
+  done
+  depmod -b "$module_stage" "$kernel_release"
+  # The relocation receipt covers every module the archive carries, these too.
+  python3 /mnt/port/tools/check-module-relocations.py "$updates" arm-linux-gnueabi-readelf \
+    > "$BUILD_ROOT/backports-relocations.json"
+  python3 - "$ARTIFACT_ROOT/module-relocations.json" "$BUILD_ROOT/backports-relocations.json" <<'PY'
+import json, sys
+from pathlib import Path
+receipt = json.loads(Path(sys.argv[1]).read_text())
+for item in json.loads(Path(sys.argv[2]).read_text())['modules']:
+    item['module'] = 'updates/' + item['module']
+    receipt['modules'].append(item)
+Path(sys.argv[1]).write_text(json.dumps(receipt, indent=2) + '\n')
+PY
+  # And the exported-symbol table: what these modules export is named after the
+  # path they are installed at, as the kernel's own modules are.
+  awk -v OFS='\t' '{n=split($3,p,"/"); $3="updates/" p[n]; print}' "$backports_root/Module.symvers" \
+    >> "$ARTIFACT_ROOT/Module.symvers"
+fi
 rm -f "$module_stage/lib/modules/$kernel_release/build" "$module_stage/lib/modules/$kernel_release/source"
 tar -czf "$ARTIFACT_ROOT/modules.tar.gz" -C "$module_stage" lib
 python3 - "$PROFILE" "$ARTIFACT_ROOT" "${patch_files[@]}" <<'PY'

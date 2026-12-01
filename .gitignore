@@ -54,3 +54,6 @@ userdata.img
 # tools/fetch-prebuilts.py (list: device/amazon/pw3/apps/prebuilts.json).
 *.apk
 .fetch-*
+
+# RIDI's font is not part of this repository; see device/amazon/pw3/fonts/RIDIBATANG.md.
+/device/amazon/pw3/fonts/RIDIBatang.otf

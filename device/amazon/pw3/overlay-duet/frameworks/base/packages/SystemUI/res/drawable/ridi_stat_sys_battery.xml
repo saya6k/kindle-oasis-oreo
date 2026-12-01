@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status bar battery for the Oasis 1 (frameworks/base 0086 looks it up by
+     this name). Drawn for this port; the levels at which it changes are RIDI
+     PAPER PRO's. -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="9" android:drawable="@drawable/pw3_stat_sys_battery_9" />
+    <item android:maxLevel="15" android:drawable="@drawable/pw3_stat_sys_battery_15" />
+    <item android:maxLevel="28" android:drawable="@drawable/pw3_stat_sys_battery_28" />
+    <item android:maxLevel="43" android:drawable="@drawable/pw3_stat_sys_battery_43" />
+    <item android:maxLevel="57" android:drawable="@drawable/pw3_stat_sys_battery_57" />
+    <item android:maxLevel="71" android:drawable="@drawable/pw3_stat_sys_battery_71" />
+    <item android:maxLevel="85" android:drawable="@drawable/pw3_stat_sys_battery_85" />
+    <item android:maxLevel="100" android:drawable="@drawable/pw3_stat_sys_battery_100" />
+</level-list>

@@ -54,6 +54,9 @@
 
 #ifndef KERNEL_RELEASE /* overridden only for the emulator self-test */
 #define KERNEL_RELEASE "3.0.35-lab126-pw3-android81"
+/* The Oasis 1's kernel (config/models/duet.config): the same Wario PMIC and
+ * EPDC, the same stock suspend path behind the handover. */
+#define KERNEL_RELEASE_DUET "3.0.35-lab126-duet-android81"
 #endif
 #define REAL_ENTRY "/pw3-testfile-init.real"
 #define REAL_ARGV0 "/pw3-testfile-init"
@@ -483,7 +486,7 @@ int main(int argc, char **argv, char **envp)
 	uname(&u);
 	P("BEGIN release=%s uptime=%.2f mounts=%d%d%d", u.release, now(), mp, ms, md);
 
-	if (!strcmp(u.release, KERNEL_RELEASE) && mp && ms && md) {
+	if ((!strcmp(u.release, KERNEL_RELEASE) || !strcmp(u.release, KERNEL_RELEASE_DUET)) && mp && ms && md) {
 		pid_t child = fork();
 		if (!child) _exit(work());
 		double end = now() + 75;

@@ -1,0 +1,20 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] compat: do not define clk_enable/clk_disable where the platform has them
+
+backports' compat-3.6.c defines no-op clk_enable() and clk_disable() for every
+kernel without CONFIG_COMMON_CLK. A 3.0 i.MX kernel has no common clock
+framework but does have the platform clock API (CONFIG_HAVE_CLK, exported from
+arch/arm/plat-mxc/clock.c), so compat.ko would export the same two symbols as
+the kernel and fail to load ("exports duplicate symbol"). Only define the stubs
+where the kernel has no clock API at all.
+
+--- a/compat/compat-3.6.c
++++ b/compat/compat-3.6.c
+@@ -150,6 +150,6 @@
+ 
+ /* whoopsie ! */
+-#ifndef CONFIG_COMMON_CLK
++#if !defined(CONFIG_COMMON_CLK) && !defined(CONFIG_HAVE_CLK)
+ int clk_enable(struct clk *clk)
+ {
+ 	return 0;

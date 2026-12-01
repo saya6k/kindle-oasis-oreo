@@ -61,9 +61,19 @@ def main():
                 raise RuntimeError(
                     'logs/aosp-system-job.json is not the receipt of this ' + name +
                     '; start the build with tools/run-aosp-build-job.sh')
-        converter = Path('/home/builder/pw3-preinit-check/format-tools/simg2img')
-        if sha(converter) != '2fe2432c68f0f864b4a952211ac46b19254a54e30a0e70406af157196a21a460':
-            raise RuntimeError('Unverified sparse-image converter')
+        if platform.machine() == 'x86_64':
+            # On an x86-64 Linux host the build's own host tools run natively:
+            # this tree's simg2img, compiled from the pinned AOSP sources by the
+            # build this export belongs to. The pinned hash below is of the
+            # ARM64 VM's separately built converter, which a host like this does
+            # not have.
+            converter = source / 'out/host/linux-x86/bin/simg2img'
+            if not converter.is_file():
+                raise RuntimeError('This tree has no host simg2img; build it first')
+        else:
+            converter = Path('/home/builder/pw3-preinit-check/format-tools/simg2img')
+            if sha(converter) != '2fe2432c68f0f864b4a952211ac46b19254a54e30a0e70406af157196a21a460':
+                raise RuntimeError('Unverified sparse-image converter')
         spec = importlib.util.spec_from_file_location('pw3_pack', port / 'tools/preinit-pack/pack.py')
         pack = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = pack
@@ -86,7 +96,9 @@ def main():
                 raise RuntimeError('Missing platform keyboard file: ' + name)
         component = source / 'vendor/amazon/pw3-hardware'
         manifest = json.loads((component / 'component-manifest.json').read_text())
-        kernel_hash = sha(share / 'android-core-kernel/build-result.json')
+        # The kernel of the model this image was staged for (tools/build-kernel.sh names its output).
+        model = os.environ.get('PW3_KERNEL_MODEL', 'pw3')
+        kernel_hash = sha(share / ('android-core-kernel' + ('' if model == 'pw3' else '-' + model)) / 'build-result.json')
         if manifest['build_receipt_sha256'] != kernel_hash:
             raise RuntimeError('The image component uses a different kernel build')
         spec = importlib.util.spec_from_file_location(

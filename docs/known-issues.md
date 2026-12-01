@@ -239,7 +239,9 @@ if (signatureCheckPs.sharedUser != null) {
 
 而进这条分支的前提是 `compareSignatures(...) != SIGNATURE_MATCH`——**只有换密钥才会不匹配**。指纹变化（每次升级都变）根本走不到这里：签名校验通过，既不抛异常，也不会有包被判定不存在。所以这 20 秒只在换密钥的那一次付。
 
-**会看到什么**：那一次开机比平常多约 20 秒；系统设置回到默认（亮度、输入法选择、下载记录、用户词典这些），**使用者自己装的应用和书不受影响**。
+**会看到什么**：那一次开机比平常多约 20 秒；系统设置回到默认（亮度、输入法选择、下载记录、用户词典这些），**使用者自己装的应用和书，数据还在，权限却没了**（见下）。
+
+**使用者自己装的应用会丢权限**（2026-12-01 在 Oasis 1 上实测：`test-keys` 的 userdebug 换成用构建者自己密钥签名的 `user` 版）：所有第三方应用只剩带 gid 的安装权限（`INTERNET`、`BLUETOOTH`）和应用自己定义的权限；框架的其他普通权限（如 `ACCESS_NETWORK_STATE`）和使用者授予过的运行时权限全没了。这些权限由 `android` 定义，它的记录刚被重建，而没有变化的应用不会再被授予一次。开机就查网络的应用一启动就崩：`SecurityException: ... has android.permission.ACCESS_NETWORK_STATE`（教保 eBook 在 `Application.onCreate`，阿拉丁在 `MainActivity.onCreate`）。**用各应用自己的 APK 覆盖安装一次**（`pm path` 取出后 `adb install -r`，分包应用用 `adb install-multiple -r`）就重新授予了，数据和登录都保留；运行时权限会再问一次。
 
 **里面发生了什么**（2026-10-22 在设备上取到的证据：一台由 `test-keys` 构建生成过数据的设备，升到发行密钥签名的构建）：
 

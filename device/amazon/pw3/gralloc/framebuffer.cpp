@@ -15,7 +15,10 @@
 #include <hardware/fb.h>
 #include <log/log.h>
 #include <cutils/properties.h>
+#include <algorithm>
 #include <atomic>
+#include <dirent.h>
+#include <string>
 #include <cerrno>
 #include <climits>
 #include <ctime>
@@ -27,6 +30,7 @@
 #include <pthread.h>
 #include <stdexcept>
 #include <sys/mman.h>
+#include <sys/system_properties.h>
 #include <vector>
 
 namespace {
@@ -42,8 +46,12 @@ struct Device {
     // Guards the panel, the framebuffer pixels and everything below.
     pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
     pthread_cond_t wake{};
-    pthread_t settleThread{};
-    bool wakeReady = false, settleStarted = false, stopping = false;
+    pthread_t settleThread{}, refreshThread{}, shutdownThread{};
+    bool wakeReady = false, settleStarted = false, refreshStarted = false, shutdownStarted = false,
+         stopping = false;
+    // A repaint of the whole screen someone asked for (refreshLoop), made by the
+    // settle thread once the panel is idle.
+    bool refresh = false;
     // marker: the last update sent. finished: every update up to this one has
     // left the panel; the settle thread follows the driver. Equal: the panel is idle.
     uint32_t marker = 0, finished = 0;
@@ -68,15 +76,21 @@ struct Device {
     // losing or has lost power, and an update must not be sent at all -- the
     // picture is meant to stay, and the screen is repainted on the way back up.
     bool asleep = false;
+    // The shutdown picture is on the panel (shutdownLoop): nothing may replace it
+    // before the power goes, and nothing after it comes back up in this process.
+    bool halted = false;
     uint64_t presents = 0, sent[4] = {}, settles = 0, failures = 0, prepareUs = 0, sendUs = 0, changedPixels = 0,
              replacedAreas = 0, recoveries = 0;
     std::atomic<unsigned> reportedErrors{0};
     bool reportedFirst = false;
     ~Device() {
-        if (settleStarted) {
+        if (settleStarted || refreshStarted || shutdownStarted) {
             pthread_mutex_lock(&lock); stopping = true; pthread_cond_broadcast(&wake); pthread_mutex_unlock(&lock);
-            pthread_join(settleThread, nullptr);
         }
+        if (settleStarted) pthread_join(settleThread, nullptr);
+        // Up to one wait period (refreshLoop) to notice.
+        if (refreshStarted) pthread_join(refreshThread, nullptr);
+        if (shutdownStarted) pthread_join(shutdownThread, nullptr);
         if (wakeReady) pthread_cond_destroy(&wake);
         pthread_mutex_destroy(&lock);
         if (pixels) munmap(pixels, mapped);
@@ -180,6 +194,7 @@ int send(Device* d, const pw3::PanelUpdate& plan) {
 }
 // Caller holds the lock.
 int presentLocked(Device* d, const pw3::Rect* damage, size_t count) {
+    if (d->halted) return 0;
     if ((d->presents++ & 15) == 0) readPolicy(d);
     // A frame is being drawn, so the panel has power: whatever the sleep path
     // left behind is over, and a repaint owed from before this frame is this
@@ -269,6 +284,45 @@ void recoverLocked(Device* d) {
     d->lastUpdateNs = nanoseconds();
     pthread_cond_broadcast(&d->wake);
 }
+// One GC16 of the whole screen because the reader asked for it: both page keys
+// (frameworks/base 0077). Unlike recoverLocked() the picture is known; what
+// goes is the trace the non-clearing waveforms left of earlier ones.
+//
+// Caller holds the lock.
+void refreshLocked(Device* d) {
+    pw3::PanelUpdate update{};
+    d->refresh = false;
+    if (d->asleep) return;
+    d->recover = false;
+    d->panel->repaint(visiblePixels(d), d->fixed.line_length, &update);
+    if (send(d, update)) { ++d->failures; d->panel->invalidate(); }
+    d->lastUpdateNs = nanoseconds();
+    pthread_cond_broadcast(&d->wake);
+}
+// Waits for debug.pw3.epdc.refresh to change rather than reading it per frame:
+// the request has to work on a screen nothing is drawing on. The property must
+// exist (the product sets it to 0); without it there is nothing to wait on.
+void* refreshLoop(void* pointer) {
+    auto* d = static_cast<Device*>(pointer);
+    const prop_info* info = __system_property_find("debug.pw3.epdc.refresh");
+    if (!info) { ALOGW("debug.pw3.epdc.refresh is not set: no repaint on request"); return nullptr; }
+    uint32_t serial = 0;
+    __system_property_read_callback(info, [](void* cookie, const char*, const char*, uint32_t now) {
+        *static_cast<uint32_t*>(cookie) = now;
+    }, &serial);
+    // Only how soon closing the device is noticed.
+    const timespec period{5, 0};
+    for (;;) {
+        uint32_t next = serial;
+        const bool changed = __system_property_wait(info, serial, &next, &period);
+        Hold hold(&d->lock);
+        if (d->stopping) return nullptr;
+        if (!changed) continue;
+        serial = next;
+        d->refresh = true;
+        pthread_cond_broadcast(&d->wake);
+    }
+}
 void* settleLoop(void* pointer) {
     auto* d = static_cast<Device*>(pointer);
     pthread_mutex_lock(&d->lock);
@@ -299,7 +353,7 @@ void* settleLoop(void* pointer) {
             if (d->finished == d->marker) pthread_cond_broadcast(&d->wake);  // opsSleep may be waiting
             continue;
         }
-        if (!d->panel->pending() && !d->recover) { pthread_cond_wait(&d->wake, &d->lock); continue; }
+        if (!d->panel->pending() && !d->recover && !d->refresh) { pthread_cond_wait(&d->wake, &d->lock); continue; }
         const int64_t due = d->lastUpdateNs + d->settleNs;
         if (nanoseconds() < due) {
             const timespec until{time_t(due / 1000000000), long(due % 1000000000)};
@@ -311,7 +365,7 @@ void* settleLoop(void* pointer) {
         // reads the pixels when it starts an update. The same wait serves the
         // repaint, which gives a frame that is on its way the chance to do it
         // instead, in its own waveform and without a second flash.
-        if (d->recover) recoverLocked(d); else settleLocked(d);
+        if (d->refresh) refreshLocked(d); else if (d->recover) recoverLocked(d); else settleLocked(d);
     }
     pthread_mutex_unlock(&d->lock);
     return nullptr;
@@ -397,6 +451,25 @@ bool placeSleepLine(pw3::SleepText* text, bool chinese, int width, int height) {
     const auto pieces = pw3::sleepLine(chinese, clock ? &local : nullptr, batteryPercent());
     return !pieces.empty() && text->place(pieces, width / 2, 10, width, height);
 }
+// The device's own sleep pictures, one after another: the Oasis 1's, converted
+// from its Kindle system after boot (kindle-assets/kindle_assets.cpp). None
+// there, or none of the panel's size: the image's own picture.
+FILE* ownSleepPicture(int width, int height) {
+    static unsigned next = 0;
+    const char* const dir = "/data/vendor/pw3-sleep";
+    std::vector<std::string> names;
+    if (DIR* d = opendir(dir)) {
+        while (dirent* e = readdir(d)) {
+            const std::string n = e->d_name;
+            if (n.size() > 4 && n.compare(n.size() - 4, 4, ".pgm") == 0) names.push_back(n);
+        }
+        closedir(d);
+    }
+    if (names.empty()) return nullptr;
+    std::sort(names.begin(), names.end());
+    const std::string path = std::string(dir) + "/" + names[next++ % names.size()];
+    return pw3::openPicture(path.c_str(), width, height);
+}
 // Before the panel is powered down: the sleep picture, all of the screen with
 // GC16 (GL16 would leave the page faintly inside it), then the waveform ends.
 // An e-ink panel keeps what it shows: without it, the page would stay on the
@@ -405,39 +478,28 @@ bool placeSleepLine(pw3::SleepText* text, bool chinese, int width, int height) {
 // panel state then holds the picture, so the first frame after waking changes
 // only what differs from it. Without a picture, only the grey levels of what
 // is still in its first pass are shown.
-void opsSleep(framebuffer_device_t* api) {
-    Device* d = device(api);
-    Hold hold(&d->lock);
-    // From here until the first frame after waking, nothing else may update the
-    // panel: the caller powers it down as soon as this returns, and a picture
-    // whose update is cut off by that is the one thing a repaint cannot help --
-    // the screen is repainted on the way back up, by SurfaceFlinger's own
-    // complete frame.
-    d->asleep = true;
-    d->recover = false;
-    const bool chinese = chineseSystem();
-    FILE* picture = pw3::openPicture(chinese ? "/system/usr/share/pw3/sleep-zh.pgm" : "/system/usr/share/pw3/sleep-en.pgm",
-                                                               d->panel->width(), d->panel->height());
-    if (!picture) {
-        ALOGE("Sleep picture could not be opened");
-        settleLocked(d);
-        waitIdle(d);
-        return;
-    }
+// A picture of the panel's size, all of the screen with GC16 (GL16 would leave
+// the page faintly inside it), and the waveform waited for. The picture is read
+// and dithered row by row straight into the framebuffer (about 10 KB of memory,
+// not the 1.5 MB of a whole picture). The panel state then holds the picture, so
+// the first frame after it changes only what differs from it. Closes picture.
+//
+// Caller holds the lock.
+void showPictureLocked(Device* d, FILE* picture, bool line, const char* what) {
     // The driver reads the framebuffer when an update starts: nothing may still be queued.
     waitIdle(d);
     const int w = d->panel->width(), h = d->panel->height();
     bool complete = false;
     try {
         pw3::SleepText text;
-        const bool line = placeSleepLine(&text, chinese, w, h);
+        const bool placed = line && placeSleepLine(&text, chineseSystem(), w, h);
         pw3::Dither dither(w, d->panel->policy().contrast);
         std::vector<uint8_t> row(static_cast<size_t>(w));
         complete = true;
         for (int y = 0; y < h && complete; ++y) {
             complete = fread(row.data(), 1, row.size(), picture) == row.size();
             if (!complete) break;
-            if (line) text.row(y, row.data(), w, 90);
+            if (placed) text.row(y, row.data(), w, 90);
             dither.row(row.data(), visiblePixels(d) + size_t(y) * d->fixed.line_length);
         }
     } catch (const std::exception&) {
@@ -446,16 +508,89 @@ void opsSleep(framebuffer_device_t* api) {
     fclose(picture);
     if (!complete) {
         // Part of a picture may be in the framebuffer, not on the panel: repaint all of it next time.
-        ALOGE("Sleep picture could not be read");
+        ALOGE("%s picture could not be read", what);
         d->panel->invalidate();
         return;
     }
     const int rc = send(d, {pw3::Rect{0, 0, w, h}, pw3::Waveform::Gc16, true});
-    if (rc) { ++d->failures; d->panel->invalidate(); ALOGE("Sleep picture update failed: %d", rc); return; }
+    if (rc) { ++d->failures; d->panel->invalidate(); ALOGE("%s picture update failed: %d", what, rc); return; }
     d->panel->assumeShown(visiblePixels(d), d->fixed.line_length);
     d->lastUpdateNs = nanoseconds();
     pthread_cond_broadcast(&d->wake);
     waitIdle(d);
+}
+// Before the panel is powered down: the sleep picture. An e-ink panel keeps what
+// it shows: without it, the page would stay on the screen. Without a picture,
+// only the grey levels of what is still in its first pass are shown.
+void opsSleep(framebuffer_device_t* api) {
+    Device* d = device(api);
+    Hold hold(&d->lock);
+    // The shutdown picture stays (shutdownLoop).
+    if (d->halted) return;
+    // From here until the first frame after waking, nothing else may update the
+    // panel: the caller powers it down as soon as this returns, and a picture
+    // whose update is cut off by that is the one thing a repaint cannot help --
+    // the screen is repainted on the way back up, by SurfaceFlinger's own
+    // complete frame.
+    d->asleep = true;
+    d->recover = false;
+    FILE* picture = ownSleepPicture(d->panel->width(), d->panel->height());
+    if (!picture)
+        picture = pw3::openPicture(chineseSystem() ? "/system/usr/share/pw3/sleep-zh.pgm" : "/system/usr/share/pw3/sleep-en.pgm",
+                                   d->panel->width(), d->panel->height());
+    if (!picture) {
+        ALOGE("Sleep picture could not be opened");
+        settleLocked(d);
+        waitIdle(d);
+        return;
+    }
+    showPictureLocked(d, picture, true, "Sleep");
+}
+// The Oasis 1 powers off with the picture its Kindle system shows then, as it
+// stays on the e-ink panel: ShutdownThread (frameworks/base 0092) sets
+// debug.pw3.epdc.shutdown to "off", or to "battery" when the battery is empty,
+// as soon as a power-off begins. The pictures are the device's own, converted
+// after boot (kindle-assets); without them, a sleep picture. Nothing is drawn
+// after it: the shutdown dialog that follows would only replace it. A restart
+// leaves the property alone and the screen as it is.
+void* shutdownLoop(void* pointer) {
+    auto* d = static_cast<Device*>(pointer);
+    const prop_info* info = __system_property_find("debug.pw3.epdc.shutdown");
+    if (!info) return nullptr;
+    uint32_t serial = 0;
+    __system_property_read_callback(info, [](void* cookie, const char*, const char*, uint32_t now) {
+        *static_cast<uint32_t*>(cookie) = now;
+    }, &serial);
+    // Only how soon closing the device is noticed.
+    const timespec period{5, 0};
+    for (;;) {
+        uint32_t next = serial;
+        const bool changed = __system_property_wait(info, serial, &next, &period);
+        {
+            Hold hold(&d->lock);
+            if (d->stopping) return nullptr;
+        }
+        if (!changed) continue;
+        serial = next;
+        char kind[PROPERTY_VALUE_MAX];
+        property_get("debug.pw3.epdc.shutdown", kind, "");
+        if (strcmp(kind, "off") && strcmp(kind, "battery")) continue;
+        Hold hold(&d->lock);
+        if (d->halted) return nullptr;
+        const int w = d->panel->width(), h = d->panel->height();
+        const std::string path = std::string("/data/vendor/pw3-sleep/power/") + kind + ".pgm";
+        FILE* picture = pw3::openPicture(path.c_str(), w, h);
+        if (!picture) picture = ownSleepPicture(w, h);
+        if (!picture)
+            picture = pw3::openPicture(chineseSystem() ? "/system/usr/share/pw3/sleep-zh.pgm" : "/system/usr/share/pw3/sleep-en.pgm", w, h);
+        d->halted = true;
+        d->asleep = true;
+        d->recover = false;
+        d->refresh = false;
+        if (picture) showPictureLocked(d, picture, false, "Shutdown");
+        else ALOGE("Shutdown picture could not be opened");
+        return nullptr;
+    }
 }
 void opsDescribe(framebuffer_device_t* api, char* text, int size) {
     Device* d = device(api);
@@ -549,6 +684,12 @@ int fb_device_open(const hw_module_t* module, const char* name, hw_device_t** ou
     pthread_condattr_destroy(&options);
     if (!rc) { rc = pthread_create(&d->settleThread, nullptr, settleLoop, d.get()); d->settleStarted = !rc; }
     if (rc) return failure("settle-thread", -rc);
+    // Without it the screen works as before, only without the repaint on request.
+    if (!pthread_create(&d->refreshThread, nullptr, refreshLoop, d.get())) d->refreshStarted = true;
+    else ALOGW("no refresh thread: no repaint on request");
+    // Without it the device powers off showing whatever was on the screen.
+    if (!pthread_create(&d->shutdownThread, nullptr, shutdownLoop, d.get())) d->shutdownStarted = true;
+    else ALOGW("no shutdown thread: no shutdown picture");
     d->api.common.tag = HARDWARE_DEVICE_TAG;
     d->api.common.version = 0;
     d->api.common.module = const_cast<hw_module_t*>(module);

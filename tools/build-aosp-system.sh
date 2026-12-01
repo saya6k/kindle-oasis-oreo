@@ -96,6 +96,8 @@ bash /mnt/port/tools/provision-native-clang.sh
 bash /mnt/port/tools/prepare-aosp-device.sh
 src=/home/builder/android-src
 # out/.pw3-variant names the variant a tree belongs to; trees from before it were userdebug.
+# A freshly synchronized tree has no out/ yet.
+mkdir -p "$src/out"
 [[ -f "$src/out/.pw3-variant" ]] || echo userdebug > "$src/out/.pw3-variant"
 current=$(cat "$src/out/.pw3-variant")
 if [[ "$pw3_variant" != "$current" ]]; then

@@ -1,0 +1,69 @@
+{
+  "description": "Kindle Oasis (8th generation, Wario/duet board, machine 4091, 2G/2G) on stock firmware 5.16.2.1.1: the stock kernel the handoff module loads into, and the physical plan of the jump",
+  "supported_zh": "Kindle Oasis（第 8 代，2016 年款），固件 5.16.2.1.1",
+  "supported_en": "Kindle Oasis (8th generation, 2016), firmware 5.16.2.1.1",
+  "supported_why": "what the E101 screen tells someone whose Kindle this build refuses (installer/screens/render_screens.py). Amazon's own name for the model, not this project's \"PW3\": the person reading it knows what they bought, not what the board is called. The generation and the year are both there because the model number on the back is shared with the 2013 Paperwhite, and the firmware because the handover runs that kernel's own code (stock_kernel_why)",
+  "module_profile": 3,
+  "machine": 4091,
+  "boot_ram_base": "0x80000000",
+  "identity_limit": "0xa0000000",
+  "identity_limit_why": "the top of the 512 MiB lowmem. This kernel is 2G/2G, so PAGE_OFFSET (0x80000000) equals PHYS_OFFSET and its own lowmem mapping is one to one; the private table keeps it (copied from the module area up) and only rewrites the control page's section (stage.c PRIVATE_CLEARED_SECTIONS, docs/design/porting-to-other-models.md section 6)",
+  "cmdline_base": "no_console_suspend log_pos_goal=0x8fff0000 console=ttymxc0,115200 ro ip=off quiet video=mxcepdcfb:E60,bpp=8,x_mem=3M",
+  "cmdline_base_why": "the stock kernel's built-in CONFIG_CMDLINE (read from the device's own kernel image) without root= and rootwait, as for the PW3. NOT YET compared with a running device's /proc/cmdline: devicedata.c refuses to start if they differ, so a wrong value fails safe (E101) rather than booting with the wrong arguments",
+  "stock_kernel_release": "3.0.35-lab126",
+  "stock_kernel_version": "#6 PREEMPT Tue Aug 1 12:57:50 UTC 2023",
+  "stock_kernel_why": "the stock kernel this firmware ships, as /proc/version and uname report it. The handover runs that kernel's own pm_test_show and L2 cache functions and checks their bodies against stock_functions, so another build of it cannot be used; devicedata.c refuses it as another firmware and the screen says so (E101) rather than leaving someone to restart and tap again for ever",
+  "ram": [
+    [
+      "0x80000000",
+      "0x1f000000"
+    ],
+    [
+      "0x9f400000",
+      "0x00c00000"
+    ]
+  ],
+  "ram_why": "the two RAM banks the stock kernel reports (its ATAG_MEM tags as devicedata.c makes them, and /proc/iomem): it removes the 4 MiB e-ink work buffer at 0x9F000000 (CONFIG_FB_MXC_EINK_WORK_BUFFER_ADDR) from memory, so the 512 MiB is not one bank, and the plan requires each RAM range here to lie inside one of the device's banks (pw3_plan.c). Read from the device on 2026-11-28",
+  "forbidden": [
+    [
+      "0x88000000",
+      "0x18000000"
+    ]
+  ],
+  "forbidden_why": "payload destinations stay in the low 128 MiB, below anything the stock system may still have in use above it. It also keeps them clear of the Falcon BIOS and the e-ink work buffer this kernel reserves at 0x9F000000-0x9F610000",
+  "atag_kinds": [
+    "0x54410001",
+    "0x54410002",
+    "0x54410007",
+    "0x54410009",
+    "0x5441000b",
+    "0x5441000d",
+    "0x5441000f",
+    "0x54420005"
+  ],
+  "atag_kinds_why": "the PW3's list: the same Lab126 U-Boot 2009.08 builds the tags. NOT YET compared with a running device's /proc/atags; the module refuses any tag kind outside this list, so a wrong list fails safe",
+  "device_archive_max": 12582912,
+  "footprint_profile": "duet",
+  "module_kernel_source": "/home/builder/pw3-build/linux-stock",
+  "module_kernel_output": "/home/builder/loader-candidate-kernel-out-duet",
+  "module_kernel_output_why": "the published 3.0.35 tree configured with the device kernel's own /proc/config.gz (identical but for CONFIG_FB_MXC_EINK_REAGL, which the published tree does not have), so the module's vermagic is the stock one. The published tree does not rebuild the stock binary (function addresses differ), which is why stock_functions come from the device's image and not from this build",
+  "stock_functions": {
+    "pm_test_show": {
+      "bytes": 124,
+      "sha256": "44aafef0530b7b98bd6b55007b767d5b60767edcf4a375410fc5294b6477577e"
+    },
+    "l2x0_flush_all": {
+      "bytes": 116,
+      "sha256": "d00f39406620a1d779e7003b09640a4336dfa3d68b07f094cb40aa26646bafdb"
+    },
+    "l2x0_disable": {
+      "bytes": 124,
+      "sha256": "983713530b1ff108e0841a83d9c663b4a84d7e9dae31ff5183164a9a0b2e57f2"
+    },
+    "l2x0_inv_all": {
+      "bytes": 152,
+      "sha256": "857a3e8867f6dd5cac0c4679ba6c5963ae57ab4a15066b08304b2a4e4dc286a1"
+    }
+  },
+  "stock_functions_source": "function bodies of the stock 5.16.2.1.1 Oasis 1 kernel (uImage sha256 aaa5c19454a3aa539aa08aab959a6c736d6aa7e24f80235619103cf017a0989c), read from a device's own eMMC with tools/read-stock-kallsyms.py; only their sizes and hashes are kept"
+}

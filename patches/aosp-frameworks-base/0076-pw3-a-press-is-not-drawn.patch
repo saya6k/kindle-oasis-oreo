@@ -1,0 +1,165 @@
+From: PW3 Android port
+Subject: [PW3] a press is not drawn
+
+On an E Ink panel a pressed state costs two updates: the highlight when the
+finger lands and its removal when it lifts, each a flash of the area, before
+whatever the press does draws its own update. RIDI PAPER PRO's port turns this
+off in the same places (INO-33/ridi-paper-pro-android-patches,
+frameworks/base.patch: StateSet.stateSetMatchesForDrawable and its callers).
+
+With ro.pw3.press_feedback=false, drawables, colour lists and state list
+animators stop matching state_pressed, state changes jump to their end instead
+of fading, and RippleDrawable draws no hotspot. The View itself is still
+pressed: input, click handling and accessibility see no difference, and checked,
+selected, enabled and focused states still show. The default is true, so only
+a product that sets the property changes (the Oasis 1 test image does).
+---
+diff --git a/core/java/android/animation/StateListAnimator.java b/core/java/android/animation/StateListAnimator.java
+index b6d6910..0ba4de6 100644
+--- a/core/java/android/animation/StateListAnimator.java
++++ b/core/java/android/animation/StateListAnimator.java
+@@ -165,7 +165,7 @@ public class StateListAnimator implements Cloneable {
+         final int count = mTuples.size();
+         for (int i = 0; i < count; i++) {
+             final Tuple tuple = mTuples.get(i);
+-            if (StateSet.stateSetMatches(tuple.mSpecs, state)) {
++            if (StateSet.stateSetMatchesForDrawable(tuple.mSpecs, state)) {
+                 match = tuple;
+                 break;
+             }
+@@ -186,6 +186,8 @@ public class StateListAnimator implements Cloneable {
+         match.mAnimator.setTarget(getTarget());
+         mRunningAnimator = match.mAnimator;
+         mRunningAnimator.start();
++        // The end state in this frame: no elevation animation on the panel.
++        if (!StateSet.PRESS_FEEDBACK) jumpToCurrentState();
+     }
+ 
+     private void cancel() {
+diff --git a/core/java/android/content/res/ColorStateList.java b/core/java/android/content/res/ColorStateList.java
+index faf2381..194b22f 100644
+--- a/core/java/android/content/res/ColorStateList.java
++++ b/core/java/android/content/res/ColorStateList.java
+@@ -555,7 +555,7 @@ public class ColorStateList extends ComplexColor implements Parcelable {
+         final int setLength = mStateSpecs.length;
+         for (int i = 0; i < setLength; i++) {
+             final int[] stateSpec = mStateSpecs[i];
+-            if (StateSet.stateSetMatches(stateSpec, stateSet)) {
++            if (StateSet.stateSetMatchesForDrawable(stateSpec, stateSet)) {
+                 return mColors[i];
+             }
+         }
+diff --git a/core/java/android/util/StateSet.java b/core/java/android/util/StateSet.java
+index 4bbc0f8..a3663d1 100644
+--- a/core/java/android/util/StateSet.java
++++ b/core/java/android/util/StateSet.java
+@@ -16,6 +16,8 @@
+ 
+ package android.util;
+ 
++import android.os.SystemProperties;
++
+ import com.android.internal.R;
+ 
+ /**
+@@ -36,6 +38,12 @@ import com.android.internal.R;
+  */
+ 
+ public class StateSet {
++    // PW3: false on a panel where showing a press costs two updates. Drawables
++    // stop matching state_pressed; the View is still pressed for input.
++    /** @hide */
++    public static final boolean PRESS_FEEDBACK =
++            SystemProperties.getBoolean("ro.pw3.press_feedback", true);
++
+     /**
+      * The order here is very important to
+      * {@link android.view.View#getDrawableState()}
+@@ -146,6 +154,20 @@ public class StateSet {
+      * @param stateSet an array of {@link android.view.View} states
+      */
+     public static boolean stateSetMatches(int[] stateSpec, int[] stateSet) {
++        return stateSetMatches(stateSpec, stateSet, false);
++    }
++
++    /**
++     * stateSetMatches() for what a drawable shows: without state_pressed when
++     * {@link #PRESS_FEEDBACK} is false.
++     * @hide
++     */
++    public static boolean stateSetMatchesForDrawable(int[] stateSpec, int[] stateSet) {
++        return stateSetMatches(stateSpec, stateSet, !PRESS_FEEDBACK);
++    }
++
++    private static boolean stateSetMatches(int[] stateSpec, int[] stateSet,
++            boolean ignorePressed) {
+         if (stateSet == null) {
+             return (stateSpec == null || isWildCard(stateSpec));
+         }
+@@ -165,6 +187,10 @@ public class StateSet {
+                 mustMatch = false;
+                 stateSpecState = -stateSpecState;
+             }
++            if (ignorePressed && stateSpecState == R.attr.state_pressed) {
++                if (mustMatch) return false;
++                continue;
++            }
+             boolean found = false;
+             for (int j = 0; j < stateSetSize; j++) {
+                 final int state = stateSet[j];
+diff --git a/graphics/java/android/graphics/drawable/AnimatedStateListDrawable.java b/graphics/java/android/graphics/drawable/AnimatedStateListDrawable.java
+index 3ed6a78..26f5838 100644
+--- a/graphics/java/android/graphics/drawable/AnimatedStateListDrawable.java
++++ b/graphics/java/android/graphics/drawable/AnimatedStateListDrawable.java
+@@ -143,7 +143,9 @@ public class AnimatedStateListDrawable extends StateListDrawable {
+         // valid transition to it or jump directly there.
+         final int targetIndex = mState.indexOfKeyframe(stateSet);
+         boolean changed = targetIndex != getCurrentIndex()
+-                && (selectTransition(targetIndex) || selectDrawable(targetIndex));
++                && ((StateSet.PRESS_FEEDBACK && selectTransition(targetIndex))
++                        || selectDrawable(targetIndex));
++        if (!StateSet.PRESS_FEEDBACK) jumpToCurrentState();
+ 
+         // We need to propagate the state change to the current drawable, but
+         // we can't call StateListDrawable.onStateChange() without changing the
+diff --git a/graphics/java/android/graphics/drawable/RippleDrawable.java b/graphics/java/android/graphics/drawable/RippleDrawable.java
+index 8f314c9..6a58a6c 100644
+--- a/graphics/java/android/graphics/drawable/RippleDrawable.java
++++ b/graphics/java/android/graphics/drawable/RippleDrawable.java
+@@ -248,6 +248,11 @@ public class RippleDrawable extends LayerDrawable {
+     @Override
+     protected boolean onStateChange(int[] stateSet) {
+         final boolean changed = super.onStateChange(stateSet);
++        if (!android.util.StateSet.PRESS_FEEDBACK) {
++            // No ripple and no press or focus highlight: each is two panel updates.
++            clearHotspots();
++            return changed;
++        }
+ 
+         boolean enabled = false;
+         boolean pressed = false;
+diff --git a/graphics/java/android/graphics/drawable/StateListDrawable.java b/graphics/java/android/graphics/drawable/StateListDrawable.java
+index c98f160..08a5f1a 100644
+--- a/graphics/java/android/graphics/drawable/StateListDrawable.java
++++ b/graphics/java/android/graphics/drawable/StateListDrawable.java
+@@ -107,7 +107,10 @@ public class StateListDrawable extends DrawableContainer {
+             idx = mStateListState.indexOfStateSet(StateSet.WILD_CARD);
+         }
+ 
+-        return selectDrawable(idx) || changed;
++        final boolean selected = selectDrawable(idx);
++        // A checked or selected change still shows, at once rather than faded in.
++        if (!StateSet.PRESS_FEEDBACK) jumpToCurrentState();
++        return selected || changed;
+     }
+ 
+     @Override
+@@ -341,7 +344,7 @@ public class StateListDrawable extends DrawableContainer {
+             final int[][] stateSets = mStateSets;
+             final int N = getChildCount();
+             for (int i = 0; i < N; i++) {
+-                if (StateSet.stateSetMatches(stateSets[i], stateSet)) {
++                if (StateSet.stateSetMatchesForDrawable(stateSets[i], stateSet)) {
+                     return i;
+                 }
+             }

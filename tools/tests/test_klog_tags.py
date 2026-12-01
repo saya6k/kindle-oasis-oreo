@@ -34,6 +34,8 @@ KEEP = {
     'pw3-report-area': 'whether the report area was written and, when it was not, why:'
                        ' fixed strings, a path of ours and strerror()'
                        ' (BootReport.cpp, KernelLine())',
+    'pw3-poweroff': 'the MAX77696 power-off: the mode, register values and return codes'
+                    ' (patches 1063, 1064)',
 }
 FREE_TEXT = {
     'pw3-boot-report': 'not named in the whitelist, and since 2026-10-29 it reaches no kernel log '

@@ -1,0 +1,58 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] brcmfmac: take the Wario Wi-Fi interrupt from its GPIO line
+
+In Android on the Oasis 1 the firmware loaded and wlan0 came up, but every
+scan failed with -52: "brcmf_sdio_bus_rxctl: resumed on timeout" and
+"brcmf_sdio_hdparse: sequence number error" every few seconds. The board has
+no brcmfmac_sdio platform device, so the driver used in-band SDIO interrupts,
+which the stock dhd never relied on: it gets the chip's host wake line,
+GPIO3_31, from the board as an active-high level interrupt. Give brcmfmac the
+same line when no platform data is registered, and keep reads to one buffer.
+
+--- a/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
++++ b/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
+@@ -34,6 +34,7 @@
+ #include <linux/errno.h>
+ #include <linux/module.h>
+ #include <linux/acpi.h>
++#include <linux/gpio.h>
+ #include <net/cfg80211.h>
+ 
+ #include <defs.h>
+@@ -1117,6 +1118,23 @@
+ 
+ static struct brcmfmac_sdio_platform_data *brcmfmac_sdio_pdata;
+ 
++#ifdef CONFIG_MACH_MX6SL_WARIO
++/* What the board gives the stock dhd as "bcmdhd_wlan_irq": the chip's host
++ * wake line, WIFI_WAKE_ON_LAN_B on GPIO3_31, active high and level
++ * (board-mx6sl_wario.c). The board registers no brcmfmac_sdio device, so
++ * without this the driver waits for in-band SDIO interrupts, and on this
++ * host those go missing: every control request ended in "resumed on
++ * timeout", frames came out of sequence and no scan could start. The
++ * stock driver never used them. Reads are also kept to one buffer, as on
++ * other i.MX hosts whose controller splits scatter lists badly. */
++#define BRCMF_WARIO_OOB_GPIO	((3 - 1) * 32 + 31)
++static struct brcmfmac_sdio_platform_data brcmf_wario_pdata = {
++	.oob_irq_supported	= true,
++	.oob_irq_flags		= IRQF_TRIGGER_HIGH,
++	.broken_sg_support	= true,
++};
++#endif
++
+ 
+ static void brcmf_sdiod_acpi_set_power_manageable(struct device *dev,
+ 						  int val)
+@@ -1180,6 +1198,12 @@
+ 	dev_set_drvdata(&sdiodev->func[1]->dev, bus_if);
+ 	sdiodev->dev = &sdiodev->func[1]->dev;
+ 	sdiodev->pdata = brcmfmac_sdio_pdata;
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	if (!sdiodev->pdata) {
++		brcmf_wario_pdata.oob_irq_nr = gpio_to_irq(BRCMF_WARIO_OOB_GPIO);
++		sdiodev->pdata = &brcmf_wario_pdata;
++	}
++#endif
+ 
+ 	if (!sdiodev->pdata)
+ 		brcmf_of_probe(sdiodev);

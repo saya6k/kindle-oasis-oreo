@@ -13,9 +13,21 @@
     "repository": "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9",
     "revision": "0390252b6bcc6217966ade31d07f8b12f6f78f89",
     "source_tag": "android-7.1.2_r39",
-    "archive_sha256": "c6e5c7a8eb4ce4e7c13a2051f314fac57d1afc76b0d9179ddd244ea2560fe55d",
+    "archive_sha256": "d691f44a495710c91a769d411cbd05cac1eb0f78a059ed2085b8fcc5ca9d0123",
+    "archive_note": "googlesource +archive tarballs are regenerated per request and are not byte-stable. This hash is of the archive fetched on 2026-11-28 for the Oasis 1 port; its extracted contents were checked identical (diff -r) to a git checkout of the revision above. The upstream readom pin was c6e5c7a8eb4ce4e7c13a2051f314fac57d1afc76b0d9179ddd244ea2560fe55d.",
     "prefix": "arm-linux-androidkernel-",
     "execution": "x86_64 Linux binaries through QEMU user emulation in the ARM64 Linux build VM"
+  },
+  "wifi_backports": {
+    "publisher": "Linux backports project (kernel.org)",
+    "archive_url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v4.4.2/backports-4.4.2-1.tar.xz",
+    "archive_sha256": "a979e194c2ed9fdfca092a448e626d85c5af0e4de5ad993c0967afd15af01285",
+    "signature_url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v4.4.2/backports-4.4.2-1.tar.sign",
+    "signature_key": "8674A71F583D1332 (Hauke Mehrtens), checked against the uncompressed tar on 2026-11-28",
+    "backported_kernel": "v4.4.2",
+    "defconfig": "brcmfmac",
+    "patches": "patches/backports-4.4.2",
+    "scope": "Oasis 1 (duet) only: cfg80211, compat, brcmutil and brcmfmac (BCM43430 = the board's BCM4343W) as modules of the duet kernel. The stock dhd.ko cannot be used (config/models/duet.config)."
   },
   "aosp": {
     "repository": "https://android.googlesource.com/platform/manifest",

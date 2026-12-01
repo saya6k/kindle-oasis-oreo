@@ -1,0 +1,49 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] cfg80211: give a scan result a receive time when the driver gives none
+
+In Android on the Oasis 1 brcmfmac found 18 networks on every scan and the
+framework showed none: "WificondScannerImpl: Filtering out 18 scan results".
+brcmfmac reports through cfg80211_inform_bss(), which passes no boottime_ns,
+so nl80211 omits NL80211_BSS_LAST_SEEN_BOOTTIME and wificond takes the TSF
+brcmfmac passes as 0. Use the time the result reaches cfg80211 instead.
+
+--- a/net/wireless/scan.c
++++ b/net/wireless/scan.c
+@@ -20,6 +20,19 @@
+ #include "wext-compat.h"
+ #include "rdev-ops.h"
+ 
++/* Drivers that report frames through cfg80211_inform_bss() (brcmfmac does)
++ * give no receive time, and nl80211 then leaves out
++ * NL80211_BSS_LAST_SEEN_BOOTTIME. Android's wificond falls back to the TSF,
++ * which brcmfmac gives as 0, and the framework drops every result as older
++ * than its scan. Now is close enough: the result has just arrived. */
++static u64 pw3_boottime_ns(void)
++{
++	struct timespec ts;
++
++	get_monotonic_boottime(&ts);
++	return timespec_to_ns(&ts);
++}
++
+ /**
+  * DOC: BSS tree/list structure
+  *
+@@ -969,7 +982,7 @@
+ 	tmp.pub.signal = data->signal;
+ 	tmp.pub.beacon_interval = beacon_interval;
+ 	tmp.pub.capability = capability;
+-	tmp.ts_boottime = data->boottime_ns;
++	tmp.ts_boottime = data->boottime_ns ? : pw3_boottime_ns();
+ 
+ 	/*
+ 	 * If we do not know here whether the IEs are from a Beacon or Probe
+@@ -1081,7 +1094,7 @@
+ 	tmp.pub.signal = data->signal;
+ 	tmp.pub.beacon_interval = le16_to_cpu(mgmt->u.probe_resp.beacon_int);
+ 	tmp.pub.capability = le16_to_cpu(mgmt->u.probe_resp.capab_info);
+-	tmp.ts_boottime = data->boottime_ns;
++	tmp.ts_boottime = data->boottime_ns ? : pw3_boottime_ns();
+ 
+ 	signal_valid = abs(data->chan->center_freq - channel->center_freq) <=
+ 		wiphy->max_adj_channel_rssi_comp;

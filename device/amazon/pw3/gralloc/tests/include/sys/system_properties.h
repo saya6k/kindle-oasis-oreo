@@ -12,3 +12,20 @@
 
 #define PROP_NAME_MAX 32
 #define PROP_VALUE_MAX 92
+
+/* What framebuffer.cpp's refreshLoop waits with; recover_test.cpp defines them. */
+#include <stdint.h>
+#include <time.h>
+typedef struct prop_info prop_info;
+#ifdef __cplusplus
+extern "C" {
+#endif
+const prop_info* __system_property_find(const char* name);
+void __system_property_read_callback(const prop_info* pi,
+                                     void (*callback)(void* cookie, const char* name, const char* value, uint32_t serial),
+                                     void* cookie);
+bool __system_property_wait(const prop_info* pi, uint32_t old_serial, uint32_t* new_serial_ptr,
+                            const struct timespec* relative_timeout);
+#ifdef __cplusplus
+}
+#endif

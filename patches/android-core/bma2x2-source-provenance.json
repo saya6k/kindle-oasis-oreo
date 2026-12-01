@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "patch": "1061-wario-bma2x2-accelerometer.patch",
+  "patch_sha256": "4dcfa9420fd650c41174f9ea21382330c806c0f8bcbaee79d328ac371373785f",
+  "licence": "GPL-2.0-only (each file: \"licensed subject to the GNU General Public License (GPL).Version 2,June 1991\"; MODULE_LICENSE(\"GPL v2\"))",
+  "copyright": "(C) Copyright 2013-2014 Bosch Sensortec GmbH",
+  "upstream_repository": "https://github.com/CyanogenMod/android_kernel_motorola_titan",
+  "upstream_branch": "cm-12.0",
+  "upstream_commit": "6fae2f13d6d398f13c7eef9b71bb01c46f21b1bf",
+  "why_this_copy": "The stock Oasis 1 (5.16.2.1.1) loads bstclass.ko and bma2x2.ko built from Bosch's driver, whose source is not in Amazon's release. This published copy has the same sysfs attributes, the same input devices (\"bma2x2\", \"bma_interrupt\"), the bst class device \"ACC\", the same platform data layout and placement table, and builds on Linux 3.0 with the adaptations below.",
+  "files": {
+    "drivers/misc/bma2x2.c": {
+      "source": "https://github.com/CyanogenMod/android_kernel_motorola_titan/blob/6fae2f13d6d398f13c7eef9b71bb01c46f21b1bf/drivers/misc/bma2x2.c",
+      "version": "1.9.4 \"fcff9b1\" 2014/01/25",
+      "upstream_sha256": "61313be98610ac13aa8c217232fa40f185d4add52e89d1fb65c3ea42b5e66c80",
+      "after_sha256": "1b83132ea549bae32478be68d295acd17c3d8143a190c42f6e7a158b8c704be1"
+    },
+    "drivers/misc/bstclass.c": {
+      "source": "https://github.com/CyanogenMod/android_kernel_motorola_titan/blob/6fae2f13d6d398f13c7eef9b71bb01c46f21b1bf/drivers/misc/bstclass.c",
+      "upstream_sha256": "f1173dfdad8f3996ede1fdf84d493e5323d71579add41420a7db39acd1cacbff",
+      "after_sha256": "f1173dfdad8f3996ede1fdf84d493e5323d71579add41420a7db39acd1cacbff"
+    },
+    "include/linux/bstclass.h": {
+      "source": "https://github.com/CyanogenMod/android_kernel_motorola_titan/blob/6fae2f13d6d398f13c7eef9b71bb01c46f21b1bf/include/linux/bstclass.h",
+      "upstream_sha256": "d820451832d11c125359f46872ab336f735c8c74516c7a15b251ea25ac861be7",
+      "after_sha256": "d820451832d11c125359f46872ab336f735c8c74516c7a15b251ea25ac861be7"
+    },
+    "include/linux/bma2x2.h": {
+      "source": "struct bosch_sensor_specific moved out of drivers/misc/bma2x2.c unchanged",
+      "after_sha256": "bf475d3c5de70f7b8e155a6712df50093007ab2ea1e6ada13c34f68f212442c6"
+    },
+    "drivers/misc/Kconfig": {
+      "source": "SENSORS_BMA2X2 entry as in the upstream repository's drivers/misc/Kconfig, plus \"depends on INPUT\""
+    },
+    "drivers/misc/Makefile": {
+      "source": "the upstream repository's two lines (bstclass.o, bma2x2.o)"
+    },
+    "arch/arm/mach-mx6/board-mx6sl_wario.c": {
+      "source": "Local: the platform data of the stock bma2x2_wario.ko, read from its code"
+    }
+  },
+  "adaptations": [
+    "ENABLE_SCREEN_ROT undefined (stock module: no srot_sensor class, orient_mode 0)",
+    "BMA2X2_RANGE_SET 3 and BMA2X2_BW_SET 10 (stock module values; upstream 5 and 12)",
+    "BMA355 chip ID 0xEA treated as BMA255_TYPE (as Bosch driver 2.0 does)",
+    "device-tree branches, of.h/of_gpio.h includes and the of_match_table removed (Linux 3.0 has no of_property_read_u32/of_match_ptr)",
+    "struct bosch_sensor_specific moved to include/linux/bma2x2.h",
+    "sensor_name, orient, int_map and bma2x2_sensor_bitwidth made static"
+  ]
+}

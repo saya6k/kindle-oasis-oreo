@@ -1,0 +1,133 @@
+From: PW3 Android port
+Subject: [PW3] SystemUI: a product's own battery artwork
+
+RIDI PAPER PRO shows the flat bitmap battery of RIDI's 4.4.2 firmware in the
+status bar instead of Material's drawn one, which the panel's 16 greys render
+as a smudge at 14 dp (its BatteryMeterView change). Here the same, where a
+product overlay supplies the three level-lists by name
+(device/amazon/pw3/overlay-duet): the icon follows level and charging, is
+tinted like the other status bar icons, and the percentage takes
+status_bar_battery_percent_size when the product sets it. Without the
+resources nothing changes.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java b/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
+index 2b31967..6b56bc9 100644
+--- a/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
++++ b/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
+@@ -23,7 +23,9 @@ import android.content.Context;
+ import android.content.res.Resources;
+ import android.content.res.TypedArray;
+ import android.database.ContentObserver;
++import android.content.res.ColorStateList;
+ import android.graphics.Rect;
++import android.graphics.drawable.Drawable;
+ import android.net.Uri;
+ import android.os.Handler;
+ import android.provider.Settings;
+@@ -61,6 +63,16 @@ public class BatteryMeterView extends LinearLayout implements
+     private final BatteryMeterDrawableBase mDrawable;
+     private final String mSlotBattery;
+     private final ImageView mBatteryIconView;
++    // PW3: RIDI PAPER PRO's flat bitmap battery (stock RIDI 4.4.2 artwork) in
++    // place of the drawn one, where a product overlay supplies it
++    // (ridi_stat_sys_battery, ridi_stat_sys_battery_charge,
++    // ridi_stat_sys_battery_c_100). Looked up by name so that a product
++    // without them builds and draws exactly as before.
++    private Drawable mStockBatteryIdle;
++    private Drawable mStockBatteryCharging;
++    private Drawable mStockBatteryCharged;
++    private boolean mCharging;
++    private boolean mPluggedIn;
+     private final CurrentUserTracker mUserTracker;
+     private TextView mBatteryPercentView;
+ 
+@@ -104,7 +116,15 @@ public class BatteryMeterView extends LinearLayout implements
+         mSlotBattery = context.getString(
+                 com.android.internal.R.string.status_bar_battery);
+         mBatteryIconView = new ImageView(context);
+-        mBatteryIconView.setImageDrawable(mDrawable);
++        mStockBatteryIdle = productDrawable(context, "ridi_stat_sys_battery");
++        mStockBatteryCharging = productDrawable(context, "ridi_stat_sys_battery_charge");
++        mStockBatteryCharged = productDrawable(context, "ridi_stat_sys_battery_c_100");
++        if (useStockBatteryIcon()) {
++            mBatteryIconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
++            updateStockBatteryIcon();
++        } else {
++            mBatteryIconView.setImageDrawable(mDrawable);
++        }
+         final MarginLayoutParams mlp = new MarginLayoutParams(
+                 getResources().getDimensionPixelSize(R.dimen.status_bar_battery_icon_width),
+                 getResources().getDimensionPixelSize(R.dimen.status_bar_battery_icon_height));
+@@ -186,6 +206,9 @@ public class BatteryMeterView extends LinearLayout implements
+         mDrawable.setBatteryLevel(level);
+         mDrawable.setCharging(pluggedIn);
+         mLevel = level;
++        mPluggedIn = pluggedIn;
++        mCharging = charging;
++        updateStockBatteryIcon();
+         updatePercentText();
+         setContentDescription(
+                 getContext().getString(charging ? R.string.accessibility_battery_level_charging
+@@ -197,9 +220,39 @@ public class BatteryMeterView extends LinearLayout implements
+         mDrawable.setPowerSave(isPowerSave);
+     }
+ 
++    private static Drawable productDrawable(Context context, String name) {
++        final int id = context.getResources().getIdentifier(name, "drawable",
++                context.getPackageName());
++        return id == 0 ? null : context.getDrawable(id);
++    }
++
++    private boolean useStockBatteryIcon() {
++        return mStockBatteryIdle != null && mStockBatteryCharging != null
++                && mStockBatteryCharged != null;
++    }
++
++    private void updateStockBatteryIcon() {
++        if (!useStockBatteryIcon()) return;
++        final Drawable icon = mPluggedIn && mLevel >= 100 ? mStockBatteryCharged
++                : mCharging ? mStockBatteryCharging : mStockBatteryIdle;
++        if (mBatteryIconView.getDrawable() != icon) mBatteryIconView.setImageDrawable(icon);
++        // After setImageDrawable, which applies the view's own level to it.
++        mBatteryIconView.setImageLevel(Math.max(0, Math.min(100, mLevel)));
++    }
++
++    // The percentage at the status bar's text size where the product sets one.
++    private int percentSizeResource() {
++        final int id = getResources().getIdentifier("status_bar_battery_percent_size", "dimen",
++                getContext().getPackageName());
++        return id != 0 ? id : R.dimen.qs_time_expanded_size;
++    }
++
+     private TextView loadPercentView() {
+-        return (TextView) LayoutInflater.from(getContext())
++        final TextView percentView = (TextView) LayoutInflater.from(getContext())
+                 .inflate(R.layout.battery_percentage_view, null);
++        percentView.setTextSize(TypedValue.COMPLEX_UNIT_PX,
++                getResources().getDimension(percentSizeResource()));
++        return percentView;
+     }
+ 
+     private void updatePercentText() {
+@@ -255,7 +308,7 @@ public class BatteryMeterView extends LinearLayout implements
+         scaledLayoutParams.setMargins(0, 0, 0, marginBottom);
+ 
+         mBatteryIconView.setLayoutParams(scaledLayoutParams);
+-        FontSizeUtils.updateFontSize(mBatteryPercentView, R.dimen.qs_time_expanded_size);
++        FontSizeUtils.updateFontSize(mBatteryPercentView, percentSizeResource());
+     }
+ 
+     @Override
+@@ -267,6 +320,10 @@ public class BatteryMeterView extends LinearLayout implements
+         int background = getColorForDarkIntensity(intensity, mLightModeBackgroundColor,
+                 mDarkModeBackgroundColor);
+         mDrawable.setColors(foreground, background);
++        if (useStockBatteryIcon()) {
++            // The bitmap is one solid silhouette: tint it like the other icons.
++            mBatteryIconView.setImageTintList(ColorStateList.valueOf(foreground));
++        }
+         setTextColor(foreground);
+     }
+ 

@@ -1,0 +1,67 @@
+From: PW3 Android port
+Subject: [PW3] the panel keeps a power-off picture
+
+An e-ink panel keeps its last picture without power. The Oasis 1 powered off
+showing the page it was on, or the shutdown dialog over it, so a device that
+was off looked like a device that was on. RIDI PAPER PRO draws its stock
+power-off and low-battery pictures before the power goes (frameworks/base.patch:
+GlobalActionsImpl, ReaderLowBatteryActivity, ShutdownThread waiting for the
+draw). Here the EPDC framebuffer draws the picture itself, as it does the sleep
+picture (device/amazon/pw3/gralloc, shutdownLoop): ShutdownThread only says
+which one, by setting debug.pw3.epdc.shutdown to "battery" when the battery is
+empty and nothing charges it, and to "off" otherwise. That happens when a
+power-off begins, before the shutdown dialog, and the framebuffer draws
+nothing after the picture. The rest of the shutdown takes seconds, more than
+the picture's GC16 needs. A restart sets nothing.
+
+Only a product that defines debug.pw3.epdc.shutdown (the Oasis 1 test image)
+is affected.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/services/core/java/com/android/server/power/ShutdownThread.java b/services/core/java/com/android/server/power/ShutdownThread.java
+--- a/services/core/java/com/android/server/power/ShutdownThread.java
++++ b/services/core/java/com/android/server/power/ShutdownThread.java
+@@ -36,6 +36,8 @@
+ import android.media.AudioAttributes;
+ import android.nfc.INfcAdapter;
+ import android.nfc.NfcAdapter;
++import android.os.BatteryManager;
++import android.os.BatteryManagerInternal;
+ import android.os.FileUtils;
+ import android.os.Handler;
+ import android.os.PowerManager;
+@@ -372,6 +374,10 @@
+             }
+             sIsStarted = true;
+         }
++
++        // PW3: the panel is about to show its power-off picture (EPDC framebuffer,
++        // shutdownLoop), before the dialog below would be drawn over the page.
++        if (!mReboot) markShutdownPicture();
+ 
+         sInstance.mProgressDialog = showShutdownDialog(context);
+         sInstance.mContext = context;
+@@ -407,6 +413,22 @@
+         sInstance.mHandler = new Handler() {
+         };
+         sInstance.start();
++    }
++
++    /**
++     * PW3: tells the EPDC framebuffer which picture the e-ink panel keeps once the
++     * power is off: "battery" when the battery is empty and nothing charges it,
++     * "off" otherwise. Only a product that defines debug.pw3.epdc.shutdown (the
++     * Oasis 1 test image) has the pictures.
++     */
++    private static void markShutdownPicture() {
++        if (SystemProperties.get("debug.pw3.epdc.shutdown").isEmpty()) return;
++        final BatteryManagerInternal battery = LocalServices.getService(
++                BatteryManagerInternal.class);
++        final boolean empty = battery != null
++                && !battery.isPowered(BatteryManager.BATTERY_PLUGGED_ANY)
++                && battery.getBatteryLevel() == 0;
++        SystemProperties.set("debug.pw3.epdc.shutdown", empty ? "battery" : "off");
+     }
+ 
+     void actionDone() {

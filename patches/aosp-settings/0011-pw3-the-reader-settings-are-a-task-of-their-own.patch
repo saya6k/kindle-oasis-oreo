@@ -1,0 +1,32 @@
+From: PW3 Android port
+Subject: [PW3] the reader settings are a task of their own
+
+The reader settings (0010) shared the Android settings' task affinity. Opened
+from the home screen while an Android settings screen was still in that task,
+they came up on top of it and back led to the Android settings; after "Android
+설정" and the home key, the settings icon brought back the Android settings
+instead of the reader's. With an affinity of their own they are always their own
+task: singleTask opens them at their first page, and the Android settings they
+open (without FLAG_ACTIVITY_NEW_TASK) go into that task above them, so back
+returns to them.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 11ae048..762dbdf 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -104,8 +104,12 @@
+         <!-- PW3: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
+              the launcher and ACTION_SETTINGS open; these Android settings stay, reached from
+              their "Android 설정" row. -->
++        <!-- PW3: a task of their own. Sharing the Android settings' task put them on top of
++             an Android settings screen left there (back then led to it), and the Android
++             settings on top of them; their own task always opens at their first page, and
++             "Android 설정" opens inside it, so that back comes back to them. -->
+         <activity android:name=".ridi.RidiReaderSettingsActivity"
+-                android:taskAffinity="com.android.settings"
++                android:taskAffinity="com.android.settings.ridi"
+                 android:label="@string/settings_label_launcher"
+                 android:launchMode="singleTask"
+                 android:screenOrientation="portrait"

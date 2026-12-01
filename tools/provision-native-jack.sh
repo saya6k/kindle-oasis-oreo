@@ -5,6 +5,16 @@
 set -euo pipefail
 [[ "$(uname -s)" == Linux && "$(hostname)" == lima-pw3 ]] || exit 1
 root=/srv/aosp-x86
+# On an x86-64 Linux host the chroot's own architecture is the host's: AOSP's
+# bundled x86 JDK runs natively there, so there is nothing to lend it and no
+# interpreter-only wrapper to install (host-art/java exists for QEMU). Jack is
+# started on that JDK by start-native-jack.sh.
+if [[ "$(uname -m)" == x86_64 ]]; then
+  sudo rm -rf "$root/opt/pw3-java-tools"
+  sudo mkdir -p "$root/opt/pw3-java-tools"
+  echo 'x86-64 host: AOSP Java tools run natively; nothing to provision.'
+  exit 0
+fi
 jdk=/usr/lib/jvm/java-8-openjdk-arm64
 test -x "$jdk/bin/java" || {
   echo 'Install the VM package openjdk-8-jdk-headless first.' >&2

@@ -1,0 +1,24 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] max77696: power off with the wakes cleared by default
+
+Tried on the Oasis 1 with 1064 (koa1-dev31): mode 0, the full shutdown with
+the registers reset, turns straight back on (ERCFLAG SFT_FSHDN); mode 2,
+Lab126's factory ship, does too (ERCFLAG empty, as after a dead battery); mode
+1, the RTC alarm, watchdog and manual-reset wakes cleared and a full shutdown
+that keeps the registers, stays off, and holding the power key for about ten
+seconds starts the device again (ERCFLAG MR_FSHDN | SFT_FSHDN, the Kindle comes
+up). Make mode 1 the default.
+
+Not run on the device yet when this patch was written.
+---
+--- a/drivers/mfd/max77696-topsys.c
++++ b/drivers/mfd/max77696-topsys.c
+@@ -357,7 +357,7 @@ static struct max77696_topsys *poweroff_topsys;
+  * 0, the full shutdown with the registers reset (1037); 1, the RTC alarm,
+  * watchdog and manual-reset wakes cleared first, and a full shutdown that keeps
+  * the registers, so that they stay cleared; 2, Lab126's factory ship. */
+-static int poweroff_mode;
++static int poweroff_mode = 1;
+ module_param(poweroff_mode, int, 0644);
+ 
+ void max77696_chip_poweroff(void)

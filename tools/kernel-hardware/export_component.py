@@ -44,6 +44,16 @@ CONFIG={'CONFIG_MODULES':'y','CONFIG_USB_GADGET':'m','CONFIG_USB_ARC':'m',
  'CONFIG_FB_MXC_EINK_PANEL':'m','CONFIG_FB_MXC_EINK_REAGL':'n','CONFIG_MXC_PXP_V2':'y',
  'CONFIG_DMA_ENGINE':'y','CONFIG_SPI':'y','CONFIG_SPI_IMX':'y','CONFIG_SPI_IMX_VER_2_3':'y',
  'CONFIG_FW_LOADER':'y','CONFIG_ZLIB_INFLATE':'y','CONFIG_MFD_MAX77696':'y','CONFIG_SENSORS_MAX77696':'y'}
+# Oasis 1 (duet): the same board family and the same USB, EPDC and touch
+# modules; Wi-Fi is the backported cfg80211 + brcmfmac (BCM4343W) under
+# updates/ instead of the in-tree compat-wireless ath6kl, and the kernel's own
+# wireless stack is off (config/models/duet.config).
+DUET_MODULES={k:v for k,v in MODULES.items() if k not in ('cfg80211','ath6kl_sdio')}
+DUET_MODULES.update({'compat':'updates/compat.ko','cfg80211':'updates/cfg80211.ko',
+ 'brcmutil':'updates/brcmutil.ko','brcmfmac':'updates/brcmfmac.ko'})
+DUET_CONFIG={k:v for k,v in CONFIG.items() if k not in ('CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE','CONFIG_ATH6KL_SDIO','CONFIG_CFG80211')}
+DUET_CONFIG.update({'CONFIG_LAB126_ANDROID_ATH6KL_FIRMWARE':'n','CONFIG_ATH6KL_SDIO':'n','CONFIG_CFG80211':'n','CONFIG_MX6SL_WARIO_WOODY':'y'})
+DUET_LICENSES={'brcmfmac':'Dual BSD/GPL','brcmutil':'Dual BSD/GPL'}
 RELOCS={2:'R_ARM_ABS32',28:'R_ARM_CALL',43:'R_ARM_MOVW_ABS_NC',44:'R_ARM_MOVT_ABS'}
 def sha(data): return hashlib.sha256(data).hexdigest()
 def fail(message): raise ValueError(message)
@@ -99,10 +109,13 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
         m=re.fullmatch(r'(CONFIG_\w+)=(.*)',line); n=re.fullmatch(r'# (CONFIG_\w+) is not set',line)
         if m: config[m[1]]=m[2]
         if n: config[n[1]]='n'
-    for name,value in CONFIG.items():
-        if config.get(name,'n')!=value: fail('USB configuration mismatch: '+name)
     release=artifacts['kernel.release'].decode().strip()
     if not re.fullmatch(r'[A-Za-z0-9_.+\-]+',release): fail('Invalid kernel release')
+    # The kernel names its model (config/models/*.config CONFIG_LOCALVERSION).
+    duet=release.endswith('-lab126-duet-android81')
+    modules_table,config_table=(DUET_MODULES,DUET_CONFIG) if duet else (MODULES,CONFIG)
+    for name,value in config_table.items():
+        if config.get(name,'n')!=value: fail('USB configuration mismatch: '+name)
     prefix='lib/modules/'+release+'/'
     with tarfile.open(fileobj=io.BytesIO(artifacts['modules.tar.gz']),mode='r:gz') as archive:
         members=archive.getmembers(); by_name={m.name:m for m in members}
@@ -118,11 +131,15 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
             name,items=line.split(':',1)
             if name in deps: fail('Duplicate dependency entry')
             deps[name]=items.split()
-        expected={path:[] for path in MODULES.values()}
-        expected[MODULES['g_android']]=[MODULES['arcotg_udc']]
-        expected[MODULES['ath6kl_sdio']]=[MODULES['cfg80211']]
+        expected={path:[] for path in modules_table.values()}
+        expected[modules_table['g_android']]=[modules_table['arcotg_udc']]
+        if duet:
+            expected[modules_table['cfg80211']]=[modules_table['compat']]
+            expected[modules_table['brcmfmac']]=[modules_table[n] for n in ('cfg80211','compat','brcmutil')]
+        else:
+            expected[modules_table['ath6kl_sdio']]=[modules_table['cfg80211']]
         if any(deps.get(k)!=v for k,v in expected.items()): fail('Unreviewed USB ELF dependency graph')
-        modules={name:member(path) for name,path in MODULES.items()}
+        modules={name:member(path) for name,path in modules_table.items()}
     exports={}
     for line in artifacts['Module.symvers'].decode().splitlines():
         fields=line.split()
@@ -133,10 +150,11 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
     for name,data in modules.items():
         required,relocs,attrs=elf(data)
         if len(attrs.get('vermagic',[]))!=1 or attrs['vermagic'][0].split()[0]!=release: fail('USB module vermagic mismatch')
-        if attrs.get('license')!=(['Dual BSD/GPL'] if name=='ath6kl_sdio' else ['GPL']): fail('Unexpected module license declaration')
-        providers={'vmlinux'}|{p.removeprefix('kernel/').removesuffix('.ko') for p in expected[MODULES[name]]}
+        licence=DUET_LICENSES.get(name,'GPL') if duet else ('Dual BSD/GPL' if name=='ath6kl_sdio' else 'GPL')
+        if attrs.get('license')!=[licence]: fail('Unexpected module license declaration')
+        providers={'vmlinux'}|{p.removeprefix('kernel/').removesuffix('.ko') for p in expected[modules_table[name]]}
         if any(exports.get(symbol) not in providers for symbol in required): fail('USB symbol missing or supplied outside module closure')
-        selected=[x for x in audit['modules'] if x['module']==MODULES[name].removeprefix('kernel/')]
+        selected=[x for x in audit['modules'] if x['module']==modules_table[name].removeprefix('kernel/')]
         if len(selected)!=1 or selected[0].get('unsupported')!=[] or set(selected[0].get('relocations',[]))!=relocs:
             fail('ARM relocation receipt does not match actual module')
         parameters={x.split(':',1)[0] for x in attrs.get('parm',[])}
@@ -144,9 +162,9 @@ def checked_build(root,expected_receipt_sha256=EXPECTED_RECEIPT):
         # its only parameters are composite.c's generic ones, which init never sets.
         if name=='g_android' and parameters!={'idVendor','idProduct','bcdDevice','iManufacturer','iProduct','iSerialNumber'}:
             fail('Compiled Android gadget parameter contract differs')
-        metadata[name]={'path':MODULES[name],'bytes':len(data),'sha256':sha(data),
+        metadata[name]={'path':modules_table[name],'bytes':len(data),'sha256':sha(data),
             'license':attrs['license'][0],'vermagic':attrs['vermagic'][0],
-            'undefined_symbols_checked':len(required),'relocations':sorted(relocs),'elf_dependencies':expected[MODULES[name]]}
+            'undefined_symbols_checked':len(required),'relocations':sorted(relocs),'elf_dependencies':expected[modules_table[name]]}
     # Refuse a build changed in place during this read.
     if (root/'build-result.json').read_bytes()!=receipt: fail('Build receipt changed during verification')
     proof={'receipt_sha256':sha(receipt),'patch_count':len(record.get('patches',{})),
@@ -169,8 +187,10 @@ def export(build_dir,output,expected_receipt_sha256=EXPECTED_RECEIPT):
         stage=Path(temp)/'component';stage.mkdir()
         for name,data in modules.items():
             target=stage/'vendor/lib/modules'/(name+'.ko');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+        duet=proof['kernel_release'].endswith('-lab126-duet-android81')
         for name in ('init.pw3.usb.modules.rc','init.pw3.hardware.rc','init.pw3.epdc.rc'):
-            target=stage/'vendor/etc/init'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(HERE/name,target)
+            source=HERE/('init.duet.hardware.rc' if duet and name=='init.pw3.hardware.rc' else name)
+            target=stage/'vendor/etc/init'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
         shutil.copyfile(HERE/'ueventd.pw3.fragment.rc',stage/'vendor/etc/ueventd.pw3.fragment.rc')
         for directory in ('native','policy','userspace-patch'):
             for source in sorted((HERE/directory).rglob('*')):
@@ -191,9 +211,15 @@ def export(build_dir,output,expected_receipt_sha256=EXPECTED_RECEIPT):
         (stage/'pw3-usb-component.mk').write_text('''ifndef PW3_USB_COMPONENT_ROOT
 $(error Set PW3_USB_COMPONENT_ROOT to the verified public USB component)
 endif
-PRODUCT_PACKAGES += pw3-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
+'''+('# Oasis 1: wificond expects brcmfmac (patches/aosp-wificond/0008).\nPRODUCT_PROPERTY_OVERRIDES += ro.vendor.pw3.wifi.module=brcmfmac ro.vendor.pw3.wifi.driver=brcmfmac_sdio\n' if duet else '')+'''PRODUCT_PACKAGES += pw3-usb-check '''+' '.join(module_package(n) for n in sorted(modules))+'''
 PRODUCT_COPY_FILES += \\
 '''+ ' \\\n'.join('    $(PW3_USB_COMPONENT_ROOT)/'+str(p.relative_to(stage))+':$(TARGET_COPY_OUT_VENDOR)/'+str(p.relative_to(stage/'vendor')) for p in copies)+'\n')
+        # Read by pw3.mk before its own properties, where a value still wins.
+        (stage/'pw3-model.mk').write_text('# Generated by export_component.py.\n'+(
+            'PW3_MODEL := duet\n'
+            '# 2G/2G: ART cannot find one free 256 MiB run for its region space\n'
+            '# (measured on an Oasis 1 by why-hub, hbyxabc/readom issue #35); 192m fits.\n'
+            'PW3_DALVIK_HEAPSIZE := 192m\n' if duet else 'PW3_MODEL := pw3\n'))
         (stage/'build-verification.json').write_text(json.dumps(proof,indent=2)+'\n')
         manifest={'schema':1,'private':False,'contains_private_firmware':False,'contains_keys':False,
             'bootable_bundle':False,'device_runtime_verified':False,'build_receipt_sha256':proof['receipt_sha256'],

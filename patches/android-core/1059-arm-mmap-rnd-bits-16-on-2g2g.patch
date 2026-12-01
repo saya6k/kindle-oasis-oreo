@@ -1,0 +1,23 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] arm: allow 16 bits of mmap randomisation on a 2G/2G split
+
+Android 8.1's init runs a builtin action that raises
+/proc/sys/vm/mmap_rnd_bits to at least 16 and treats a failure as a security
+failure (it panics, "rebooting to bootloader"). Patch 1010 caps the ceiling at
+15 for PAGE_OFFSET=0x80000000, so a 2G/2G kernel (the Oasis 1, imx60_duet_defconfig)
+can never pass it. 16 bits are 256 MiB of offset above TASK_UNMAPPED_BASE,
+which a 2 GiB user half has room for; the same was measured on an Oasis 1
+running Android 8.1 (why-hub's port, hbyxabc/readom issue #35). A 3G/1G kernel
+(the PW3) keeps 16 and its configuration does not change.
+
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -55,5 +55,7 @@
+ config ARCH_MMAP_RND_BITS_MAX
+ 	default 14 if PAGE_OFFSET=0x40000000
+-	default 15 if PAGE_OFFSET=0x80000000
++	# 2G/2G still has room for 16 bits, and Android 8.1's init accepts
++	# nothing less.
++	default 16 if PAGE_OFFSET=0x80000000
+ 	default 16
+ 

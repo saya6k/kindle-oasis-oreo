@@ -1,0 +1,238 @@
+From: PW3 Android port
+Subject: [PW3] the navigation bar is the reader's
+
+After RIDI PAPER PRO's port (frameworks/base.patch: PolicyControl,
+PhoneWindowManager, StatusBar; its Settings "내비게이션 바 숨기기" and "표시
+시간"), with ro.pw3.reader_bars (default false, set only by the Oasis 1 test
+image) the navigation bar follows two Settings.System keys:
+
+  pw3_nav_bar_always_visible  1 (the default): the bar is on screen except over
+                              a full-screen application window -- one with
+                              FLAG_FULLSCREEN or SYSTEM_UI_FLAG_FULLSCREEN,
+                              which is how older reading applications go full
+                              screen without asking for immersive mode. There
+                              it is hidden as immersive.navigation would hide
+                              it, and a swipe up from the bottom edge shows it.
+                              0: hidden everywhere, as RIDI's
+                              config_defaultSystemBarPolicy
+                              "immersive.navigation=*" does; shown by a swipe.
+  pw3_nav_bar_timeout_seconds how long a bar shown by a swipe stays, 1-15 s.
+                              Unset, AOSP's 2.25 s.
+
+Settings.Global.POLICY_CONTROL, when set, is still read first, and the default
+policy is applied only while it is empty, so adb can still override both.
+
+Not RIDI's: the full-screen rule is confined to application windows, because
+this image keeps the notification shade and the keyguard, which RIDI removes;
+and a POLICY_CONTROL navigation filter is honoured in both modes. 0056 is left
+as it is: a window that is not opaque still keeps the bar, in either mode,
+since PolicyControl runs before it.
+
+When pw3_nav_bar_always_visible changes, the window on screen is laid out again
+(updateRotation(..., true)), because the insets it has are the old ones. The
+keys have no page in Settings; the quick panel (0083) changes both, and so does
+adb shell settings put system <key> <value>.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+index 0764653..6bc6c1d 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+@@ -343,6 +343,11 @@ public class StatusBar extends SystemUI implements DemoMode,
+     private static final int STATUS_OR_NAV_TRANSIENT =
+             View.STATUS_BAR_TRANSIENT | View.NAVIGATION_BAR_TRANSIENT;
+     private static final long AUTOHIDE_TIMEOUT_MS = 2250;
++    // PW3, after RIDI PAPER PRO's port: with ro.pw3.reader_bars, how long a bar
++    // revealed by a swipe stays is the reader's choice, Settings.System
++    // pw3_nav_bar_timeout_seconds, 1-15 s. Unset, it is AOSP's.
++    private static final String PW3_NAV_BAR_TIMEOUT = "pw3_nav_bar_timeout_seconds";
++    private long mAutohideTimeoutMs = AUTOHIDE_TIMEOUT_MS;
+ 
+     /** The minimum delay in ms between reports of notification visibility. */
+     private static final int VISIBILITY_REPORT_MIN_DELAY_MS = 500;
+@@ -818,6 +823,22 @@ public class StatusBar extends SystemUI implements DemoMode,
+         updateDisplaySize();
+ 
+         Resources res = mContext.getResources();
++        if (SystemProperties.getBoolean("ro.pw3.reader_bars", false)) {
++            final ContentObserver timeout = new ContentObserver(mHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    final int seconds = Settings.System.getIntForUser(
++                            mContext.getContentResolver(), PW3_NAV_BAR_TIMEOUT, 0,
++                            UserHandle.USER_CURRENT);
++                    mAutohideTimeoutMs = seconds <= 0 ? AUTOHIDE_TIMEOUT_MS
++                            : Math.min(15, seconds) * 1000L;
++                }
++            };
++            mContext.getContentResolver().registerContentObserver(
++                    Settings.System.getUriFor(PW3_NAV_BAR_TIMEOUT), false, timeout,
++                    UserHandle.USER_ALL);
++            timeout.onChange(false);
++        }
+         mScrimSrcModeEnabled = res.getBoolean(R.bool.config_status_bar_scrim_behind_use_src);
+         mClearAllEnabled = res.getBoolean(R.bool.config_enableNotificationsClearAll);
+         mAlwaysExpandNonGroupedNotification =
+@@ -3472,7 +3493,7 @@ public class StatusBar extends SystemUI implements DemoMode,
+ 
+     private void scheduleAutohide() {
+         cancelAutohide();
+-        mHandler.postDelayed(mAutohide, AUTOHIDE_TIMEOUT_MS);
++        mHandler.postDelayed(mAutohide, mAutohideTimeoutMs);
+     }
+ 
+     public void touchAutoDim() {
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index d575b18..d819e7a 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -978,6 +978,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             resolver.registerContentObserver(Settings.Global.getUriFor(
+                     Settings.Global.POLICY_CONTROL), false, this,
+                     UserHandle.USER_ALL);
++            if (PolicyControl.PW3_READER_BARS) {
++                resolver.registerContentObserver(Settings.System.getUriFor(
++                        PolicyControl.PW3_NAV_ALWAYS_VISIBLE), false, this,
++                        UserHandle.USER_ALL);
++            }
+             updateSettings();
+         }
+ 
+@@ -2301,7 +2306,14 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     public void updateSettings() {
+         ContentResolver resolver = mContext.getContentResolver();
+         boolean updateRotation = false;
++        boolean pw3NavChanged = false;
+         synchronized (mLock) {
++            if (PolicyControl.PW3_READER_BARS) {
++                final boolean visible = Settings.System.getIntForUser(resolver,
++                        PolicyControl.PW3_NAV_ALWAYS_VISIBLE, 1, UserHandle.USER_CURRENT) != 0;
++                pw3NavChanged = visible != mPw3NavAlwaysVisible;
++                mPw3NavAlwaysVisible = visible;
++            }
+             mEndcallBehavior = Settings.System.getIntForUser(resolver,
+                     Settings.System.END_BUTTON_BEHAVIOR,
+                     Settings.System.END_BUTTON_BEHAVIOR_DEFAULT,
+@@ -2368,11 +2380,17 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         synchronized (mWindowManagerFuncs.getWindowManagerLock()) {
+             PolicyControl.reloadFromSetting(mContext);
+         }
+-        if (updateRotation) {
++        if (pw3NavChanged) {
++            // The window on screen keeps the insets it was laid out with until something
++            // lays it out again; the bar's setting is not a configuration change.
++            updateRotation(updateRotation, true);
++        } else if (updateRotation) {
+             updateRotation(true);
+         }
+     }
+ 
++    private boolean mPw3NavAlwaysVisible = true;
++
+     private void updateWakeGestureListenerLp() {
+         if (shouldEnableWakeGestureLp()) {
+             mWakeGestureListener.requestWakeUpTrigger();
+diff --git a/services/core/java/com/android/server/policy/PolicyControl.java b/services/core/java/com/android/server/policy/PolicyControl.java
+index dbafc42..1f4bfc3 100644
+--- a/services/core/java/com/android/server/policy/PolicyControl.java
++++ b/services/core/java/com/android/server/policy/PolicyControl.java
+@@ -18,8 +18,10 @@ package com.android.server.policy;
+ 
+ import android.app.ActivityManager;
+ import android.content.Context;
++import android.os.SystemProperties;
+ import android.os.UserHandle;
+ import android.provider.Settings;
++import android.text.TextUtils;
+ import android.util.ArraySet;
+ import android.util.Slog;
+ import android.view.View;
+@@ -57,6 +59,17 @@ public class PolicyControl {
+     private static final String NAME_IMMERSIVE_NAVIGATION = "immersive.navigation";
+     private static final String NAME_IMMERSIVE_PRECONFIRMATIONS = "immersive.preconfirms";
+ 
++    // PW3, after RIDI PAPER PRO's port: with ro.pw3.reader_bars the navigation bar is
++    // the reader's, not each application's. Settings.System pw3_nav_bar_always_visible
++    // 1 (the default) keeps it on screen except over a full-screen window, including
++    // one that hides only the status bar, as older reading applications do; 0 hides it
++    // everywhere. Hidden, it comes back with a swipe up from the bottom edge for as
++    // long as SystemUI's timeout. Settings.Global.POLICY_CONTROL, if set, still applies.
++    static final boolean PW3_READER_BARS =
++            SystemProperties.getBoolean("ro.pw3.reader_bars", false);
++    static final String PW3_NAV_ALWAYS_VISIBLE = "pw3_nav_bar_always_visible";
++    private static boolean sPw3NavAlwaysVisible = true;
++
+     private static String sSettingValue;
+     private static Filter sImmersivePreconfirmationsFilter;
+     private static Filter sImmersiveStatusFilter;
+@@ -72,7 +85,7 @@ public class PolicyControl {
+             vis &= ~(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                     | View.STATUS_BAR_TRANSLUCENT);
+         }
+-        if (sImmersiveNavigationFilter != null && sImmersiveNavigationFilter.matches(attrs)) {
++        if (hidesNavigation(win, attrs)) {
+             vis |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+@@ -82,6 +95,22 @@ public class PolicyControl {
+         return vis;
+     }
+ 
++    private static boolean hidesNavigation(WindowState win, LayoutParams attrs) {
++        if (sImmersiveNavigationFilter != null && sImmersiveNavigationFilter.matches(attrs)) {
++            return true;
++        }
++        // Application windows only: the shade and the keyguard keep the bar.
++        if (!PW3_READER_BARS || !sPw3NavAlwaysVisible
++                || attrs.type < LayoutParams.FIRST_APPLICATION_WINDOW
++                || attrs.type > LayoutParams.LAST_SUB_WINDOW) {
++            return false;
++        }
++        final int vis = win != null ? win.getSystemUiVisibility() : attrs.systemUiVisibility;
++        return ((attrs.flags & LayoutParams.FLAG_FULLSCREEN) != 0
++                && (attrs.flags & LayoutParams.FLAG_FORCE_NOT_FULLSCREEN) == 0)
++                || (vis & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
++    }
++
+     public static int getWindowFlags(WindowState win, LayoutParams attrs) {
+         attrs = attrs != null ? attrs : win.getAttrs();
+         int flags = attrs.flags;
+@@ -90,7 +119,7 @@ public class PolicyControl {
+             flags &= ~(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                     | WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
+         }
+-        if (sImmersiveNavigationFilter != null && sImmersiveNavigationFilter.matches(attrs)) {
++        if (hidesNavigation(win, attrs)) {
+             flags &= ~WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
+         }
+         return flags;
+@@ -114,9 +143,17 @@ public class PolicyControl {
+         if (DEBUG) Slog.d(TAG, "reloadFromSetting()");
+         String value = null;
+         try {
++            if (PW3_READER_BARS) {
++                sPw3NavAlwaysVisible = Settings.System.getIntForUser(
++                        context.getContentResolver(), PW3_NAV_ALWAYS_VISIBLE, 1,
++                        UserHandle.USER_CURRENT) != 0;
++            }
+             value = Settings.Global.getStringForUser(context.getContentResolver(),
+                     Settings.Global.POLICY_CONTROL,
+                     UserHandle.USER_CURRENT);
++            if (PW3_READER_BARS && !sPw3NavAlwaysVisible && TextUtils.isEmpty(value)) {
++                value = "immersive.navigation=*";
++            }
+             if (sSettingValue != null && sSettingValue.equals(value)) return;
+             setFilters(value);
+             sSettingValue = value;
+@@ -129,6 +166,10 @@ public class PolicyControl {
+         dump("sImmersiveStatusFilter", sImmersiveStatusFilter, prefix, pw);
+         dump("sImmersiveNavigationFilter", sImmersiveNavigationFilter, prefix, pw);
+         dump("sImmersivePreconfirmationsFilter", sImmersivePreconfirmationsFilter, prefix, pw);
++        if (PW3_READER_BARS) {
++            pw.print(prefix); pw.print("PolicyControl.sPw3NavAlwaysVisible=");
++            pw.println(sPw3NavAlwaysVisible);
++        }
+     }
+ 
+     private static void dump(String name, Filter filter, String prefix, PrintWriter pw) {

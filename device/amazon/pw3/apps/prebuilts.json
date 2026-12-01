@@ -17,6 +17,12 @@
       "source": "AOSP platform/external/chromium-webview at 27ac2bdb, 128.0.6613.88/arm/webview.apk (apps/SystemWebView/PW3-SOURCE.md)"
     },
     {
+      "path": "device/amazon/pw3/apps/SystemWebViewM138/SystemWebView.apk",
+      "bytes": 114205747,
+      "sha256": "46a2c3d59fa6c5e6f9eecd321108d1da413346038dd65f1d59c388453e9dab77",
+      "source": "Chromium 138.0.7204.183 built with RIDI PAPER PRO's m138 patches and args.gn; not published, build it (apps/SystemWebViewM138/PW3-SOURCE.md)"
+    },
+    {
       "path": "device/amazon/pw3/emoji/NotoEmoji-VF.ttf",
       "bytes": 1982596,
       "sha256": "de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551",

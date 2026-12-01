@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Existing phone geometry; Keyboard accepts dimension and parent-fraction items. -->
+    <item type="dimen" name="keyboard_top_arrow_width">15%p</item>
+    <item type="dimen" name="keyboard_centering_gap">0px</item>
+    <item type="dimen" name="keyboard_top_center_width">70%p</item>
+    <item type="dimen" name="keyboard_indent_gap">5%p</item>
+    <item type="dimen" name="keyboard_function_width">15%p</item>
+    <item type="dimen" name="keyboard_mode_width">12%p</item>
+    <item type="dimen" name="keyboard_language_width">16%p</item>
+    <item type="dimen" name="keyboard_key_space_narrow_width">32%p</item>
+    <item type="dimen" name="keyboard_key_width">10%p</item>
+    <item type="dimen" name="keyboard_enter_width">20%p</item>
+    <item type="dimen" name="keyboard_key_height">48dp</item>
+    <item type="dimen" name="keyboard_horizontal_gap">0px</item>
+    <item type="dimen" name="keyboard_vertical_gap">2dp</item>
+    <item type="dimen" name="keyboard_key_space_wide_width">45%p</item>
+    <item type="dimen" name="keyboard_email_action_width">20%p</item>
+    <item type="dimen" name="keyboard_email_at_width">15%p</item>
+    <item type="dimen" name="keyboard_padding_top">2dp</item>
+    <item type="dimen" name="keyboard_bottom_padding">4dp</item>
+    <item type="dimen" name="keyboard_delete_width">15%p</item>
+</resources>

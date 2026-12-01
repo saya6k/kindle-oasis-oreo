@@ -59,6 +59,11 @@ def c_sha(hex_digest):
 
 
 RELEASE_URL_SHAPE = 'https://github.com/OWNER/REPO/releases/download/TAG'
+# The stock eips the launcher's fallback line trusts, by module profile; the same
+# values as helper.c's STOCK_EIPS_SHA256 (profile 2, the QEMU test, keeps the PW3's).
+STOCK_EIPS_SHA256 = {1: '73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae',
+                     2: '73eb0d2532f9c899e98fb8feacb7a085ab0652f628f1c2c7b2e2d1cefae3f4ae',
+                     3: '12282d9521a64bee4eaf2ef37aefc89ebb1fec869ae9cb18be7ea8b963f2b546'}
 
 
 # The installer's own ceiling, read out of its header rather than written twice:
@@ -258,7 +263,7 @@ def installer_inputs(a, conf, data_path, data_size):
     # E101 names the model and firmware this build is for, and a screen that
     # named another one would send someone looking for the wrong thing. The
     # names come from the profile both sides read (boot/profiles/).
-    profile = json.loads((HERE / 'profiles/pw3-5.16.2.1.1.json').read_text())
+    profile = json.loads((HERE / ('profiles/%s-5.16.2.1.1.json' % os.environ.get('PW3_KERNEL_MODEL', 'pw3'))).read_text())
     if screens.get('supported') != [profile['supported_zh'], profile['supported_en']]:
         sys.exit('the screens were rendered for another model: ' + str(screens.get('supported')))
     # --release-url is the directory the asset sits in; the payload's own name is
@@ -346,7 +351,7 @@ def main():
     # profile 1, so boot/handoff/tests/run_client_test.py -- the only test that
     # runs this helper and the launcher script on ARM, under the stock shell,
     # against a FAT disk -- could not be given anything to run.
-    if receipt['module_profile'] not in (1, 2):
+    if receipt['module_profile'] not in (1, 2, 3):
         sys.exit('unknown module profile: %r' % receipt['module_profile'])
     virtual = receipt['module_profile'] == 2
     if virtual and a.installer:
@@ -488,10 +493,13 @@ def main():
               .replace(self_from, 'SELF=/mnt/us/documents/' + a.name)
               .replace('@STOPPED_MESSAGE@', stopped)
               .replace('@LOGPREFIX@', prefix).replace('@LOGPARENT@', prefix.rsplit('/', 1)[0])
-              .replace('@HELPER_HASH@', sha(helper.read_bytes())).replace('@BASE64@', encoded))
+              .replace('@HELPER_HASH@', sha(helper.read_bytes())).replace('@BASE64@', encoded)
+              .replace('@EIPS_HASH@', STOCK_EIPS_SHA256[receipt['module_profile']]))
     head = script.split('\n__PW3_FIRST_KERNEL_HELPER_BASE64__\n', 1)[0]
     if '@LOG' in head:
         sys.exit('the launcher script still has a log placeholder in it')
+    if '@EIPS_HASH@' in head:
+        sys.exit('the launcher script still has the eips placeholder in it')
     if '@STOPPED_MESSAGE@' in head:
         sys.exit('the launcher script still has the stopped-message placeholder in it')
     if ('\nSELF=/mnt/us/documents/' + a.name + '\n') not in head:

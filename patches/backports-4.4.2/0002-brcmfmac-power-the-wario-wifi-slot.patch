@@ -1,0 +1,45 @@
+From: Kindle Oasis 1 port
+Subject: [PATCH] brcmfmac: power the Wi-Fi slot on Lab126 Wario boards
+
+The Wario board files keep the SDIO slot of the BCM4343W unpowered and export
+wifi_card_enable()/wifi_card_disable() for the Wi-Fi driver to call; the stock
+dhd.ko and the PW3's ath6kl_sdio both do, at load and at unload. brcmfmac knows
+nothing of it, so without this the chip never appears on the bus. Only built
+where the kernel is configured for that machine.
+
+--- a/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
++++ b/drivers/net/wireless/brcm80211/brcmfmac/bcmsdh.c
+@@ -1349,10 +1349,23 @@ static struct platform_driver brcmf_sdio_pd = {
+ 	}
+ };
+ 
++#ifdef CONFIG_MACH_MX6SL_WARIO
++/* Lab126 Wario boards keep the SDIO Wi-Fi slot unpowered until a driver asks;
++ * the board exports these, and the stock dhd and ath6kl call them at load and
++ * unload. wifi_card_enable() powers the chip and schedules card detection, so
++ * the function appears after the SDIO driver below is registered. */
++extern int wifi_card_enable(void);
++extern void wifi_card_disable(void);
++#endif
++
+ void brcmf_sdio_register(void)
+ {
+ 	int ret;
+ 
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	if (wifi_card_enable())
++		brcmf_err("wifi_card_enable failed\n");
++#endif
+ 	ret = sdio_register_driver(&brcmf_sdmmc_driver);
+ 	if (ret)
+ 		brcmf_err("sdio_register_driver failed: %d\n", ret);
+@@ -1366,6 +1379,9 @@ void brcmf_sdio_exit(void)
+ 		platform_driver_unregister(&brcmf_sdio_pd);
+ 	else
+ 		sdio_unregister_driver(&brcmf_sdmmc_driver);
++#ifdef CONFIG_MACH_MX6SL_WARIO
++	wifi_card_disable();
++#endif
+ }
+ 
+ void __init brcmf_sdio_init(void)

@@ -21,7 +21,12 @@
 
 #define PW3_FILEMAP_PATH "/pw3-testmap.bin"
 #define PW3_FILEMAP_MAGIC UINT64_C(0x3250414d335750)
-#define PW3_FILEMAP_MAX_EXTENTS 1024U
+/* 4096, not 1024: an Oasis 1 whose user FAT had been nearly full made a 768 MiB
+ * data image in 1357 pieces (the small holes left by many deleted small files),
+ * and the start stopped here (2026-11-28). Every program that holds a mapping is
+ * built from this header in the same build; the largest of them, preinit's
+ * device-mapper buffer, grows to under 0.5 MiB. */
+#define PW3_FILEMAP_MAX_EXTENTS 4096U
 struct pw3_file_extent { uint64_t logical, start, sectors; };
 struct pw3_file_mapping {
     uint64_t sectors, device, inode;

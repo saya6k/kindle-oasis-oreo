@@ -1,0 +1,600 @@
+From: PW3 Android port
+Subject: [PW3] the reader settings are laid out as the Kindle's
+
+The owner wants the settings of the Oasis 1 image to follow the Kindle's own
+rather than RIDI PAPER PRO's four tabs. The Kindle's (its settings booklet,
+/opt/amazon/ebook/booklet/settings.jar on 5.16.2.1.1) is a first list of what
+there is to set, each row an icon, a bold title and one line of what is
+inside, and a list of its own behind each row, under a title bar with a back
+arrow. So is this now:
+
+  Wi-Fi 및 블루투스   비행기 모드, Wi-Fi 네트워크
+  기기 옵션           기기 정보, 기기 시간 (날짜 및 시간, 24시간 형식),
+                      디스플레이 설정 (프론트라이트, 화면 꺼짐 시간, 배터리
+                      잔량 숫자), 고급 옵션 (설치된 앱, 저장소, 알림, 개발자
+                      옵션, Android 설정), 다시 시작
+  읽기 옵션           내비게이션 바 숨기기, 표시 시간
+  언어 및 키보드      the Android locale settings
+  접근성              the Android accessibility settings
+
+Everything the tabs had is here and does what it did; airplane mode is new
+(ConnectivityManager.setAirplaneMode). The Kindle's account, family, help and
+reading features have nothing behind them on this image and are left out. Back
+goes up a list before it leaves.
+
+The first list's icons are the Kindle's (wireless_icon, device_icon,
+readerSettings_icon, language_icon, accessibility_icon, from
+settings-assets.jar) and the text is Amazon Ember, as on the Kindle. Neither
+is in the image: the Readom launcher copies them from the device it starts on
+and pw3-kindle-assets puts them in /data/vendor/pw3-sleep/kindle-ui/, which is
+where this reads them; without them the rows have AOSP icons and the system
+font. The lists behind the first have no icons, as on the Kindle.
+
+Not run on the device yet when this patch was written.
+---
+diff --git a/res/layout/ridi_reader_settings.xml b/res/layout/ridi_reader_settings.xml
+index 9a4d22f..362146c 100644
+--- a/res/layout/ridi_reader_settings.xml
++++ b/res/layout/ridi_reader_settings.xml
+@@ -11,74 +11,43 @@
+         android:background="#ffffffff"
+         android:orientation="vertical">
+ 
+-        <!-- Stock PanelTitleView: 48dp, white, 40dp icon and 18sp title. -->
++        <!-- PW3: the Kindle settings' title bar: a back arrow below the first list,
++             the title of the list, and a rule under them. -->
+         <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="@dimen/ridi_title_height"
+             android:gravity="center_vertical"
+             android:orientation="horizontal"
+-            android:paddingStart="4dp"
++            android:paddingStart="8dp"
+             android:paddingEnd="8dp">
+ 
+             <ImageView
++                android:id="@+id/settings_back"
+                 android:layout_width="40dp"
+                 android:layout_height="40dp"
++                android:layout_marginEnd="8dp"
++                android:clickable="true"
+                 android:contentDescription="@null"
+-                android:src="@drawable/ridi_panel_icon_settings" />
++                android:src="@drawable/ridi_panel_back"
++                android:visibility="gone" />
+ 
+             <TextView
++                android:id="@+id/settings_title"
+                 android:layout_width="0dp"
+                 android:layout_height="match_parent"
+                 android:layout_weight="1"
+-                android:drawablePadding="7dp"
+                 android:gravity="center_vertical"
++                android:paddingStart="8dp"
+                 android:text="@string/ridi_reader_settings_title"
+                 android:textColor="#ff000000"
+-                android:textSize="18sp"
++                android:textSize="22sp"
+                 android:textStyle="bold" />
+         </LinearLayout>
+ 
+-        <FrameLayout
++        <View
+             android:layout_width="match_parent"
+-            android:layout_height="@dimen/ridi_tab_height"
+-            android:layout_marginBottom="4dp">
+-
+-            <LinearLayout
+-                android:layout_width="match_parent"
+-                android:layout_height="match_parent"
+-                android:baselineAligned="false"
+-                android:orientation="horizontal"
+-                android:paddingStart="12dp"
+-                android:paddingEnd="12dp">
+-
+-                <TextView
+-                    android:id="@+id/tab_display"
+-                    style="@style/RidiReaderTab"
+-                    android:background="@drawable/ridi_tab_selected"
+-                    android:text="@string/ridi_tab_display" />
+-
+-                <TextView
+-                    android:id="@+id/tab_network"
+-                    style="@style/RidiReaderTab"
+-                    android:text="@string/ridi_tab_network" />
+-
+-                <TextView
+-                    android:id="@+id/tab_apps"
+-                    style="@style/RidiReaderTab"
+-                    android:text="@string/ridi_tab_apps" />
+-
+-                <TextView
+-                    android:id="@+id/tab_device"
+-                    style="@style/RidiReaderTab"
+-                    android:text="@string/ridi_tab_device" />
+-            </LinearLayout>
+-
+-            <View
+-                android:layout_width="match_parent"
+-                android:layout_height="1dp"
+-                android:layout_gravity="bottom"
+-                android:background="#ff000000" />
+-        </FrameLayout>
++            android:layout_height="2dp"
++            android:background="#ff000000" />
+ 
+         <com.android.settings.ridi.RidiEinkListView
+             android:id="@+id/settings_list"
+diff --git a/src/com/android/settings/ridi/RidiReaderSettingsActivity.java b/src/com/android/settings/ridi/RidiReaderSettingsActivity.java
+index 69e0154..af23003 100644
+--- a/src/com/android/settings/ridi/RidiReaderSettingsActivity.java
++++ b/src/com/android/settings/ridi/RidiReaderSettingsActivity.java
+@@ -9,6 +9,12 @@ package com.android.settings.ridi;
+ import android.app.Activity;
+ import android.app.AlertDialog;
+ import android.content.Intent;
++import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
++import android.graphics.Typeface;
++import android.graphics.drawable.BitmapDrawable;
++import android.graphics.drawable.Drawable;
++import android.net.ConnectivityManager;
+ import android.os.Bundle;
+ import android.os.PowerManager;
+ import android.os.SystemProperties;
+@@ -18,27 +24,47 @@ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.widget.ArrayAdapter;
++import android.widget.CheckBox;
+ import android.widget.ImageView;
+ import android.widget.ListView;
+-import android.widget.CheckBox;
+ import android.widget.TextView;
+ 
+ import com.android.settings.R;
+ 
+-/** E70Q10's static reader-oriented replacement for the generic Settings home. */
++import java.io.File;
++import java.util.ArrayDeque;
++import java.util.HashMap;
++
++/**
++ * The reader settings, laid out as the Kindle's own (its settings booklet): a first
++ * list of what there is to set, each with the Kindle's icon, a bold title and one
++ * line saying what is inside, and a list of its own behind each. The Kindle's icons
++ * and Amazon Ember are not in this image: the Readom launcher copies them from the
++ * device it starts on and pw3-kindle-assets puts them in KINDLE_UI, as with the
++ * sleep pictures. Without them the rows fall back to AOSP icons and the system font.
++ */
+ public class RidiReaderSettingsActivity extends Activity {
+     private static final int[] SCREEN_TIMEOUT_MINUTES = {3, 5, 10, 15, 30, 45, 60};
++    private static final String KINDLE_UI = "/data/vendor/pw3-sleep/kindle-ui/";
+ 
+-    private static final int TAB_DISPLAY = 0;
+-    private static final int TAB_NETWORK = 1;
+-    private static final int TAB_APPS = 2;
+-    private static final int TAB_DEVICE = 3;
++    private static final int PAGE_MAIN = 0;
++    private static final int PAGE_WIRELESS = 1;
++    private static final int PAGE_DEVICE = 2;
++    private static final int PAGE_DEVICE_TIME = 3;
++    private static final int PAGE_DISPLAY = 4;
++    private static final int PAGE_ADVANCED = 5;
++    private static final int PAGE_READING = 6;
+ 
+     private ListView mList;
+-    private TextView[] mTabs;
++    private TextView mTitle;
++    private View mBack;
+     private ItemAdapter mAdapter;
+-    private int mCurrentTab = TAB_DISPLAY;
++    private int mPage = PAGE_MAIN;
++    private final ArrayDeque<Integer> mBackStack = new ArrayDeque<>();
+     private boolean mHasResumed;
++    private Typeface mBold;
++    private Typeface mRegular;
++    private final HashMap<String, Drawable> mKindleIcons = new HashMap<>();
+ 
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+@@ -52,19 +78,15 @@ public class RidiReaderSettingsActivity extends Activity {
+         }
+         RidiEinkRefresh.configure(getWindow().getDecorView());
+         setContentView(R.layout.ridi_reader_settings);
++        mBold = kindleFont("Amazon-Ember-Bold.ttf");
++        mRegular = kindleFont("Amazon-Ember-Regular.ttf");
+         initBatteryPercentDefault();
+         mList = findViewById(R.id.settings_list);
+-        mTabs = new TextView[] {
+-                findViewById(R.id.tab_display),
+-                findViewById(R.id.tab_network),
+-                findViewById(R.id.tab_apps),
+-                findViewById(R.id.tab_device)
+-        };
+-        for (int i = 0; i < mTabs.length; i++) {
+-            final int tab = i;
+-            mTabs[i].setOnClickListener(v -> showTab(tab));
+-        }
+-        showTab(TAB_DISPLAY);
++        mTitle = findViewById(R.id.settings_title);
++        mBack = findViewById(R.id.settings_back);
++        if (mBold != null) mTitle.setTypeface(mBold);
++        mBack.setOnClickListener(v -> onBackPressed());
++        showPage(PAGE_MAIN);
+     }
+ 
+     @Override
+@@ -72,114 +94,208 @@ public class RidiReaderSettingsActivity extends Activity {
+         super.onResume();
+         overridePendingTransition(0, 0);
+         if (mHasResumed && mAdapter != null) {
+-            mAdapter.replace(itemsForTab(mCurrentTab));
++            mAdapter.replace(itemsFor(mPage));
+         }
+         mHasResumed = true;
+     }
+ 
++    @Override
++    public void onBackPressed() {
++        if (mBackStack.isEmpty()) {
++            super.onBackPressed();
++            return;
++        }
++        showPage(mBackStack.pop());
++    }
++
+     @Override
+     public void finish() {
+         super.finish();
+         overridePendingTransition(0, 0);
+     }
+ 
+-    private void showTab(int tab) {
+-        mCurrentTab = tab;
+-        for (int i = 0; i < mTabs.length; i++) {
+-            mTabs[i].setBackgroundResource(i == tab
+-                    ? R.drawable.ridi_tab_selected : android.R.color.white);
+-        }
++    private void open(int page) {
++        mBackStack.push(mPage);
++        showPage(page);
++    }
++
++    private void showPage(int page) {
++        mPage = page;
++        mTitle.setText(titleOf(page));
++        mBack.setVisibility(page == PAGE_MAIN ? View.GONE : View.VISIBLE);
+         if (mAdapter == null) {
+-            mAdapter = new ItemAdapter(itemsForTab(tab));
++            mAdapter = new ItemAdapter(itemsFor(page));
+             mList.setAdapter(mAdapter);
+         } else {
+-            mAdapter.replace(itemsForTab(tab));
++            mAdapter.replace(itemsFor(page));
+         }
+         if (mList.getFirstVisiblePosition() != 0) {
+             mList.setSelection(0);
+         }
+-        for (TextView tabView : mTabs) {
+-            RidiEinkRefresh.invalidate(tabView);
+-        }
++        RidiEinkRefresh.invalidate(mTitle);
+         RidiEinkRefresh.invalidate(mList);
+     }
+ 
+-    private Item[] itemsForTab(int tab) {
+-        switch (tab) {
+-            case TAB_NETWORK:
++    /** Shows the page again after a value on it changed. */
++    private void refresh() {
++        showPage(mPage);
++    }
++
++    private String titleOf(int page) {
++        switch (page) {
++            case PAGE_WIRELESS: return "Wi-Fi 및 블루투스";
++            case PAGE_DEVICE: return "기기 옵션";
++            case PAGE_DEVICE_TIME: return "기기 시간";
++            case PAGE_DISPLAY: return "디스플레이 설정";
++            case PAGE_ADVANCED: return "고급 옵션";
++            case PAGE_READING: return "읽기 옵션";
++            case PAGE_MAIN:
++            default: return getString(R.string.ridi_reader_settings_title);
++        }
++    }
++
++    private Item[] itemsFor(int page) {
++        switch (page) {
++            case PAGE_WIRELESS:
+                 return new Item[] {
+-                        item(R.drawable.ridi_icon_wifi, "Wi-Fi",
+-                                "무선 네트워크 연결",
+-                                () -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS))),
+-                        switchItem(R.drawable.ridi_icon_date, "24시간 형식",
+-                                timeFormatSummary(), is24HourFormat(),
+-                                this::toggleTimeFormat),
+-                        item(R.drawable.ridi_icon_date, "날짜 및 시간",
++                        switchItem(null, 0, "비행기 모드",
++                                "모든 무선 연결을 끕니다.", isAirplaneMode(),
++                                this::toggleAirplaneMode),
++                        item(null, 0, "Wi-Fi 네트워크",
++                                "Wi-Fi 네트워크를 보고 연결합니다.",
++                                () -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)))
++                };
++            case PAGE_DEVICE:
++                return new Item[] {
++                        item(null, 0, "기기 정보",
++                                "Android 버전과 기기 상태를 봅니다.",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_DEVICE_INFO)),
++                        item(null, 0, "기기 시간",
++                                "날짜, 시간대와 시간 표시 형식을 정합니다.",
++                                () -> open(PAGE_DEVICE_TIME)),
++                        item(null, 0, "디스플레이 설정",
++                                "프론트라이트, 화면 꺼짐 시간과 배터리 잔량 숫자를 정합니다.",
++                                () -> open(PAGE_DISPLAY)),
++                        item(null, 0, "고급 옵션",
++                                "앱, 저장소, 알림, 개발자 옵션과 Android 설정을 관리합니다.",
++                                () -> open(PAGE_ADVANCED)),
++                        item(null, 0, "다시 시작",
++                                "기기를 다시 시작합니다.",
++                                this::confirmReboot)
++                };
++            case PAGE_DEVICE_TIME:
++                return new Item[] {
++                        item(null, 0, "날짜 및 시간",
+                                 "표준 시간대와 자동 시간 설정",
+-                                () -> openDetail(RidiDetailSettingsActivity.MODE_DATE_TIME))
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_DATE_TIME)),
++                        switchItem(null, 0, "24시간 형식",
++                                timeFormatSummary(), is24HourFormat(),
++                                this::toggleTimeFormat)
++                };
++            case PAGE_DISPLAY:
++                return new Item[] {
++                        item(null, 0, "프론트라이트",
++                                RidiFrontlightActivity.summary(this),
++                                () -> startActivity(new Intent(this,
++                                        RidiFrontlightActivity.class))),
++                        item(null, 0, "화면 꺼짐 시간",
++                                screenTimeoutSummary(),
++                                this::pickScreenTimeout),
++                        switchItem(null, 0, "배터리 잔량 숫자",
++                                batteryPercentSummary(), isBatteryPercentEnabled(),
++                                this::toggleBatteryPercent)
+                 };
+-            case TAB_APPS:
++            case PAGE_ADVANCED:
+                 return new Item[] {
+-                        item(R.drawable.ridi_icon_applications, "설치된 앱",
++                        item(null, 0, "설치된 앱",
+                                 "앱 목록, 실행 및 삭제",
+                                 () -> openDetail(RidiDetailSettingsActivity.MODE_APPS)),
+-                        item(R.drawable.ridi_icon_storage, "저장소",
++                        item(null, 0, "저장소",
+                                 "내부 저장소",
+                                 () -> openDetail(RidiDetailSettingsActivity.MODE_STORAGE)),
+-                        item(R.drawable.ridi_icon_notification, "알림",
++                        item(null, 0, "알림",
+                                 "앱별 알림 표시 설정",
+-                                () -> openDetail(RidiDetailSettingsActivity.MODE_NOTIFICATIONS))
+-                };
+-            case TAB_DEVICE:
+-                return new Item[] {
+-                        switchItem(R.drawable.ridi_icon_battery, "배터리 잔량 숫자",
+-                                batteryPercentSummary(), isBatteryPercentEnabled(),
+-                                this::toggleBatteryPercent),
+-                        item(R.drawable.ridi_icon_device_info, "기기 정보",
+-                                "Android 버전과 기기 상태",
+-                                () -> openDetail(RidiDetailSettingsActivity.MODE_DEVICE_INFO)),
+-                        item(R.drawable.ridi_icon_developer, "개발자 옵션",
++                                () -> openDetail(RidiDetailSettingsActivity.MODE_NOTIFICATIONS)),
++                        item(null, 0, "개발자 옵션",
+                                 "USB 디버깅",
+                                 () -> openDetail(RidiDetailSettingsActivity.MODE_DEVELOPER)),
+                         // PW3: what these pages leave out is still in the Android settings,
+                         // which no longer have a launcher entry of their own.
+-                        item(R.drawable.ridi_icon_applications, "Android 설정",
++                        item(null, 0, "Android 설정",
+                                 "전체 시스템 설정",
+-                                () -> launchSettings("com.android.settings.Settings")),
+-                        item(R.drawable.ridi_icon_shutdown, "재부팅",
+-                                "Android를 안전하게 다시 시작",
+-                                this::confirmReboot)
++                                () -> launchSettings("com.android.settings.Settings"))
+                 };
+-            case TAB_DISPLAY:
+-            default:
++            case PAGE_READING:
+                 return new Item[] {
+-                        item(R.drawable.ridi_icon_frontlight, "프론트라이트",
+-                                RidiFrontlightActivity.summary(this),
+-                                () -> startActivity(new Intent(this,
+-                                        RidiFrontlightActivity.class))),
+-                        item(R.drawable.ridi_icon_sleep, "화면 꺼짐 시간",
+-                                screenTimeoutSummary(),
+-                                this::pickScreenTimeout),
+-                        switchItem(R.drawable.ridi_icon_navigation, "내비게이션 바 숨기기",
++                        switchItem(null, 0, "내비게이션 바 숨기기",
+                                 "끄면 일반 화면에서 표시 · 전체화면에서는 숨김",
+                                 !RidiBarSettings.isAlwaysVisible(getContentResolver()), () -> {
+                                     RidiBarSettings.setAlwaysVisible(getContentResolver(),
+                                             !RidiBarSettings.isAlwaysVisible(getContentResolver()));
+-                                    showTab(TAB_DISPLAY);
++                                    refresh();
+                                 }),
+-                        item(R.drawable.ridi_icon_navigation, "내비게이션 바 표시 시간",
++                        item(null, 0, "내비게이션 바 표시 시간",
+                                 navBarTimeoutSummary(), this::pickNavBarTimeout)
+                 };
++            case PAGE_MAIN:
++            default:
++                return new Item[] {
++                        item("wireless_icon", R.drawable.ridi_icon_wifi, "Wi-Fi 및 블루투스",
++                                "비행기 모드와 Wi-Fi 네트워크를 관리합니다.",
++                                () -> open(PAGE_WIRELESS)),
++                        item("device_icon", R.drawable.ridi_icon_device_info, "기기 옵션",
++                                "기기 정보, 시간, 디스플레이를 정하고 앱과 저장소를 관리합니다.",
++                                () -> open(PAGE_DEVICE)),
++                        item("readerSettings_icon", R.drawable.ridi_icon_frontlight, "읽기 옵션",
++                                "내비게이션 바를 정합니다.",
++                                () -> open(PAGE_READING)),
++                        item("language_icon", R.drawable.ridi_icon_date, "언어 및 키보드",
++                                "표시 언어와 키보드를 정합니다.",
++                                () -> startActivity(new Intent(Settings.ACTION_LOCALE_SETTINGS))),
++                        item("accessibility_icon", R.drawable.ridi_icon_notification, "접근성",
++                                "화면 읽기와 글자 크기 등 접근성 기능을 정합니다.",
++                                () -> startActivity(
++                                        new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
++                };
+         }
+     }
+ 
+-    private Item item(int icon, String title, String summary, Runnable action) {
+-        return new Item(icon, title, summary, null, action);
++    /**
++     * kindleIcon names a picture of the Kindle's settings booklet in KINDLE_UI; when it
++     * is not there, fallback (an AOSP icon) is used. Rows of the lists behind the
++     * first have no icon, as on the Kindle.
++     */
++    private Item item(String kindleIcon, int fallback, String title, String summary,
++            Runnable action) {
++        return new Item(icon(kindleIcon, fallback), title, summary, null, action);
+     }
+ 
+-    private Item switchItem(int icon, String title, String summary, boolean checked,
+-            Runnable action) {
+-        return new Item(icon, title, summary, checked, action);
++    private Item switchItem(String kindleIcon, int fallback, String title, String summary,
++            boolean checked, Runnable action) {
++        return new Item(icon(kindleIcon, fallback), title, summary, checked, action);
++    }
++
++    private Drawable icon(String kindleIcon, int fallback) {
++        if (kindleIcon != null) {
++            Drawable cached = mKindleIcons.get(kindleIcon);
++            if (cached == null && !mKindleIcons.containsKey(kindleIcon)) {
++                final Bitmap bitmap = BitmapFactory.decodeFile(KINDLE_UI + kindleIcon + ".png");
++                cached = bitmap != null ? new BitmapDrawable(getResources(), bitmap) : null;
++                mKindleIcons.put(kindleIcon, cached);
++            }
++            if (cached != null) return cached;
++        }
++        return fallback != 0 ? getDrawable(fallback) : null;
++    }
++
++    private static Typeface kindleFont(String name) {
++        final File font = new File(KINDLE_UI + name);
++        if (!font.canRead()) return null;
++        try {
++            return Typeface.createFromFile(font);
++        } catch (RuntimeException e) {
++            return null;
++        }
+     }
+ 
+     private void launchSettings(String className) {
+@@ -196,6 +312,19 @@ public class RidiReaderSettingsActivity extends Activity {
+         overridePendingTransition(0, 0);
+     }
+ 
++    private boolean isAirplaneMode() {
++        return Settings.Global.getInt(getContentResolver(),
++                Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
++    }
++
++    private void toggleAirplaneMode() {
++        final ConnectivityManager cm = getSystemService(ConnectivityManager.class);
++        if (cm != null) {
++            cm.setAirplaneMode(!isAirplaneMode());
++        }
++        refresh();
++    }
++
+     /**
+      * SystemUI's BatteryMeterView only observes
+      * {@link Settings.System#SHOW_BATTERY_PERCENT}, so this toggle has to read
+@@ -228,7 +357,7 @@ public class RidiReaderSettingsActivity extends Activity {
+         final boolean enabled = !isBatteryPercentEnabled();
+         Settings.System.putInt(getContentResolver(),
+                 Settings.System.SHOW_BATTERY_PERCENT, enabled ? 1 : 0);
+-        showTab(TAB_DEVICE);
++        refresh();
+     }
+ 
+     /**
+@@ -269,7 +398,7 @@ public class RidiReaderSettingsActivity extends Activity {
+                             Settings.System.SCREEN_OFF_TIMEOUT,
+                             SCREEN_TIMEOUT_MINUTES[which] * 60 * 1000);
+                     dialog.dismiss();
+-                    showTab(TAB_DISPLAY);
++                    refresh();
+                 })
+                 .setNegativeButton(android.R.string.cancel, null)
+                 .show();
+@@ -294,7 +423,7 @@ public class RidiReaderSettingsActivity extends Activity {
+                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                     RidiBarSettings.setTimeoutSeconds(getContentResolver(), choices[which]);
+                     dialog.dismiss();
+-                    showTab(TAB_DISPLAY);
++                    refresh();
+                 })
+                 .setNegativeButton(android.R.string.cancel, null)
+                 .show();
+@@ -316,7 +445,7 @@ public class RidiReaderSettingsActivity extends Activity {
+ 
+     private void toggleTimeFormat() {
+         setTimeFormat(!is24HourFormat());
+-        showTab(TAB_NETWORK);
++        refresh();
+     }
+ 
+     /**
+@@ -337,10 +466,10 @@ public class RidiReaderSettingsActivity extends Activity {
+ 
+     private void confirmReboot() {
+         new AlertDialog.Builder(this)
+-                .setTitle("재부팅")
++                .setTitle("다시 시작")
+                 .setMessage("기기를 다시 시작할까요?")
+                 .setNegativeButton(android.R.string.cancel, null)
+-                .setPositiveButton("재부팅", (dialog, which) -> {
++                .setPositiveButton("다시 시작", (dialog, which) -> {
+                     final PowerManager power = getSystemService(PowerManager.class);
+                     if (power != null) {
+                         power.reboot(null);
+@@ -350,13 +479,13 @@ public class RidiReaderSettingsActivity extends Activity {
+     }
+ 
+     private static final class Item {
+-        final int icon;
++        final Drawable icon;
+         final String title;
+         final String summary;
+         final Boolean checked;
+         final Runnable action;
+ 
+-        Item(int icon, String title, String summary, Boolean checked, Runnable action) {
++        Item(Drawable icon, String title, String summary, Boolean checked, Runnable action) {
+             this.icon = icon;
+             this.title = title;
+             this.summary = summary;
+@@ -385,9 +514,15 @@ public class RidiReaderSettingsActivity extends Activity {
+                     : LayoutInflater.from(getContext()).inflate(
+                             R.layout.ridi_setting_row, parent, false);
+             final Item item = getItem(position);
+-            ((ImageView) row.findViewById(R.id.icon)).setImageResource(item.icon);
+-            ((TextView) row.findViewById(R.id.title)).setText(item.title);
+-            ((TextView) row.findViewById(R.id.summary)).setText(item.summary);
++            final ImageView icon = row.findViewById(R.id.icon);
++            icon.setImageDrawable(item.icon);
++            icon.setVisibility(item.icon != null ? View.VISIBLE : View.GONE);
++            final TextView title = row.findViewById(R.id.title);
++            final TextView summary = row.findViewById(R.id.summary);
++            title.setText(item.title);
++            summary.setText(item.summary);
++            if (mBold != null) title.setTypeface(mBold);
++            if (mRegular != null) summary.setTypeface(mRegular);
+             final CheckBox toggle = row.findViewById(R.id.toggle);
+             final View chevron = row.findViewById(R.id.chevron);
+             if (item.checked != null) {

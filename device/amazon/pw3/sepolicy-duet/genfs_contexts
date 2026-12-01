@@ -1,0 +1,13 @@
+# The Oasis 1 accelerometer's bst class device (patches/android-core/1061),
+# what the sensors HAL reads and writes (device/amazon/pw3/sensors). genfscon
+# matches by prefix, so enable and value also cover enable_int and value_cache.
+genfscon sysfs /devices/virtual/bst/ACC/enable u:object_r:sysfs_pw3_accel:s0
+genfscon sysfs /devices/virtual/bst/ACC/delay u:object_r:sysfs_pw3_accel:s0
+genfscon sysfs /devices/virtual/bst/ACC/value u:object_r:sysfs_pw3_accel:s0
+genfscon sysfs /devices/virtual/bst/ACC/range u:object_r:sysfs_pw3_accel:s0
+genfscon sysfs /devices/virtual/bst/ACC/chip_id u:object_r:sysfs_pw3_accel:s0
+# The battery cover's gauge and charger (kernel patch 1060): healthd reads the
+# cover's charge into the level it reports (health/healthd.cpp).
+genfscon sysfs /devices/platform/soda/power_supply u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soda/soda_dock_sts u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soda/soda_usb_charger_conn u:object_r:sysfs_batteryinfo:s0

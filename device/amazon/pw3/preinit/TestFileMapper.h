@@ -107,7 +107,7 @@ static inline const char *pw3_file_map_error_text(enum pw3_file_map_error e) {
     case PW3_FILEMAP_BLOCK_SIZE: return "file mapping FIGETBSZ is not 512 bytes";
     case PW3_FILEMAP_QUERY: return "file mapping FIBMAP query failed";
     case PW3_FILEMAP_HOLE_OR_BOUNDS: return "file mapping hole or physical bound rejected";
-    case PW3_FILEMAP_EXTENT_LIMIT: return "file mapping exceeds the 1024-extent limit";
+    case PW3_FILEMAP_EXTENT_LIMIT: return "file mapping exceeds the 4096-extent limit";
     case PW3_FILEMAP_OVERLAP: return "file mapping coverage or internal overlap rejected";
     case PW3_FILEMAP_CLUSTER: return "file mapping cluster size or cluster contiguity rejected";
     }
