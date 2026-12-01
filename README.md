@@ -30,6 +30,7 @@ Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 �
 | 설정 | 킨들 설정과 같은 구조의 설정 화면(`patches/aosp-settings/0010`–`0015`). 아이콘과 Amazon Ember 글꼴은 저장소에 없고 실행할 때 각자의 킨들에서 복사(`kindle-assets`) |
 | 브라우저 | 주소창만 있는 가벼운 Browser2(RIDI PAPER PRO, Apache-2.0) |
 | 배포용 빌드 | `user` 빌드(su 없음, adb 기본 꺼짐, 자체 키). 교보 eBook, 교보도서관, 알라딘 eBook, YES24(USB 디버깅을 끄면) 동작 확인 |
+| 앱 컴파일 | `dalvik.vm.dex2oat-Xmx=192m`(`duet.mk`)으로 dex2oat가 돕니다. AOSP 기본값 512m에서는 2G/2G 커널에서 힙을 잡지 못해 모든 앱이 JIT로만 돌았습니다(koa1-dev41) |
 
 ## 이 저장소에 없는 것
 
@@ -43,11 +44,11 @@ Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 �
 readom의 빌드 VM(또는 같은 경로·호스트명을 재현한 x86-64 Linux 컨테이너)에서:
 
 ```bash
-bash /mnt/port/tools/build-duet.sh koa1-dev38          # 시험용 userdebug
-bash /mnt/port/tools/build-duet.sh koa1-dev38 user     # 배포용 user (/release-keys의 키)
+bash /mnt/port/tools/build-duet.sh koa1-dev42          # 시험용 userdebug
+bash /mnt/port/tools/build-duet.sh koa1-dev42 user     # 배포용 user (/release-keys의 키)
 ```
 
-결과는 `/mnt/build-share/entry-<버전>/launcher/Readom.sh`와 `payload-<버전>/readom-system-<버전>.img.zst`입니다. 빌드 환경, 테스트, 패치를 고치는 방법은 `CONTRIBUTING.md`에 있습니다.
+결과는 `/mnt/build-share/entry-<버전>/launcher/Readom.sh`와 `payload-<버전>/readom-system-<버전>.img.zst`입니다. 빌드 환경을 처음부터 꾸리는 방법은 [docs/build-environment.md](docs/build-environment.md)에, 테스트와 패치를 고치는 방법은 `CONTRIBUTING.md`에 있습니다.
 
 ## 설치
 
@@ -80,6 +81,9 @@ bash /mnt/port/tools/build-duet.sh koa1-dev38 user     # 배포용 user (/releas
 
 - 서명 키가 다른 빌드로 바꾸는 첫 설치에서는 시스템 설정이 초기화되고, **설치한 앱의 권한이 사라집니다**. 각 앱을 자기 APK로 덮어 설치(`adb install -r`, 분할 APK는 `adb install-multiple -r`)하면 데이터와 로그인을 지킨 채 돌아옵니다. 런타임 권한은 다시 묻습니다. 같은 키로 서명한 빌드끼리 올릴 때는 생기지 않습니다.
 - 한국 전자책 앱 몇 개는 USB 디버깅이나 `su`가 있으면 실행되지 않습니다. 배포용 빌드에서 디버깅을 끄고 쓰세요.
+- 업그레이드 뒤 첫 부팅은 설치된 앱을 컴파일합니다(앱마다 최대 1–2분, CPU 하나 사용). 같은 이유로 새 앱 설치도 더 걸립니다.
+- adb 시리얼은 제품을 따라가서, 플랫폼 이름을 duet으로 바꾼 koa1-dev40에서 바뀌었습니다. 예전 시리얼을 허용했던 컴퓨터는 다시 묻습니다.
+- 화면을 뒤집으면 페이지 키도 바뀝니다(frameworks/native 0010, koa1-dev42부터). RIDIPAPER 4는 스스로도 키를 바꾸므로, 뒤집은 뒤 키가 반대로 움직이면 RIDIPAPER 4의 페이지 키 설정을 바꾸세요.
 - 기본 홈 화면이 바뀐 빌드로 올리면 이미 있는 홈 화면에는 빠진 기본 항목만 더해지고, 옮기거나 더한 것은 그대로 둡니다. 직접 지운 기본 아이콘은 그 빌드에서 한 번 다시 생깁니다.
 
 ## 라이선스

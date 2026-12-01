@@ -31,7 +31,8 @@ STRICT = [('README.md', 'README.en.md'),
           # The licence inventory. A published repository whose licence list
           # exists in one language only is a gap for the reader who most needs
           # it, so this one is held to the same shape as the rest.
-          ('THIRD_PARTY.md', 'THIRD_PARTY.en.md')]
+          ('THIRD_PARTY.md', 'THIRD_PARTY.en.md'),
+          ('docs/build-environment.md', 'docs/build-environment.en.md')]
 PAIRS = STRICT
 PAIRED = {name for pair in PAIRS for name in pair}
 

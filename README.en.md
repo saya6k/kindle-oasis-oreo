@@ -30,6 +30,7 @@ All of it was checked on a device. Each patch's record is in [patches/VERIFICATI
 | Settings | A settings screen laid out like the Kindle's (`patches/aosp-settings/0010`–`0015`). Its icons and the Amazon Ember font are not in the repository; they are copied from your own Kindle at run time (`kindle-assets`) |
 | Browser | A light Browser2 with only an address bar (RIDI PAPER PRO, Apache-2.0) |
 | Release build | A `user` build (no su, adb off by default, your own keys). Kyobo eBook, Kyobo Library, Aladin eBook and YES24 (with USB debugging off) checked |
+| Compiled apps | dex2oat runs with `dalvik.vm.dex2oat-Xmx=192m` (`duet.mk`); with AOSP's 512m it could not reserve its heap on the 2G/2G kernel and every app ran on the JIT alone (koa1-dev41) |
 
 ## What this repository does not have
 
@@ -43,11 +44,11 @@ All of it was checked on a device. Each patch's record is in [patches/VERIFICATI
 In readom's build VM (or an x86-64 Linux container that reproduces its paths and host name):
 
 ```bash
-bash /mnt/port/tools/build-duet.sh koa1-dev38          # userdebug, for testing
-bash /mnt/port/tools/build-duet.sh koa1-dev38 user     # user, for release (keys in /release-keys)
+bash /mnt/port/tools/build-duet.sh koa1-dev42          # userdebug, for testing
+bash /mnt/port/tools/build-duet.sh koa1-dev42 user     # user, for release (keys in /release-keys)
 ```
 
-The results are `/mnt/build-share/entry-<version>/launcher/Readom.sh` and `payload-<version>/readom-system-<version>.img.zst`. The build environment, the tests and how to change a patch are in `CONTRIBUTING.en.md`.
+The results are `/mnt/build-share/entry-<version>/launcher/Readom.sh` and `payload-<version>/readom-system-<version>.img.zst`. Setting the build environment up from nothing is in [docs/build-environment.en.md](docs/build-environment.en.md); the tests and how to change a patch are in `CONTRIBUTING.en.md`.
 
 ## Installing
 
@@ -80,6 +81,9 @@ The codes an installation screen stops on.
 
 - The first installation of a build signed with a different key resets system settings and **drops the permissions of the apps you installed**. Reinstalling each app over itself from its own APK (`adb install -r`, or `adb install-multiple -r` for split APKs) brings them back with their data and sign-ins; runtime permissions are asked for again. Upgrading between builds signed with the same key does not do this.
 - Some Korean e-book apps refuse to run while USB debugging or `su` is present. Use a release build with debugging off.
+- The first start after an upgrade compiles the installed apps (up to a couple of minutes each, one CPU busy); a newly installed app takes longer to install for the same reason.
+- The adb serial number follows the product and changed when the platform was renamed to duet (koa1-dev40); a computer that had authorised the old one asks again.
+- The page keys swap when the screen is turned over (frameworks/native 0010, from koa1-dev42). RIDIPAPER 4 swaps them itself as well; if its keys run backwards after a turn, change its own page-key setting.
 - Upgrading to a build whose default home screen changed adds only the default entries that are missing to a home screen that already exists, and leaves what you moved or added where it is. A default icon you removed yourself comes back once, in that build.
 
 ## Licence
