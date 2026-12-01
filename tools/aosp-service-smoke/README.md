@@ -1,26 +1,26 @@
-# Android 密钥服务运行检查
+# Android key service check
 
-在隔离的单核、512 MB Cortex-A9 QEMU 中启动实际构建的 Binder/HwBinder 服务管理器、软件 Keymaster、Keystore、Gatekeeper 和日志服务。系统镜像只读，数据仅在有大小上限的 RAM 文件系统中，SELinux 保持 enforcing。
+Starts the built Binder/HwBinder service managers, software Keymaster, Keystore, Gatekeeper and the log service in an isolated single-core 512 MB Cortex-A9 QEMU. The system image is read-only, data lives only in a size-limited RAM file system, and SELinux stays enforcing.
 
-Java 测试客户端以 shell 身份运行。它调用实际 `ActivityThread.systemMain()` 初始化应用上下文，再注册 AndroidKeyStore provider；它没有创建替代密钥服务或伪造加密结果。七项检查覆盖新目录中不存在测试别名、生成密钥、API 不导出原始密钥、通过别名取回、AES-GCM 加解密、拒绝被修改的密文和删除密钥。测试别名和输入内容固定，不访问用户账户或网络。
+The Java client runs as shell. It initialises an application context through the real `ActivityThread.systemMain()` and registers the AndroidKeyStore provider; no substitute key service or faked crypto is used. Seven checks cover: the test alias absent in a new directory, generating a key, the API not exporting the raw key, getting it back by alias, AES-GCM encryption and decryption, refusing tampered ciphertext, and deleting the key. Aliases and inputs are fixed; no account or network is touched.
 
-这只验证上述软件密钥服务链路。它不证明硬件密钥隔离、持久存储保护、锁屏身份认证、普通 APK 的完整生命周期或微信读书登录成功。Gatekeeper 仅作为真实服务启动，本测试不调用其认证 API。
+It verifies only that software key service chain. It does not prove hardware key isolation, protected persistent storage, lock-screen authentication, a whole APK life cycle or any app's sign-in. Gatekeeper is started as the real service but its authentication API is not called.
 
 ```sh
 python3 /mnt/port/tools/aosp-service-smoke/run.py \
-  --system-image /mnt/build-share/aosp-images-bionic-string-fix/system.raw.img \
+  --system-image /mnt/build-share/aosp-images/system.raw.img \
   --output /mnt/build-share/aosp-service-smoke-new
 ```
 
-每次输出必须使用新目录。运行器校验导出镜像及相应 ramdisk 的散列，保存输入与控制台日志。成功要求七项检查通过、正常关机、无崩溃、SELinux 强制模式保持开启及系统镜像未改变；没有通过标记的退出不算成功。
+Use a new output directory every time. The runner checks the hashes of the exported image and its ramdisk and keeps the inputs and the console log. Success needs all seven checks, a clean shutdown, no crash, SELinux still enforcing and an unchanged system image; an exit without the pass marker is not success.
 
-## 只能在 userdebug 镜像上跑（2026-10-22）
+## Runs on userdebug images only
 
-这个测试的做法是：init 把测试载荷拷进 `/data`，再以 shell 域起一个服务去跑它。**发行（`user`）镜像不接受这件事**，而且不是"换个目录"能解决的——AOSP 自己的三条 `neverallow` 把每条路都封了：
+The test has init copy the payload into `/data` and start a service in the shell domain to run it. **A release (`user`) image does not allow that**, and no other directory helps, because three of AOSP's own `neverallow` rules close every route:
 
-- `/data/local/tmp`（`shell_data_file`）：shell 读得、也执行得，但 `init.te` 的 `neverallow init shell_data_file:dir { write add_name remove_name }` 不许 init 往里写。开发期间实测到的就是 `init: Unable to open '/data/local/tmp/art-smoke.jar': Permission denied`。
-- `/data/nativetest`（`nativetest_data_file`）：init 写得，但 `shell.te` 只在 `userdebug_or_eng` 里给 shell 读执行权，而 `domain.te` 的 `neverallow { domain userdebug_or_eng(-shell) } nativetest_data_file:file no_x_file_perms` 在 `user` 上对**所有域**禁了执行。开发期间实测：`avc: denied { search } ... nativetest_data_file ... permissive=0`。
-- 让服务留在 init 域（这样就能读 `/data/nativetest`）：`init.te` 的 `neverallow init { file_type fs_type }:file execute_no_trans` 不许 init 不换域地 exec。
-- `androidboot.selinux=permissive` 在 `user` 构建里被 init 忽略（`ALLOW_PERMISSIVE_SELINUX` 只在 userdebug/eng 打开）。
+- `/data/local/tmp` (`shell_data_file`): shell may read and execute there, but `init.te`'s `neverallow init shell_data_file:dir { write add_name remove_name }` keeps init from writing to it (`init: Unable to open '/data/local/tmp/art-smoke.jar': Permission denied`).
+- `/data/nativetest` (`nativetest_data_file`): init may write, but `shell.te` only lets shell read and execute there under `userdebug_or_eng`, and `domain.te`'s `neverallow { domain userdebug_or_eng(-shell) } nativetest_data_file:file no_x_file_perms` forbids execution for **every domain** on `user`.
+- Leaving the service in the init domain (which can read `/data/nativetest`): `init.te`'s `neverallow init { file_type fs_type }:file execute_no_trans` forbids init from exec without a domain transition.
+- `androidboot.selinux=permissive` is ignored by init on a `user` build (`ALLOW_PERMISSIVE_SELINUX` is only on for userdebug/eng).
 
-要让它在发行镜像上跑，只能往镜像里加策略规则——那是用系统的代价换一个测试，不做。所以 `tools/run-tests.py` 在导出是 `user` 时把这三项列为"不在这里跑"，并说明原因；发行时另外用同一棵源码树构一次 userdebug、导出、再跑这三项。这不是对发行镜像的直接证据：两种变体的差别是调试工具、`ro.debuggable` 和 `userdebug_or_eng` 那部分策略，而 45 个 ART 启动文件两者逐字节相同（`readom:docs/design/release-build.md`），所以"这棵树的运行时与服务起得来"这个结论是可以搬过去的，"发行镜像的策略放不放行"则由上机验证。
+Running it on a release image would mean adding policy rules to the image, trading the system for a test; that is not done. `tools/run-tests.py` lists these three as "not run here" when the export is `user`, with the reason; build a userdebug image from the same tree to run them. That is not direct evidence about the release image: the two variants differ in the debug tools, `ro.debuggable` and the `userdebug_or_eng` policy, while the ART boot files are byte for byte the same, so "this tree's runtime and services start" carries over and "the release policy allows it" is checked on the device.

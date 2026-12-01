@@ -8,9 +8,9 @@ copied byte for byte out of its `rounded/` directory:
 
 | file | the entry it draws | sha256 |
 |---|---|---|
-| `grid_view-fill.svg` | 全部应用 | `20faffb885e748af48177fb37b2a61c7d4268b41929e0647ee47ef040d8ada6c` |
-| `folder-fill.svg` | 文件 | `f97b31e3df56d76fc24f4e47862fa6ba31f3e50f4054c3cd418ae99c25071401` |
-| `settings-fill.svg` | 设置 | `760f7c9f04cab2aca4f96f10691024fe75c085520ca34ad46f85b9a0236b6dde` |
+| `grid_view-fill.svg` | All apps | `20faffb885e748af48177fb37b2a61c7d4268b41929e0647ee47ef040d8ada6c` |
+| `folder-fill.svg` | Files | `f97b31e3df56d76fc24f4e47862fa6ba31f3e50f4054c3cd418ae99c25071401` |
+| `settings-fill.svg` | Settings | `760f7c9f04cab2aca4f96f10691024fe75c085520ca34ad46f85b9a0236b6dde` |
 
 Nothing else of the package is used, and nothing is fetched at build time:
 `make_icons.py` reads these three files and writes the Android resources, and
@@ -96,6 +96,6 @@ instead of on the device.
 
 | mark | installed as | route |
 |---|---|---|
-| 全部应用 | `res/drawable/ic_all_apps_duet.xml` of Launcher3 | `patches/aosp-launcher3/0014` |
-| 文件 | DocumentsUI's `mipmap/ic_app_icon` | product overlay |
-| 设置 | Settings' `drawable/ic_launcher_settings` | product overlay |
+| All apps | `res/drawable/ic_all_apps_duet.xml` of Launcher3 | `patches/aosp-launcher3/0014` |
+| Files | DocumentsUI's `mipmap/ic_app_icon` | product overlay |
+| Settings | Settings' `drawable/ic_launcher_settings` | product overlay |

@@ -1,74 +1,74 @@
-# 独立 ARM 网络内核契约 smoke
+# Standalone ARM network kernel-contract smoke
 
-本目录提供父流程 **VExpress QEMU / `-duet-core-smoke` 内核**使用的独立 userspace smoke，不用于 Kindle。它验证 namespace 隔离、8 项 xtables revision、NFLOG socket、qtaguid 只读 stat 和两个 sysctl。
+This directory holds a standalone userspace smoke for the parent flow's **VExpress QEMU / `-duet-core-smoke` kernel**; it is not for the Kindle. It checks namespace isolation, eight xtables revisions, the NFLOG socket, a read-only stat of qtaguid and two sysctls.
 
-**怎么跑**：不单独跑，由 `tools/build-kernel-smoke.sh` 编、`tools/run-kernel-smoke.sh` 在 QEMU 里跑，后者从输出里取 `network-smoke SUMMARY: checks=N failed=M` 记进回执。发行清单第 3a 步要求这一套全过。
+**How it runs**: not on its own. `tools/build-kernel-smoke.sh` builds it and `tools/run-kernel-smoke.sh` runs it in QEMU, taking `network-smoke SUMMARY: checks=N failed=M` from the output into the receipt.
 
-一个踩过的坑留在这里：`create-dummy-0` 曾因测试报文用了较新的 nested type flag，被 3.0.35 的 rtnetlink 预解析器拒成 EINVAL；改法是把顶层 `IFLA_LINKINFO` 编码成裸类型 18，共用 builder 上有回归检查钉着。**本套件不覆盖**的：UID 路由、IPv6 表选择、收到的 RA、Wi-Fi、以及 Android `netd`。
+One pitfall is kept here: `create-dummy-0` was once refused with EINVAL by 3.0.35's rtnetlink pre-parser because the test message used a newer nested type flag; the fix encodes the top-level `IFLA_LINKINFO` as the bare type 18, pinned by a regression check on the shared builder. **Not covered by this suite**: UID routing, IPv6 table selection from a received RA, Wi-Fi, and Android's `netd`.
 
-程序文件：
+Files:
 
-- `network-smoke.c`：Linux syscall/netlink 测试入口。
-- `netlink-wire.c`、`netlink-wire.h`：固定大小的 UAPI 消息构造与边界检查，没有依赖较新内核内部头文件。
-- `isolation-guard.h`：与 Linux 3.0 ABI 匹配的接口清单守卫，无 namespace inode/符号链接推断。
-- `wire-selftest.c`：可在主机或 ARM 执行的报文布局/边界和接口隔离策略检查；不执行 Linux 网络 syscalls。
-- `build-arm.sh`：仅编译上面两个静态程序，不构建内核、不改父构建树。
-- `required.config`：本 smoke 额外所需配置。
+- `network-smoke.c`: the Linux syscall/netlink test entry.
+- `netlink-wire.c`, `netlink-wire.h`: fixed-size UAPI message construction and bounds checks, without newer kernel internal headers.
+- `isolation-guard.h`: an interface-list guard matching the Linux 3.0 ABI, with no inference from namespace inodes or symlinks.
+- `wire-selftest.c`: message layout/bounds and isolation-policy checks that run on the host or on ARM; it makes no Linux network syscalls.
+- `build-arm.sh`: builds only the two static programs above; it builds no kernel and does not touch the parent tree.
+- `required.config`: the extra configuration this smoke needs.
 
-## 隔离与运行限制
+## Isolation and run limits
 
-运行必须显式传 `--run-isolated`，并同时满足 root、uname release 含 `-duet-core-smoke`、ARM CPU 和 `/proc/cpuinfo` 中 VExpress 平台标识。还要求 `CONFIG_MODULES=n`（用 `/proc/modules` 不存在检查）：xtables revision 查询和 dummy kind 查找在旧内核上可能尝试 request_module；禁用模块避免这些查询在 namespace 之外成功加载全局模块。
+It must be run with `--run-isolated`, as root, with a uname release containing `-duet-core-smoke`, on an ARM CPU, with the VExpress platform in `/proc/cpuinfo`. It also requires `CONFIG_MODULES=n` (checked by `/proc/modules` being absent): the xtables revision queries and the dummy kind lookup may try `request_module` on an old kernel, and without modules they cannot load a global module outside the namespace.
 
-父进程首先通过新建的 netlink socket 做只读 `RTM_GETLINK`，要求初始网络含 `lo` 与 builtin DUMMY 创建的 `dummy0`，且没有 `smk0/smk1`。随后成功 `clone(CLONE_NEWPID | CLONE_NEWNS | CLONE_NEWNET | SIGCHLD)`；子进程在任何修改前确认 PID=1、`mnt` symlink 与父不同，并用子进程当前 netns 中新开的 socket 再做只读 link dump。子集合必须是 `lo`，或 `lo + DOWN sit0`；后者来自本版 `CONFIG_IPV6_SIT` 的 per-net 初始化。父 `dummy0`、测试名字或其它接口均不得出现。通过后才改 mount propagation、挂 tmpfs/proc 和修改 link/address/route/rule/sysctl。测试只使用自建的两个 dummy interface，不启用备用 `sit0`、物理 NIC、无线、veth 或 TUN，不使用 DNS或外网，不创建持久文件。
+The parent first does a read-only `RTM_GETLINK` on a new netlink socket and requires the initial network to hold `lo` and the built-in DUMMY's `dummy0` and no `smk0/smk1`. Then `clone(CLONE_NEWPID | CLONE_NEWNS | CLONE_NEWNET | SIGCHLD)` must succeed; before changing anything the child confirms PID 1 and a `mnt` symlink different from the parent's, and dumps the links read-only through a socket opened in its own netns. The child's set must be `lo`, or `lo` plus a DOWN `sit0` (from `CONFIG_IPV6_SIT`'s per-net initialisation); the parent's `dummy0`, the test names or anything else must not appear. Only then does it change mount propagation, mount tmpfs/proc and change links, addresses, routes, rules and sysctls. It uses only its own two dummy interfaces, no `sit0`, physical NIC, wireless, veth or TUN, no DNS or outside network, and creates no persistent file.
 
-0300 补丁只为 `mnt` 实现 `.inum` 与 symlink；net/uts/ipc 仍是 3.0 regular-file ABI。**本修订不对 net 文件调用 readlink，也不把不同 PID 的 proc inode 当成 namespace 身份。** 网络隔离依据为成功的 `CLONE_NEWNET` 加上父/子实际接口差异；子退出后，父再次 dump，按 name/index/type 检查接口成员与原始基线相同。这个结束检查准确表述为“父接口成员未改变”，不虚称获得了旧内核未提供的 netns ID。
+Patch 0300 implements `.inum` and the symlink only for `mnt`; net/uts/ipc keep 3.0's regular-file ABI. **This revision never calls readlink on the net file and never takes the proc inode of different PIDs as a namespace identity.** Network isolation rests on a successful `CLONE_NEWNET` plus the real difference between the parent's and the child's interfaces; after the child exits, the parent dumps again and checks name/index/type against the original baseline. That final check means "the parent's interface set did not change", not a netns ID the old kernel does not provide.
 
-UID socket 测试在子 namespace 内再 fork，改变该子进程 UID/GID，调用 UDP `connect()` 和 `getsockname()` 检查所选源地址；没有 send application payload。它与仅发送带 `RTA_UID` 的 route-get 请求是两项分开的证据。子 namespace 有 60 秒 userspace watchdog，父 QEMU 运行器仍需整体超时，因为 userspace watchdog不能保证打断内核死锁。
+The UID socket test forks again inside the child namespace, changes that process's UID/GID, calls UDP `connect()` and `getsockname()` and checks the chosen source address; no application payload is sent. That is separate evidence from a route-get request carrying `RTA_UID`. The child namespace has a 60-second userspace watchdog; the parent QEMU runner still needs an overall timeout, as a userspace watchdog cannot break a kernel deadlock.
 
-qtaguid 有一个明确例外说明：导入的旧驱动把 `/proc/net/xt_qtaguid` 注册到 init_net。程序只在 clone 之前对 ctrl 节点做只读 `stat`，然后在新 namespace 查询真正注册的 `owner` revision 1；不写 ctrl、不安装 accounting rule、不读写全局 quota 值。不存在一个另名 `qtaguid` 的 xtables match 可供查询。
+qtaguid has one stated exception: the imported old driver registers `/proc/net/xt_qtaguid` in init_net. The program only stats the ctrl node read-only before the clone, then queries the registered `owner` revision 1 in the new namespace; it does not write ctrl, install accounting rules or touch global quota values. There is no separately named `qtaguid` xtables match to query.
 
-## 当前覆盖的契约
+## Contracts covered
 
-| 检查 | 检查能证明什么 | 不证明什么 |
+| Check | What it proves | What it does not |
 |---|---|---|
-| `socket(AF_NETLINK, NETLINK_NETFILTER)` | 底层 NFNETLINK socket 协议可创建 | NFLOG group subscribe、日志事件或完整 netd 启动 |
-| 双栈 owner rev1、quota2 rev3、IDLETIMER target rev1、NFLOG target rev0 查询 | 指定 family/revision 已注册 | 计数准确性、quota 告警、idle 通知时序、iptables 规则成功安装 |
-| qtaguid ctrl 节点只读 stat + owner rev1 | qtaguid provider 的接口出现且 owner ABI 注册 | tagging、stats、Android 网络策略已正确执行 |
-| 双栈 UID rule add/dump | `FRA_UID_RANGE=20` 的 start/end 与扩展表号实际 round-trip | 仅 add 成功本身不足以证明 UID 被用于匹配 |
-| reversed/invalid UID/短长 payload reject | 错误范围/ABI 没有被静默当作 unrestricted rule | 所有 netlink 错误路径已覆盖 |
-| mismatched range/table delete 拒绝；exact delete 后 dump 缺席 | delete 同时使用 UID range 和 `FRA_TABLE`，不忽略高于 255 的表号 | 并发规则修改或重启恢复 |
-| root-only rule、两段 app UID 的 RTA_UID route lookup，范围外不可达 | UID 路由选择按范围和表生效 | 新 `kuid_t`/user-namespace 语义、完整 VPN |
-| 实际 UID=10000/10010 的 UDP connect + 源地址，A→B→A | socket UID 数据流与不同 UID 路由选择；能发现部分 IPv4 cache key 混用 | 真实数据传输、TCP 生命周期、PMTU、VPN、Wi-Fi 或 TLS |
-| 无 UID selector 的 rule dump 不出现 UID attr | unrestricted rule 编码保留该语义 | 任意自定义 policy rule 的全部语义 |
-| `accept_ra_rt_table` default 继承、负 offset、正 table、0/main、改值不迁移旧 prefix | 通过 explicit IPv6 address 调用共享 `addrconf_prefix_route()`，验证表号选择及实际路由表内容 | **没有接收 RA packet**；不验证 PIO/RIO/default RA 更新、撤销、过期或多接口 RA 竞态 |
+| `socket(AF_NETLINK, NETLINK_NETFILTER)` | the NFNETLINK socket protocol can be created | NFLOG group subscription, log events or a full netd start |
+| dual-stack owner rev1, quota2 rev3, IDLETIMER target rev1, NFLOG target rev0 queries | those families/revisions are registered | counting accuracy, quota alerts, idle notification timing, iptables rules installing |
+| read-only stat of the qtaguid ctrl node + owner rev1 | the qtaguid provider's interface exists and the owner ABI is registered | tagging, statistics or Android's network policy working |
+| dual-stack UID rule add/dump | `FRA_UID_RANGE=20` start/end and extended table numbers round-trip | a successful add alone does not prove the UID is used for matching |
+| reversed/invalid UID and short/long payloads refused | bad ranges/ABI are not silently taken as an unrestricted rule | every netlink error path |
+| delete with mismatched range/table refused; absent from the dump after an exact delete | delete uses both the UID range and `FRA_TABLE` and does not ignore tables above 255 | concurrent rule changes or restore after a restart |
+| root-only rule, RTA_UID route lookup for two app UID ranges, unreachable outside | UID route selection works by range and table | newer `kuid_t`/user-namespace semantics, a full VPN |
+| UDP connect + source address for real UID 10000/10010, A->B->A | socket UID flow and per-UID route selection; catches partial IPv4 cache-key mixing | real data transfer, TCP lifetime, PMTU, VPN, Wi-Fi or TLS |
+| a rule dump without a UID selector has no UID attribute | the encoding of an unrestricted rule keeps that meaning | every semantic of arbitrary policy rules |
+| `accept_ra_rt_table` default inheritance, negative offset, positive table, 0/main, a change not moving old prefixes | table selection and actual routing table content through the shared `addrconf_prefix_route()` via an explicit IPv6 address | **no RA packet is received**; PIO/RIO/default RA updates, withdrawal, expiry and multi-interface races are not checked |
 
-故意采用 source-grounded errno：短 UID range payload 在 Lab126 3.0.35 `lib/nlattr.c` 最小长度检查处返回 `ERANGE`；其它非法范围由候选逻辑返回 `EINVAL`。旧 IPv6 GETROUTE 在无路由时可成功返回 `RTN_UNREACHABLE`，所以范围外检查同时识别该 route type 与 `ENETUNREACH` ACK，不能只检查 errno。旧 xtables revision getsockopt 可以返回非负的最高 revision（例如 1 或 3），所以成功判断为 `>= 0`，不能误写成 `== 0`。
+The errno values are taken from the source on purpose: a short UID range payload returns `ERANGE` at the minimum-length check of Lab126 3.0.35's `lib/nlattr.c`; other invalid ranges return `EINVAL` from the candidate logic. The old IPv6 GETROUTE can succeed with `RTN_UNREACHABLE` when there is no route, so the out-of-range check recognises both that route type and an `ENETUNREACH` ACK. The old xtables revision getsockopt can return the highest revision as a non-negative number (1 or 3, say), so success is `>= 0`, not `== 0`.
 
-## 父流程接入
+## Joining the parent flow
 
-父流程现有脚本只读参考路径：
+The parent script, referenced read-only:
 
 `<repository>/tools/build-kernel-smoke.sh`
 
-它当前在配置末尾写了 `# CONFIG_NETDEVICES is not set`。集成本 smoke 时应在该 override **之后** 合并 `required.config`，或等价修改父流程自己的配置生成逻辑，启用 `CONFIG_NETDEVICES=y`、`CONFIG_DUMMY=y`。还须合入已审阅的 5 个网络补丁以及 `kernel-candidate/android81-netd-sta.fragment`。不需要开启任何物理网络驱动；继续保持 `CONFIG_MODULES=n`。
+It ends its configuration with `# CONFIG_NETDEVICES is not set`. To join this smoke, merge `required.config` **after** that override (or change the parent's configuration generation the same way) to enable `CONFIG_NETDEVICES=y` and `CONFIG_DUMMY=y`, and include the five reviewed network patches and `kernel-candidate/android81-netd-sta.fragment`. No physical network driver is needed; keep `CONFIG_MODULES=n`.
 
-本子任务没有修改父脚本。构建可在现有 `lima-duet` 内，从本目录副本运行：
+It can be built inside `lima-duet` from a copy of this directory:
 
 ```sh
 ./build-arm.sh
 ```
 
-默认只调用 `/home/builder/toolchains/musl-arm/bin/musl-gcc`，产物写本目录 `build/`。可用 `NETWORK_SMOKE_CC` 和 `NETWORK_SMOKE_OUT` 指定父流程已经准备好的只读编译器及隔离输出目录。采用 `-std=gnu99 -static -Os -Wall -Wextra -Werror`。程序不使用 binder/ashmem 头，因此无需父脚本额外的 `-include linux/types.h`。
+By default it calls only `/home/builder/toolchains/musl-arm/bin/musl-gcc` and writes to `build/` here. `NETWORK_SMOKE_CC` and `NETWORK_SMOKE_OUT` name a prepared read-only compiler and an isolated output directory. It uses `-std=gnu99 -static -Os -Wall -Wextra -Werror`, and no binder/ashmem headers, so the parent's `-include linux/types.h` is not needed.
 
-父 cpio list 增加静态 `network-smoke` 和可选 `network-wire-selftest`。父 init 的 `run()` 目前不给参数；需要对本程序使用等价的：
+The parent cpio list adds the static `network-smoke` and optionally `network-wire-selftest`. The parent init's `run()` passes no arguments; this program needs the equivalent of:
 
 ```c
 execl("/network-smoke", "/network-smoke", "--run-isolated", (char *)0);
 ```
 
-并将退出码计入 suite failures。程序返回 0 才表示本次 kernel-contract 检查全部通过；64 是用法错误，77 是平台/模块 guard 拒绝，124 是子进程 watchdog。不要删除 guard 后在 Kindle 或开发机主系统执行。
+and its exit code counts towards the suite's failures. Only 0 means every kernel-contract check passed; 64 is a usage error, 77 a platform/module guard refusal, 124 the child watchdog. Never remove the guard and run it on a Kindle or a development machine's own system.
 
-主机可复核的检查命令仅涉及 wire codec：
+What the host can check covers only the wire codec:
 
 ```sh
 clang -std=c99 -Wall -Wextra -Werror wire-selftest.c netlink-wire.c -o validation/wire-selftest-host
@@ -76,10 +76,10 @@ clang -std=c99 -Wall -Wextra -Werror wire-selftest.c netlink-wire.c -o validatio
 bash -n build-arm.sh
 ```
 
-`validation/host-checks.json` 记录当前修订的检查范围；`validation/legacy-netns-revision.json` 分开保存初版真实失败与当前修订的未验证状态。当前 Linux translation unit 仍需父流程重新用实际 musl-arm 编译器检查并运行。复制构建输入时需要包含新增的 `isolation-guard.h`；编译命令本身不需增加 translation unit。
+`validation/host-checks.json` records the scope of the current checks; `validation/legacy-netns-revision.json` keeps the first version's real failure apart from the current revision's unverified state. The Linux translation unit still has to be checked and run with the real musl-arm compiler. Copying the build inputs must include `isolation-guard.h`.
 
-## 来源与后续必需验证
+## Sources and the verification still required
 
-`source-manifest.json` 锁定所核查本地 Amazon 3.0.35 头/实现、UID/RA 候选和父 smoke 构建入口。测试 UAPI 数字来自这些实际文件及 Android 8.1 UID ABI；没有根据现代 Linux 的结构随意猜测旧内核接口。
+`source-manifest.json` pins the local Amazon 3.0.35 headers and implementation checked, the UID/RA candidates and the parent smoke build entry. The UAPI numbers come from those files and Android 8.1's UID ABI, not from guessing old interfaces after modern Linux structures.
 
-后续验收应保存最终 kernel.config、补丁 SHA、ARM ELF 信息、二进制 SHA、完整 QEMU stdout/退出码与 host/QEMU 平台标识。即使全部通过，准确结论也应是“这些 syscall 和隔离内核契约在 VExpress 测试内核上通过”，不能升级为设备硬件、Android netd、Wi-Fi、微信读书或真实联网已通过。
+Acceptance should keep the final kernel.config, patch SHAs, ARM ELF information, binary SHAs, the whole QEMU stdout and exit code, and the host/QEMU platform identity. Even when everything passes, the accurate conclusion is "these syscall and isolation kernel contracts pass on the VExpress test kernel", not that device hardware, Android netd, Wi-Fi or real networking work.

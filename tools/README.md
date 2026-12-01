@@ -1,41 +1,44 @@
-# 工具
+# Tools
 
-构建、检查、测试用的脚本。**先看这一个**：
+Scripts for building, checking and testing. **Start with this one**:
 
 ```sh
-python3 tools/run-tests.py --list     # 这棵树里能跑什么、跑不了什么、为什么跑不了
-python3 tools/run-tests.py            # 跑能跑的
+python3 tools/run-tests.py --list     # what can run in this tree, what cannot, and why
+python3 tools/run-tests.py            # run what can
 ```
 
-`run-tests.py` 是唯一那份名单：每一项测试要么登记在它里面，要么登记在
-`tools/tests/test_every_test_runs.py` 的 `ELSEWHERE` 里并写明由什么跑它。
-加了测试不登记，`every-test-runs` 这一项就红——那是唯一有人在看的时刻。
+`run-tests.py` is the one list: every test is registered either in it or in the `ELSEWHERE` table
+of `tools/tests/test_every_test_runs.py` with what runs it. A test added without registering it
+turns `every-test-runs` red.
 
-跑不了的项目**不会显示为通过**，会列成 `SKIP … needs <什么>`。这条分得很细，因为"检查被关掉
-却显示通过"是这套工具最贵的失效方式：2026-10-31 一天里抓出六类（计数为 0 当通过、规则集被清空、
-输入被截断仍算已检查、显式路径不存在被静默丢掉、`--filter` 选不中任何测试、`SKIP` 的条件拿被检查
-对象本身来判）。新加检查时请自问一句：**它被关掉的时候会显示什么？**
+What cannot run **is never shown as passed**; it is listed as `SKIP … needs <what>`. This matters
+because "a check that is switched off but shows as passed" is the most expensive way these tools
+can fail. When you add a check, ask: **what does it show when it is switched off?**
 
-## 按用途分
+## By purpose
 
-| 做什么 | 脚本 |
+| Task | Scripts |
 |---|---|
-| 准备源码树、应用补丁系列 | `prepare-aosp-device.sh`、`verify-tree-matches-series.py` |
-| 构建与导出系统镜像 | `run-aosp-build-job.sh`（**一律经它**）、`build-aosp-system.sh`、`export-aosp-images.py`、`inspect-system-image.py` |
-| 构建内核 | `build-kernel.sh`（Readom 的那棵）、`build-loader-stage-kernel.sh`（QEMU 夹具的第一级）、`build-kernel-smoke.sh`、`make-test-kernel-config.py` |
-| 取第三方预构建件 | `fetch-prebuilts.py`（按 `source-lock.json` 的哈希） |
-| 发行 | `make-release-keys.sh`、`collect-copyleft-sources.py` |
-| 设备上自检 | `verify-device.sh`（在设备上跑，十二节；要 root 的那几项在 `user` 镜像上会如实列成「要 root」而不是通过，脚本开头打印能不能提权、末尾给计数——数字别抄在这里，每加一项就变。每一项的结论有四种：`ok`、`FAIL`、`--`（问不出来）、`~~`（这个镜像上按设计查不了，每一项都写了替代问法：发行构建上要 root 才能问的都在这里，另有几项看这次启动的状态而定，比如这次开机自己通读过镜像、没有后台校验要做。2026-11-04 在发行的 h 版上是 9 项——要 root 的 8 项（`default.prop` 1 项、dm-0 到 dm-3 的只读位 4 项、`/duet-user` 上的 `android/state` 1 项、报告区 1 项、PID 1 的 0/1/2 1 项）加上后台校验那 1 项；原来这里写的「六项」是旧数）。退出码跟着来：0 是该在这个镜像上问的都问到了而且都对（`~~` 不挡），1 是有检查失败，**2 是没发现错的但有几项没能查**，所以 2 不构成验收通过。`--` 和 `~~` 分开是必须的——混在一起会让任何发行镜像都到不了退出 0） |
-| 出事了手动用的两把 | `read-crash-from-data-image.sh`（**adb 够不着的时候**：launcher 每次启动就崩，没人进得去开发者选项，而崩溃在 `/data/system/dropbox` 里——这个脚本把 `data.img` 拷出来在虚拟机里只读挂载，打印 DropBox、tombstone 和 ANR）、`kindle-readonly-probe.sh`（在 Kindle 原厂系统上跑，只读采集硬件信息，写 `/mnt/us/duet-port-probe/`，移植新机型时用） |
-| 发出去之前的闸门 | `check-private-data.py`（设备序列号、Wi-Fi 名称、密钥）、`check-image-references.py`、`tests/test_doc_links.py` |
-| 宿主机测试 | `tests/`（28 个 Python 测试）、`kernel-smoke/`、`kernel-hardware/`、`aosp-*-smoke/`、`preinit-pack/`、`host-art/` |
-| 画图、看数 | `panel-chart/` |
+| Prepare the source tree, apply the patch series | `prepare-aosp-device.sh`, `verify-tree-matches-series.py` |
+| Build and export the system image | `run-aosp-build-job.sh` (**always through it**), `build-aosp-system.sh`, `export-aosp-images.py`, `inspect-system-image.py` |
+| Build everything for the Oasis | `build-duet.sh` (see [docs/build-environment.en.md](../docs/build-environment.en.md)) |
+| Build kernels | `build-kernel.sh` (Readom's), `build-loader-stage-kernel.sh` (first stage of the QEMU fixture), `build-kernel-smoke.sh`, `make-test-kernel-config.py` |
+| Fetch third-party prebuilts | `fetch-prebuilts.py` (by the hashes in `apps/prebuilts.json`) |
+| Release | `make-release-keys.sh`, `collect-copyleft-sources.py` |
+| Self-check on the device | `verify-device.sh` (runs on the device; items that need root are listed as such on a `user` image rather than passed; exit 0 means everything that can be asked on this image was asked and is right, 1 a failed check, 2 nothing wrong found but some items could not be checked) |
+| Two for when something has gone wrong | `read-crash-from-data-image.sh` (when adb cannot reach the device: copies `data.img`, mounts it read-only and prints DropBox, tombstones and ANRs), `kindle-readonly-probe.sh` (runs on the stock Kindle system and collects hardware facts read-only) |
+| Gates before publishing | `check-private-data.py` (serial numbers, Wi-Fi names, keys), `check-image-references.py`, `tests/test_doc_links.py` |
+| Host tests | `tests/`, `kernel-smoke/`, `kernel-hardware/`, `aosp-*-smoke/`, `preinit-pack/`, `host-art/` |
+| Charts | `panel-chart/` |
 
-`git-hooks/pre-commit` 把隐私检查挂在提交之前；装法在 [CONTRIBUTING.md](../CONTRIBUTING.md)。
+`git-hooks/pre-commit` runs the privacy check before a commit; how to install it is in
+[CONTRIBUTING.en.md](../CONTRIBUTING.en.md).
 
-## 两件容易踩的
+## Two easy mistakes
 
-- **构建一律经 `run-aosp-build-job.sh`**。直接调 `build-aosp-system.sh` 会让导出用上别次构建的
-  回执；在 chroot 里手敲 `make` 会把宿主工具链全部重编，约两小时。
-- **别把压缩过的载荷喂给 `check-private-data.py`**。190 MB 的 zstd 块里随机字节会撞上邮箱正则，
-  判法和该查哪里写在 [readom:docs/design/release-build.md](https://github.com/hbyxabc/readom/blob/1ff87b9/docs/design/release-build.md)。
+- **Always build through `run-aosp-build-job.sh`** (or `build-duet.sh`, which calls it). Calling
+  `build-aosp-system.sh` directly makes the export use another build's receipt; typing `make` in
+  the chroot rebuilds the whole host toolchain, about two hours.
+- **Do not feed compressed payloads to `check-private-data.py`.** Random bytes in a 190 MB zstd
+  block hit the e-mail pattern; how to judge it is in
+  [readom:docs/design/release-build.md](https://github.com/hbyxabc/readom/blob/1ff87b9/docs/design/release-build.md).
