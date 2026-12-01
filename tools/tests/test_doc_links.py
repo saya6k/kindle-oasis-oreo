@@ -21,8 +21,8 @@ deliberately narrow -- a `.md` path with a directory in front of it (`patches/�
 `fonts/…`) -- because that is how this repository writes these references and
 because a bare `README.md` in prose means whichever one is nearest the reader.
 
-readom's own documents -- its design records and measurements, taken on the
-Paperwhite 3 -- are not in this repository. Comments and patch descriptions that
+readom's own documents -- its design records and measurements, taken on its
+original device -- are not in this repository. Comments and patch descriptions that
 cite one write it `readom:docs/…`, which names the document in readom at the
 commit this port is built on (README.md); those are not paths here and are not
 looked for.

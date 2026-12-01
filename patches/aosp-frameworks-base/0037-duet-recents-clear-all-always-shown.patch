@@ -18,7 +18,7 @@ bottom (0024), shown from the first layout instead of after a gesture.
      }
  
      private void updateStackActionButtonVisibility() {
-+        // PW3: icon cards do not scroll (TaskStackLowRamLayoutAlgorithm), so clear all is shown
++        // duet: icon cards do not scroll (TaskStackLowRamLayoutAlgorithm), so clear all is shown
 +        // whenever there are tasks, as in grid layout. The low ram layout shows it only once the
 +        // user scrolls up or dismisses a task: with six cards that never scroll it stayed hidden
 +        // until a card was closed, and the older tasks could not be removed (Test V45).

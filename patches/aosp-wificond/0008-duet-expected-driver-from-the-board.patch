@@ -2,10 +2,10 @@ From: Kindle Oasis 1 port
 Subject: [PATCH] duet: the Wi-Fi driver to expect is the board's
 
 The radio lifecycle checks that wlan0 is bound to the driver init loaded and
-that the driver's module is present. Both were the PW3's ath6kl_sdio. Oasis 1
+that the driver's module is present. Both were readom's ath6kl_sdio. Oasis 1
 (duet) has a Broadcom BCM4343W driven by brcmfmac, so the expected driver now
 comes from ro.vendor.duet.wifi.driver, set by the board's vendor properties; an
-image that does not set it keeps ath6kl_sdio, which is what the PW3 had.
+image that does not set it keeps ath6kl_sdio, readom's driver.
 
 The name is used as a sysfs path component, so anything but a plain module
 name is refused and the check fails closed.

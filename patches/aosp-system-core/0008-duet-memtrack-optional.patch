@@ -10,7 +10,7 @@ With no memtrack HAL, libmemtrack logged "Couldn't load memtrack module" on
 every call (the service is looked up once, the message was not) and answered
 every caller with -1, which made system_server log "failed to get memory
 consumption info: -1" for each process it measured: 110 and 110 lines in one
-session (PW3 Android, Test V48). Dumps of memory were otherwise complete, as
+session (readom, Test V48). Dumps of memory were otherwise complete, as
 nothing was missing from the maps.
 
 It now says this once, at the lookup, and reports no records instead of an

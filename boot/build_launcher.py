@@ -481,7 +481,7 @@ def main():
     # the trap's only line is the out-of-space message -- the reader would be
     # told to free space for a reason that has nothing to do with space.
     # `sh -n` reads it as valid, and the placeholder checks below never see it.
-    title_from, self_from = '# Name: PW3 First Kernel', 'SELF=/mnt/us/documents/PW3-First-Kernel.sh'
+    title_from, self_from = '# Name: First Kernel', 'SELF=/mnt/us/documents/DUET-First-Kernel.sh'
     for literal in (title_from, self_from):
         if template.count(literal) != 1:
             sys.exit('launcher-template.sh no longer carries this line exactly once, so '

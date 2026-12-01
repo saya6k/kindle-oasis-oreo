@@ -2,7 +2,7 @@
 """Run actual ARM ART/core libraries with the built image in isolated QEMU.
 
 Uses a synthetic init rc and one VExpress block-device label. Does not boot
-Android framework services or exercise PW3 hardware. Writes only RAM in guest.
+Android framework services or exercise device hardware. Writes only RAM in guest.
 """
 import argparse
 import gzip

@@ -13,7 +13,7 @@ capability the target has (cap_ptrace_access_check). Without ambient
 capabilities crash_dump had none, and every process with a capability could
 not be dumped: SurfaceFlinger (CAP_SYS_NICE from its file capabilities) and
 system_server failed with EPERM, so their native crashes left no tombstone
-(PW3 Android, Test V48: five native crashes on 10-13 to 10-15 without one).
+(readom's Test V48: five native crashes on 10-13 to 10-15 without one).
 
 Adapted to 3.0: uid_t instead of kuid_t, get_file_caps() reports whether the
 file has capabilities, and PR_CAP_AMBIENT follows cap_task_prctl()'s

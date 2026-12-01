@@ -48,7 +48,7 @@ Not run on the device yet when this patch was written.
                  return false;
              }
          }
-+        Slog.i(TAG, "PW3: the deadline passed with nothing to show; keeping "
++        Slog.i(TAG, "duet: the deadline passed with nothing to show; keeping "
 +                + mService.mClosingApps.size() + " screen(s) until "
 +                + mService.mOpeningApps.size() + " application(s) draw");
          return true;
@@ -84,7 +84,7 @@ Not run on the device yet when this patch was written.
          if (!drawn && !gone) {
              return;
          }
-+        Slog.i(TAG, "PW3: letting go of " + mService.mHeldOverClosingApps.size()
++        Slog.i(TAG, "duet: letting go of " + mService.mHeldOverClosingApps.size()
 +                + " held screen(s): " + (drawn ? "the application drew" : "the application went away"));
          if (drawn) {
              for (int i = mService.mHeldOverClosingApps.size() - 1; i >= 0; i--) {

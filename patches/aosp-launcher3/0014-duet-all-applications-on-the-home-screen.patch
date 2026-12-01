@@ -98,7 +98,7 @@ diff --git a/res/values/strings.xml b/res/values/strings.xml
  
      <!-- All applications label -->
      <string name="all_apps_button_label">Apps list</string>
-+    <!-- PW3: the home screen's own entry for the list of all applications
++    <!-- duet: the home screen's own entry for the list of all applications
 +         (default_workspace_duet.xml). Not all_apps_button_label, which is what
 +         a screen reader reads out for the button AOSP had above the hotseat. -->
 +    <string name="all_apps_entry_label">All apps</string>
@@ -153,7 +153,7 @@ diff --git a/src/com/android/launcher3/DeleteDropTarget.java b/src/com/android/l
 -        return (info instanceof ShortcutInfo)
 -                || (info instanceof LauncherAppWidgetInfo)
 -                || (info instanceof FolderInfo);
-+        // PW3: everything except the entry for all applications, which a long press does
++        // duet: everything except the entry for all applications, which a long press does
 +        // not pick up either (Launcher.onLongClick). It is the only thing on the screen
 +        // that says the list of applications is there, so nothing offers to remove it.
 +        return !Utilities.isAllAppsEntry(info)
@@ -171,7 +171,7 @@ diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3
      private void startAppShortcutOrInfoActivity(View v) {
          ItemInfo item = (ItemInfo) v.getTag();
 +        if (Utilities.isAllAppsEntry(item)) {
-+            // PW3: the home screen's entry for all applications. Its intent names no
++            // duet: the home screen's entry for all applications. Its intent names no
 +            // activity: it is read here and the list is opened in place, by the call
 +            // AOSP's all-apps button used, so nothing is started.
 +            onClickAllAppsButton(v);
@@ -185,7 +185,7 @@ diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3
              itemUnderLongClick = longClickCellInfo.cell;
              mPendingRequestArgs = null;
 +            if (Utilities.isAllAppsEntry(info)) {
-+                // PW3: the entry for all applications is part of the home screen, not an
++                // duet: the entry for all applications is part of the home screen, not an
 +                // icon somebody put on it. A long press does not pick it up, so no drag
 +                // can drop it on 移除 and leave the device with the list reachable only
 +                // by a swipe nothing hints at (0006). The press is answered here rather
@@ -204,7 +204,7 @@ diff --git a/src/com/android/launcher3/Utilities.java b/src/com/android/launcher
      public static final boolean IS_DEBUG_DEVICE = Build.TYPE.toLowerCase().contains("debug");
  
 +    /**
-+     * PW3: the action of the home screen's entry for the list of all applications
++     * duet: the action of the home screen's entry for the list of all applications
 +     * (res/xml/default_workspace_duet.xml). It names no activity and nothing ever starts
 +     * it: the launcher reads it and opens the list in place
 +     * (Launcher.startAppShortcutOrInfoActivity). A swipe up opens the same list, and
@@ -212,12 +212,12 @@ diff --git a/src/com/android/launcher3/Utilities.java b/src/com/android/launcher
 +     */
 +    public static final String ACTION_ALL_APPS_ENTRY = "org.readom.action.ALL_APPS";
 +
-+    /** PW3: whether this is the home screen's entry for all applications. */
++    /** duet: whether this is the home screen's entry for all applications. */
 +    public static boolean isAllAppsEntry(ItemInfo info) {
 +        return info != null && isAllAppsEntry(info.getIntent());
 +    }
 +
-+    /** PW3: whether this is the intent of that entry. */
++    /** duet: whether this is the intent of that entry. */
 +    public static boolean isAllAppsEntry(Intent intent) {
 +        return intent != null && ACTION_ALL_APPS_ENTRY.equals(intent.getAction());
 +    }
@@ -234,7 +234,7 @@ diff --git a/src/com/android/launcher3/Workspace.java b/src/com/android/launcher
  
 +        Object dropOverTag = dropOverView.getTag();
 +        if (dropOverTag instanceof ItemInfo && Utilities.isAllAppsEntry((ItemInfo) dropOverTag)) {
-+            // PW3: dropping an icon on the entry for all applications does not make a folder
++            // duet: dropping an icon on the entry for all applications does not make a folder
 +            // of the two. The entry would be inside the folder, and the home screen would be
 +            // back to having nothing on it that says the list of applications is there --
 +            // the same hole a long press is refused for (Launcher.onLongClick).
@@ -260,7 +260,7 @@ diff --git a/src/com/android/launcher3/model/LoaderTask.java b/src/com/android/l
                              } else { // item type == ITEM_TYPE_SHORTCUT
                                  info = c.loadSimpleShortcut();
 +                                if (Utilities.isAllAppsEntry(intent)) {
-+                                    // PW3: the label of the entry for all applications
++                                    // duet: the label of the entry for all applications
 +                                    // follows the language in use. A legacy shortcut's
 +                                    // title is the string its row was written with, in
 +                                    // the language of the first open, and this row is

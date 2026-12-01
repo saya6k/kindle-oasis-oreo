@@ -1,7 +1,7 @@
 /* Interface smoke test for the actual kernel under test; not a security audit.
  * Run as an ordinary user. Each sandbox case is isolated in a child process.
  * Build on a Linux libc target: cc -O2 -Wall -Wextra -pthread -o seccomp-smoke seccomp-smoke.c
- * qemu-user does NOT execute the patched PW3 kernel.
+ * qemu-user does NOT execute the patched device kernel.
  */
 #define _GNU_SOURCE
 #include <errno.h>

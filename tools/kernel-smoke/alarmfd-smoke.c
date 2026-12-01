@@ -66,7 +66,7 @@ int main(void)
     if (!uname(&u)) printf("KERNEL_UNDER_TEST %s %s %s\n",u.sysname,u.release,u.machine);
     /* AlarmManager's timerfd path does not use POSIX alarm clock_gettime.
      * Report RTC availability separately: old VExpress PL031 does not mark
-     * itself wake-capable, unlike PW3's MAX77696 platform helper. All tests
+     * itself wake-capable, unlike the Kindle's MAX77696 platform helper. All tests
      * below exercise awake hrtimer firing; none proves RTC wake from suspend. */
     int rtc_ready=clock_gettime(CLOCK_BOOTTIME_ALARM,&now)==0;
     printf("RTC_BACKED_ALARM_CLOCK_AVAILABLE=%d\n",rtc_ready);

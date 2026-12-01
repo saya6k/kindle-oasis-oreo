@@ -27,7 +27,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
      // Enable drag and drop split from Recents. Disabled for low ram devices.
      public boolean dragToSplitEnabled;
  
-+    // PW3: no task previews (ro.duet.disable_task_previews): the low ram layout shows small
++    // duet: no task previews (ro.duet.disable_task_previews): the low ram layout shows small
 +    // cards with the app's name and icon, six to a screen (TaskStackLowRamLayoutAlgorithm).
 +    public boolean iconCards;
 +
@@ -50,7 +50,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
      public static final int NUM_TASK_VISIBLE_LAUNCHED_FROM_APP =
              NUM_TASK_VISIBLE_LAUNCHED_FROM_HOME + 1;
 +
-+    // PW3 icon cards (RecentsConfiguration.iconCards): the newest tasks in a grid that fills
++    // duet: icon cards (RecentsConfiguration.iconCards): the newest tasks in a grid that fills
 +    // the screen between the status bar and the clear-all button; nothing scrolls, so the
 +    // e-paper panel is drawn once. Older tasks are not shown (clear all still removes them).
 +    public static final int ICON_CARD_COLUMNS = 2;
@@ -172,7 +172,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
      // Clip the top of the thumbnail against the opaque header bar that overlaps this view
      private View mTaskBar;
  
-+    // PW3 icon cards (RecentsConfiguration.iconCards): white, with the app's icon in the middle
++    // duet: icon cards (RecentsConfiguration.iconCards): white, with the app's icon in the middle
 +    // of the space below the header.
 +    private final boolean mIconCards = Recents.getConfiguration().iconCards;
 +    private int mIconCardIconSize;
@@ -250,7 +250,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
       * based on the device configuration.
       */
      private void updateLayoutParams(View icon, View title, View secondaryButton, View button) {
-+        // PW3 icon cards: the card's body shows the icon, the header only the name.
++        // duet: icon cards: the card's body shows the icon, the header only the name.
 +        boolean iconCards = Recents.getConfiguration().iconCards;
 +        icon.setVisibility(iconCards ? View.GONE : View.VISIBLE);
          FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -270,7 +270,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
          mTask = t;
  
 -        int primaryColor = disabledInSafeMode
-+        // PW3 icon cards: white, as the rest of the card (readom:docs/design/eink-ui.md); an app's
++        // duet: icon cards: white, as the rest of the card (readom:docs/design/eink-ui.md); an app's
 +        // own colour would be an arbitrary grey on e-paper.
 +        boolean iconCards = Recents.getConfiguration().iconCards;
 +        boolean lightOnPrimary = !iconCards && t.useLightOnPrimaryColor;
@@ -307,7 +307,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
  
      private Toast mDisabledAppToast;
  
-+    // PW3: system UI is drawn in software, where no shadow is drawn, and a shadow would be bands
++    // duet: system UI is drawn in software, where no shadow is drawn, and a shadow would be bands
 +    // on e-paper: the card's edge is a solid outline (readom:docs/design/eink-ui.md).
 +    private final Paint mOutlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +    private final float mOutlineRadius;
@@ -349,9 +349,9 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
      <!-- The radius of the rounded corners on a task view and its shadow (which can be larger
           to create a softer corner effect. -->
 -    <dimen name="recents_task_view_rounded_corners_radius">2dp</dimen>
-+    <!-- PW3: the system's corner radius (readom:docs/design/eink-ui.md). -->
++    <!-- duet: the system's corner radius (readom:docs/design/eink-ui.md). -->
 +    <dimen name="recents_task_view_rounded_corners_radius">@dimen/duet_corner_radius</dimen>
-+    <!-- PW3 icon cards (RecentsConfiguration.iconCards): the icon in a card, and the room
++    <!-- duet: icon cards (RecentsConfiguration.iconCards): the icon in a card, and the room
 +         kept below the cards for the clear-all button and its margin. -->
 +    <dimen name="recents_icon_card_icon_size">72dp</dimen>
 +    <dimen name="recents_icon_card_clear_all_height">80dp</dimen>
@@ -365,7 +365,7 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
        <corners android:radius="@dimen/borderless_button_radius" />
  
 -      <solid android:color="?attr/clearAllBackgroundColor" />
-+      <!-- PW3: a button is white with an outline (readom:docs/design/eink-ui.md). -->
++      <!-- duet: a button is white with an outline (readom:docs/design/eink-ui.md). -->
 +      <solid android:color="@android:color/white" />
 +      <stroke android:width="@dimen/duet_outline_width"
 +          android:color="@color/duet_outline" />
@@ -386,13 +386,13 @@ With RecentsConfiguration.iconCards (low ram and ro.duet.disable_task_previews):
 +++ b/packages/SystemUI/res/values/duet_eink.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the e-paper interface rules (readom:docs/design/eink-ui.md) as SystemUI uses them. The
++<!-- duet: the e-paper interface rules (readom:docs/design/eink-ui.md) as SystemUI uses them. The
 +     framework's dialogs, menus and toasts, Settings and Launcher3 write the same values.
 +     SystemUI is drawn in software, where no shadow is drawn: what floats above the page
 +     has a solid outline instead. -->
 +<resources>
 +    <color name="duet_outline">#ff000000</color>
-+    <!-- 2 px on PW3 (density 1.875, rounded to whole pixels). -->
++    <!-- 2 px here (density 1.875, rounded to whole pixels). -->
 +    <dimen name="duet_outline_width">1dp</dimen>
 +    <dimen name="duet_corner_radius">4dp</dimen>
 +</resources>

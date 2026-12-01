@@ -43,7 +43,7 @@ index 591a132..11ae048 100644
  
          <!-- Settings -->
  
-+        <!-- PW3: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
++        <!-- duet: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
 +             the launcher and ACTION_SETTINGS open; these Android settings stay, reached from
 +             their "Android 설정" row. -->
 +        <activity android:name=".ridi.RidiReaderSettingsActivity"
@@ -408,7 +408,7 @@ index 0000000..9dd3c83
 +++ b/res/layout/ridi_frontlight_settings.xml
 @@ -0,0 +1,43 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: one column; the Oasis 1 front light has no colour temperature. -->
++<!-- duet: one column; the Oasis 1 front light has no colour temperature. -->
 +<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
 +    android:layout_width="match_parent"
 +    android:layout_height="match_parent"
@@ -1920,7 +1920,7 @@ index 0000000..0000000
 +    @Override
 +    protected void onCreate(Bundle savedInstanceState) {
 +        super.onCreate(savedInstanceState);
-+        // PW3: only a product that sets ro.duet.reader_settings (the Oasis 1 test image)
++        // duet: only a product that sets ro.duet.reader_settings (the Oasis 1 test image)
 +        // has these pages; elsewhere the launcher entry opens the Android settings.
 +        if (!SystemProperties.getBoolean("ro.duet.reader_settings", false)) {
 +            launchSettings("com.android.settings.Settings");
@@ -2018,7 +2018,7 @@ index 0000000..0000000
 +                        item(R.drawable.ridi_icon_developer, "개발자 옵션",
 +                                "USB 디버깅",
 +                                () -> openDetail(RidiDetailSettingsActivity.MODE_DEVELOPER)),
-+                        // PW3: what these pages leave out is still in the Android settings,
++                        // duet: what these pages leave out is still in the Android settings,
 +                        // which no longer have a launcher entry of their own.
 +                        item(R.drawable.ridi_icon_applications, "Android 설정",
 +                                "전체 시스템 설정",

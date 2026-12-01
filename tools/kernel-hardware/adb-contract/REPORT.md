@@ -1,4 +1,4 @@
-# PW3 g_ffs 与 AOSP 8.1 adbd 接口契约
+# Lab126 3.0.35 g_ffs 与 AOSP 8.1 adbd 接口契约
 
 **本版旧 FunctionFS 与 AOSP 8.1 的 V1 描述符回退在源码上相容；仅导出模块和挂载 ep0，仍不足以证明“可认证且绝不 TCP”的 USB ADB 已可用。** 已确认的接合点是 ARC 平台驱动必须先成功 probe、旧 composite 的失败重试限制、未知主机首次授权 UI 缺少框架接线，以及 libusb 对非空 serial 的要求。父任务另行实现 USB-only adbd 编译开关；本报告不修改该实现。
 

@@ -10,7 +10,7 @@
  * readlink("/proc/self/fd/N"), from whichever binder thread took the call.
  *
  * On the pinned 3.0.35 that failed with EACCES, and every install failed with
- * it (PW3 Android V80, 2026-10-23). system_server changes uid at startup, so
+ * it (readom Android V80, 2026-10-23). system_server changes uid at startup, so
  * it is not dumpable and the kernel gives its /proc entries to root; the
  * thread then meets two checks that compare it against the thread *group
  * leader* rather than against its own group, and loses both. Mainline fixed

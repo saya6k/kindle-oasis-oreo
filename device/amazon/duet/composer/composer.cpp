@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // CPU composition through HWC 1.5. This is not a claim of a hardware GPU.
-// Layers are composed in luma, straight into the canvas of the PW3 panel
+// Layers are composed in luma, straight into the canvas of the panel
 // (gralloc/PanelOps.h), and only where SurfaceFlinger reports a change.
 // Only exact integer 1:1 layers are accepted; all other primary frames use
 // GLES and reach the panel through the framebuffer device's post().
@@ -30,7 +30,7 @@
 
 namespace {
 constexpr size_t MaxLayers = 256, MaxRects = 256, MaxDisplays = 32, MaxDamage = 8;
-// Private hwc_layer_1_t::flags bit, set by the PW3 SurfaceFlinger on dim surfaces.
+// Private hwc_layer_1_t::flags bit, set by this port's SurfaceFlinger on dim surfaces.
 constexpr uint32_t DimLayerFlag = 0x40000000;
 int64_t now() { timespec t{};clock_gettime(CLOCK_MONOTONIC,&t);return int64_t(t.tv_sec)*1000000000+t.tv_nsec; }
 struct Device {
@@ -138,7 +138,7 @@ bool region(const hwc_layer_1_t& in,int width,int height) {
     return true;
 }
 // Describes one HWC layer for the luma composer; false sends the frame to GLES.
-// A dim surface has no buffer: black, weighted by the plane alpha. The PW3
+// A dim surface has no buffer: black, weighted by the plane alpha. This port's
 // SurfaceFlinger marks it with DimLayerFlag instead of HWC_SKIP_LAYER
 // (frameworks/native patch 0003); only its frame, region and alpha are used.
 bool layer(const hwc_layer_1_t& in,duet::Layer* out,int width,int height) {
@@ -348,7 +348,7 @@ int primary(Device* d,hwc_display_contents_1_t* list) {
         d->canvasCurrent=false;
         // A frame without reported damage is composed only to be verified.
         if(count||(partial&&d->verify)) {
-            // The PW3 gralloc keeps every buffer mapped; lock() returns that address.
+            // This port's gralloc keeps every buffer mapped; lock() returns that address.
             size_t locked=0;
             for(;locked<n&&!rc;++locked) {
                 auto& l=layers[locked];
@@ -617,7 +617,7 @@ int attributes(hwc_composer_device_1_t* api,int display,uint32_t config,const ui
 void dump(hwc_composer_device_1_t* api,char* text,int size) {
     if(!text||size<=0)return;
     Device* d=device(api);std::lock_guard<std::mutex> hold(d->render);
-    const int used=snprintf(text,size,"PW3 software composer: cpu_frames=%llu gles_frames=%llu empty_frames=%llu failures=%llu compose_us=%lld post_us=%lld skipped_off_frames=%llu"
+    const int used=snprintf(text,size,"Software composer: cpu_frames=%llu gles_frames=%llu empty_frames=%llu failures=%llu compose_us=%lld post_us=%lld skipped_off_frames=%llu"
              " partial_frames=%llu idle_frames=%llu compose_us_total=%llu post_us_total=%llu compose_us_max=%lld post_us_max=%lld dim_frames=%llu"
              " composed_pixels_total=%llu vsync_hz=%d damage=%d verified_frames=%llu verify_failures=%llu"
              " unchanged_areas=%llu unchanged_pixels=%llu unchanged_frames=%llu skip_unchanged=%d\n",
@@ -688,6 +688,6 @@ hw_module_methods_t methods={openDevice};
 extern "C" {
 hwc_module_t HAL_MODULE_INFO_SYM={
     {HARDWARE_MODULE_TAG,HWC_MODULE_API_VERSION_0_1,HARDWARE_HAL_API_VERSION,
-     HWC_HARDWARE_MODULE_ID,"PW3 CPU luma composer with GLES fallback","Readom",&methods,nullptr,{0}}
+     HWC_HARDWARE_MODULE_ID,"CPU luma composer with GLES fallback","Readom",&methods,nullptr,{0}}
 };
 }

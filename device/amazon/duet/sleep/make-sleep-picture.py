@@ -8,7 +8,7 @@
   make-sleep-picture.py glyphs FONT.ttf OUT.pgm OUT.txt
       the pieces of the line "休眠于 21:47 · 10月15日 · 电量 63%" (epdc/SleepText.h).
 
-Needs Pillow and numpy. Output: 8-bit binary PGM, the screen's size (1072 x 1448, PW3).
+Needs Pillow and numpy. Output: 8-bit binary PGM, the screen's size (1072 x 1448).
 """
 import math, sys
 import numpy as np

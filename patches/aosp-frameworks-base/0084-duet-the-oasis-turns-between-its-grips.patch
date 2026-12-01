@@ -32,7 +32,7 @@ index 8afd73e..e41ca1c 100644
              if (sensorRotation < 0) {
                  sensorRotation = lastRotation;
              }
-+            // PW3: the Oasis 1 turns its screen only between its two grips, the
++            // duet: the Oasis 1 turns its screen only between its two grips, the
 +            // way the stock system does: upright and upside down. Lying on its
 +            // side is not a reason to lay a page out in landscape on this panel
 +            // (each turn is a full relayout and repaint); an application that

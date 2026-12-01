@@ -55,7 +55,7 @@ index 487c026..944886e 100644
  
  <profiles xmlns:launcher="http://schemas.android.com/apk/res-auto/com.android.launcher3" >
  
-+    <!-- PW3: the layout is default_workspace_duet.xml. AOSP's 4x4 layout begins
++    <!-- duet: the layout is default_workspace_duet.xml. AOSP's 4x4 layout begins
 +         by including dw_phone_hotseat, whose dialer, messages, camera and
 +         market are not on this device: one entry of it resolved, the browser,
 +         and that was the whole home screen. This entry is the only one the
@@ -86,9 +86,9 @@ index 988978c..8e2894c 100644
 -  "version" : 28,
 +  "version" : 29,
  
--  // PW3: 28 only re-seeds the workspace, it does not change the tables, so a
+-  // duet: 28 only re-seeds the workspace, it does not change the tables, so a
 -  // database written by it is read by 27 as it stands.
-+  // PW3: 28 and 29 only re-seed the workspace, they do not change the tables,
++  // duet: 28 and 29 only re-seed the workspace, they do not change the tables,
 +  // so a database written by either is read by the one before it as it stands.
 +  "downgrade_to_28" : [],
    "downgrade_to_27" : [],
@@ -102,7 +102,7 @@ index 0b2f321..8493c26 100644
       limitations under the License.
  -->
  
--<!-- PW3: what is on the home screen the first time it is opened. AOSP put a
+-<!-- duet: what is on the home screen the first time it is opened. AOSP put a
 -     hotseat of Google applications here, with contacts and the market below
 -     them; this device has none of those, so every entry was dropped and the
 -     home screen came up empty. The first application installed then landed
@@ -183,7 +183,7 @@ index 0000000..4d44ad5
 +     limitations under the License.
 +-->
 +
-+<!-- PW3: the home screen of this device, and the only one it has.
++<!-- duet: the home screen of this device, and the only one it has.
 +
 +     Which file is read is the launcher's own decision and this project twice
 +     wrote the layout into one it does not read. InvariantDeviceProfile takes
@@ -257,8 +257,8 @@ index 0e387c4..823b719 100644
      /**
       * Represents the schema of the database. Changes in scheme need not be backwards compatible.
       */
--    /* PW3: 28 because the default home screen changed. The version is what
-+    /* PW3: 29 because the default home screen changed. The version is what
+-    /* duet: 28 because the default home screen changed. The version is what
++    /* duet: 29 because the default home screen changed. The version is what
       * decides whether a workspace seeded by an older release is carried
 -     * forward or seeded again (onUpgrade below). */
 -    public static final int SCHEMA_VERSION = 28;
@@ -273,7 +273,7 @@ index 0e387c4..823b719 100644
                      // in a release that changes the default layout.
                      break;
                  case 28:
-+                    // PW3: 28 seeded the workspace again and seeded it from the
++                    // duet: 28 seeded the workspace again and seeded it from the
 +                    // wrong file: the layout was in default_workspace_5x6.xml
 +                    // and the image reads what the Go profile names, which was
 +                    // AOSP's 4x4 layout and its phone hotseat. That is why the

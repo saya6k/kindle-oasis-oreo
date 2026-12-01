@@ -5,7 +5,7 @@
  static bool usbmode_is_host = 0; 
  
 +#ifdef CONFIG_USB_GADGET_ARC
-+/* PW3 Android: VBUS reaches the controller only through the session override
++/* duet: VBUS reaches the controller only through the session override
 + * set below, when the PMIC reports a cable; the PHY's own VBUS-change wake-up,
 + * which brings the device controller out of low power for a cable, is never
 + * raised by it. With no cable the controller is in low power (clocks gated, PHY

@@ -2,7 +2,7 @@
 
 한국어: [README.md](README.md)
 
-An Android 8.1 (Oreo) port for the Kindle Oasis 1 (8th generation, 2016, firmware 5.16.2.1.1), built on [hbyxabc/readom](https://github.com/hbyxabc/readom) `1ff87b9` (Android 8.1 for the Kindle Paperwhite 3). This repository supports the Oasis 1 only.
+An Android 8.1 (Oreo) port for the Kindle Oasis 1 (8th generation, 2016, firmware 5.16.2.1.1), built on [hbyxabc/readom](https://github.com/hbyxabc/readom) `1ff87b9` (Android 8.1 for another Kindle model). This repository supports the Oasis 1 only.
 
 > A personal project, unrelated to Amazon or RIDI. Using it is your own responsibility.
 
@@ -10,7 +10,7 @@ An Android 8.1 (Oreo) port for the Kindle Oasis 1 (8th generation, 2016, firmwar
 
 - It writes no partition and changes no bootloader. The system is two image files on the Kindle's user area (FAT), started by handing over from the stock kernel. Holding the power button down returns to the stock Kindle.
 - Data that differs from device to device (waveform, Wi-Fi firmware and calibration, MAC, serial number) is not in the repository; the installer takes it from your own device.
-- readom's design records and measurements were taken on the Paperwhite 3, so they are not kept here. They are in [readom `1ff87b9`'s docs/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs), and a `readom:docs/…` in a code comment or a patch description points at them.
+- readom's design records and measurements were taken on its original device, so they are not kept here. They are in [readom `1ff87b9`'s docs/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs), and a `readom:docs/…` in a code comment or a patch description points at them.
 
 ## What works on the Oasis 1
 

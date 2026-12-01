@@ -19,7 +19,7 @@ def apply_series(source, patches):
         # answer is always the same (start from a fresh tree), but the message
         # used to say neither where the tree is nor what changed, and in a
         # build script that runs on its own the path is the part the reader
-        # does not have (PW3 Android, the loader-stage kernel, 2026-10-23).
+        # does not have (readom, the loader-stage kernel, 2026-10-23).
         differs = next((i for i, item in enumerate(recorded)
                         if i >= len(expected) or expected[i] != item), len(recorded))
         here = recorded[differs]['name'] if differs < len(recorded) else '(nothing)'

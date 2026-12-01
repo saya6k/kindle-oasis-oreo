@@ -10,7 +10,7 @@
 + * can take the work this one was woken for before the condition is checked
 + * again. The form of wait_event_freezable() above then returns -ERESTARTSYS
 + * with no signal pending, which reaches user space as error -512, and
-+ * libbinder aborts the process (SurfaceFlinger or system_server, PW3 Test
++ * libbinder aborts the process (SurfaceFlinger or system_server, readom's Test
 + * V32, V35 and V39). Wait again instead, as later kernels do.
 + */
 +#define wait_event_freezable_exclusive(wq, condition)			\

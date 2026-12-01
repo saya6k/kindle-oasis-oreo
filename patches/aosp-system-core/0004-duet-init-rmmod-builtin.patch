@@ -1,7 +1,7 @@
 From: Oasis 1 port
 Subject: [duet] init: an rmmod builtin
 
-PW3 loads and unloads its Wi-Fi driver (ath6kl_sdio) on demand: wificond
+The port loads and unloads its Wi-Fi driver on demand: wificond
 asks init through a property, init runs insmod (a builtin, 0003) or rmmod.
 rmmod ran as "exec -- /system/bin/rmmod", in the toolbox domain, which has no
 CAP_SYS_MODULE: SELinux denied delete_module every time, so the radio was

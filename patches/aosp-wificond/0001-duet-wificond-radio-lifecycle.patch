@@ -192,16 +192,16 @@
 +bool DuetSetRadioEnabled(bool enabled) {
 +  if (ReachedState(enabled)) return true;
 +  if (property_set(kModuleProperty, enabled ? "load" : "unload") != 0) {
-+    LOG(ERROR) << "PW3 radio module request rejected";
++    LOG(ERROR) << "Radio module request rejected";
 +    return false;
 +  }
 +  if (WaitForState(enabled)) return true;
-+  LOG(ERROR) << "PW3 radio module transition did not reach verified state";
++  LOG(ERROR) << "Radio module transition did not reach verified state";
 +  // A failed load can leave a bound-but-unusable module. Ask init to remove it;
 +  // failed cleanup remains visible, and this function still returns false.
 +  if (enabled) {
 +    if (property_set(kModuleProperty, "unload") != 0 || !WaitForState(false))
-+      LOG(ERROR) << "PW3 radio failed-load cleanup also failed";
++      LOG(ERROR) << "Radio failed-load cleanup also failed";
 +  }
 +  return false;
 +}

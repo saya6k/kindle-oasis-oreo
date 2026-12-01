@@ -2,7 +2,7 @@
 
 English: [README.en.md](README.en.md)
 
-Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 돌리는 포팅입니다. [hbyxabc/readom](https://github.com/hbyxabc/readom)(Kindle Paperwhite 3용 Android 8.1) `1ff87b9`를 바탕으로 했고, 이 저장소는 Oasis 1만 지원합니다.
+Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 돌리는 포팅입니다. [hbyxabc/readom](https://github.com/hbyxabc/readom)(다른 Kindle 모델용 Android 8.1) `1ff87b9`를 바탕으로 했고, 이 저장소는 Oasis 1만 지원합니다.
 
 > Amazon, RIDI와 관계없는 개인 프로젝트입니다. 쓰는 책임은 각자에게 있습니다.
 
@@ -10,7 +10,7 @@ Kindle Oasis 1(8세대, 2016, 펌웨어 5.16.2.1.1)에서 Android 8.1(Oreo)을 �
 
 - 파티션이나 부트로더를 건드리지 않습니다. 시스템은 킨들 사용자 영역(FAT)의 이미지 파일 두 개이고, 순정 커널에서 넘겨받아 부팅합니다. 전원 버튼을 길게 누르면 순정 킨들로 돌아갑니다.
 - 기기마다 다른 데이터(웨이브폼, Wi-Fi 펌웨어·보정값, MAC, 일련번호)는 저장소에 없고, 설치할 때 각자의 기기에서 가져옵니다.
-- 설계 기록과 측정값은 readom이 Paperwhite 3에서 잰 것이라 이 저장소에 두지 않았습니다. 원문은 [readom `1ff87b9`의 docs/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs)에 있고, 코드 주석과 패치 설명에서 `readom:docs/…`라고 쓴 것은 그 문서를 가리킵니다.
+- 설계 기록과 측정값은 readom이 원래 기기에서 잰 것이라 이 저장소에 두지 않았습니다. 원문은 [readom `1ff87b9`의 docs/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs)에 있고, 코드 주석과 패치 설명에서 `readom:docs/…`라고 쓴 것은 그 문서를 가리킵니다.
 
 ## Oasis 1에서 된 것
 

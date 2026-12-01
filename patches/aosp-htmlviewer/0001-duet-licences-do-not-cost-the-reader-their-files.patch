@@ -70,7 +70,7 @@ becomes `Theme.DeviceDefault.Light` like the rest.
 +    /**
 +     * Whether this file is on a volume that READ_EXTERNAL_STORAGE governs.
 +     *
-+     * PW3: AOSP asked for that permission for every file: URI, and the
++     * duet: AOSP asked for that permission for every file: URI, and the
 +     * licences Settings shows are file:///system/etc/NOTICE.html.gz -- a file
 +     * on the read-only system image that every app may read. The reader was
 +     * asked for their photos, media and files to see an open source licence,

@@ -10,7 +10,7 @@ with no color transform. Partial/rotated/color-corrected paths stay unchanged.
  LOCAL_CFLAGS := -DLOG_TAG=\"SurfaceFlinger\"
  LOCAL_CFLAGS += -DGL_GLEXT_PROTOTYPES -DEGL_EGLEXT_PROTOTYPES
 +
-+# PW3 uses software GLES; constant whole-display clears do not need shaders.
++# duet uses software GLES; constant whole-display clears do not need shaders.
 +ifeq ($(TARGET_DEVICE),duet)
 +    LOCAL_CFLAGS += -DDUET_SOFTWARE_FAST_CLEAR
 +endif
@@ -34,7 +34,7 @@ with no color transform. Partial/rotated/color-corrected paths stay unchanged.
 +        engine.clearWithColor(0, 0, 0, 0);
 +        static bool reported = false;
 +        if (!reported) {
-+            ALOGI("PW3 full-display empty region uses direct GLES clear");
++            ALOGI("Full-display empty region uses direct GLES clear");
 +            reported = true;
 +        }
 +        return;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PW3: FallbackHome, the home screen Android shows at every start until the user is
-     unlocked (about 7 s on Test V45), is opaque white of its own instead of showing the
+<!-- FallbackHome, the home screen Android shows at every start until the user is
+     unlocked (about 7 s on readom's Test V45), is opaque white of its own instead of showing the
      wallpaper, as the home screen and Recents are (Launcher3 and SystemUI overlays,
      frameworks/base 0034). Showing it, it was the one window that had ImageWallpaper draw
      its white picture into a buffer the size of the screen (6,063.5 KiB), which

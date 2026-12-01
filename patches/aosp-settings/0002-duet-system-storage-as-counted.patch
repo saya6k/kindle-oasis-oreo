@@ -2,7 +2,7 @@ From: Oasis 1 port
 Subject: [duet] Settings: the system's storage as counted, without a 1 GB floor
 
 Settings > Storage shows as "System" what the apps, media and files do not
-account for, but at least 1 GB, a phone's system partition. On PW3 the system
+account for, but at least 1 GB, a phone's system partition. On readom's device the system
 image is 576 MiB and is counted in the total (frameworks/base 0020): the floor
 would show more than there is. The value is shown as counted, and not below
 zero.

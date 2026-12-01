@@ -34,7 +34,7 @@ disconnect debounce, which restores the defaults and would lock it again.
          }
  
 +        /**
-+         * PW3: whether a computer on the cable gets the files without "File transfer" being
++         * duet: whether a computer on the cable gets the files without "File transfer" being
 +         * chosen in the notification first: when the device has no secure lock screen, as
 +         * the Kindle's own system shows its drive at once. Whoever holds such a device sees
 +         * its files on the screen anyway. With a PIN, pattern or password, data stays locked
@@ -48,7 +48,7 @@ disconnect debounce, which restores the defaults and would lock it again.
 +            return keyguard != null && !keyguard.isDeviceSecure(ActivityManager.getCurrentUser());
 +        }
 +
-+        /** PW3: the default functions and data state (dataUnlockedByDefault()). */
++        /** duet: the default functions and data state (dataUnlockedByDefault()). */
 +        private void setDefaultFunctions(boolean forceRestart) {
 +            final boolean unlocked = dataUnlockedByDefault();
 +            setEnabledFunctions(unlocked ? UsbManager.USB_FUNCTION_MTP : null, forceRestart,
@@ -74,7 +74,7 @@ disconnect debounce, which restores the defaults and would lock it again.
 +                            setDefaultFunctions(!mAdbEnabled);
 +                        } else if (!wasConnected && mUsbDataUnlocked
 +                                && !dataUnlockedByDefault()) {
-+                            // PW3: a lock screen was set or a restriction came while no
++                            // duet: a lock screen was set or a restriction came while no
 +                            // cable was in: unlocked was the default, locked is now.
 +                            setEnabledFunctions(null, true, false);
                          }

@@ -37,7 +37,7 @@ index 37ee6d7..20c77df 100644
 -                mLauncher.getUserEventDispatcher().resetElapsedContainerMillis();
 -            }
 -        }
-+        // PW3: a long press moves the icon, and nothing else. AOSP opens the
++        // duet: a long press moves the icon, and nothing else. AOSP opens the
 +        // shortcut popup here and arms the drag behind it, so the drag only
 +        // begins once the popup is up and the finger has moved past the
 +        // pre-drag threshold -- two gestures on one press, and on e-paper the

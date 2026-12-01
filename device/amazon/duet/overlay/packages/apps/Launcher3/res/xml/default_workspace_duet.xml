@@ -14,7 +14,7 @@
      limitations under the License.
 -->
 
-<!-- Oasis 1 (duet): the PW3 home screen (packages/apps/Launcher3
+<!-- Oasis 1 (duet): readom's home screen (packages/apps/Launcher3
      res/xml/default_workspace_duet.xml, whose comment says how it is read and why
      duet_workspace_layout_version moves with it) for what this image has. Neither
      WeRead's installer nor EinkBro is on it; the browser is Browser2; and the

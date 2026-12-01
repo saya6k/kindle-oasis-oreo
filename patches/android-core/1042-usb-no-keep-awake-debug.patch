@@ -6,7 +6,7 @@
  static bool duet_diag;
 -static bool duet_keep_awake;
 -static bool duet_clock_held;
- /* PW3 Android: no system suspend under a USB host that is using the device (adb,
+ /* duet: no system suspend under a USB host that is using the device (adb,
   * file transfer). Lab126's kernel lets the system suspend while connected (see
   * fsl_udc_suspend) and leaves that to its own user space. A host shows itself by
   * resetting the bus; it is gone when the session ends or it suspends the bus
@@ -15,7 +15,7 @@
 -module_param(duet_keep_awake, bool, 0400);
 -MODULE_PARM_DESC(duet_keep_awake, "Explicit debug-only active USB PHY and retained clock reference");
  module_param(duet_diag, bool, 0400);
- MODULE_PARM_DESC(duet_diag, "Bounded PW3 USB software-state observations");
+ MODULE_PARM_DESC(duet_diag, "Bounded USB software-state observations");
  static struct delayed_work duet_diag_work;
 @@ -130,10 +126,9 @@
          speed = udc->gadget.speed;

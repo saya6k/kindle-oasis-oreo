@@ -10,7 +10,7 @@
 +	 * (mmc_pm_notify, PM_POST_SUSPEND), and the slot is always present.
 +	 * Android loads this driver as the screen comes on, right after a
 +	 * resume: checking the power then found the detection's, and Wi-Fi did
-+	 * not come back after a sleep (PW3 Android, Test V45/V46). Wait for the
++	 * not come back after a sleep (readom, Test V45/V46). Wait for the
 +	 * detection to finish before checking.
 +	 */
 +	mmc_claim_host(sdhost->mmc);

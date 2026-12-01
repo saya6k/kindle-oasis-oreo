@@ -91,7 +91,7 @@ static int samples(int bits, uint32_t *span) {
     uint32_t low = UINT32_MAX, high = 0; struct sample s; unsigned i;
     for (i=0; i<SAMPLE_COUNT; ++i) {
         if (sample_exec(0, &s) || !s.adjacent || !s.dense) return -1;
-        /* The test kernel deliberately matches PW3's 3G/1G split. */
+        /* The test kernel deliberately matches the 3G/1G split of readom's device kernel. */
         if (s.address < 0x40000000UL || s.address >= 0x40010000UL + ((1UL<<bits)*PAGE)) return -1;
         if (s.address < low) low = s.address;
         if (s.address > high) high = s.address;

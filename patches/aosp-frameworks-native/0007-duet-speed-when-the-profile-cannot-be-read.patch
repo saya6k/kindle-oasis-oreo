@@ -64,7 +64,7 @@ fails for a reason of its own fails twice at most.
 -            is_secondary_dex, profile_guided, &in_vdex_fd, &out_vdex_fd)) {
 -        return -1;
 -    }
-+    // PW3: the compilation is an attempt, because it may be worth making twice;
++    // duet: the compilation is an attempt, because it may be worth making twice;
 +    // see the DEXOPT_SPEED_IF_NO_PROFILE branch at the end of it. Each attempt
 +    // opens its own files so that a failed one leaves nothing of itself behind.
 +    for (int attempt = 1; ; ++attempt) {
@@ -208,7 +208,7 @@ fails for a reason of its own fails twice at most.
 +                ALOGV("DexInv: --- END '%s' (success) ---\n", dex_path);
 +            } else {
 +                ALOGE("DexInv: --- END '%s' --- status=0x%04x, process failed\n", dex_path, res);
-+                // PW3: the second half of DEXOPT_SPEED_IF_NO_PROFILE. A profile that
++                // duet: the second half of DEXOPT_SPEED_IF_NO_PROFILE. A profile that
 +                // is there but cannot be read -- truncated by a reboot in the middle
 +                // of the merge that writes it, say -- does not make dex2oat compile
 +                // nothing, it makes it fail ("Failed to process profile file",

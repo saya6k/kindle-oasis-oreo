@@ -42,7 +42,7 @@ qtaguid 有一个明确例外说明：导入的旧驱动把 `/proc/net/xt_qtagui
 | 无 UID selector 的 rule dump 不出现 UID attr | unrestricted rule 编码保留该语义 | 任意自定义 policy rule 的全部语义 |
 | `accept_ra_rt_table` default 继承、负 offset、正 table、0/main、改值不迁移旧 prefix | 通过 explicit IPv6 address 调用共享 `addrconf_prefix_route()`，验证表号选择及实际路由表内容 | **没有接收 RA packet**；不验证 PIO/RIO/default RA 更新、撤销、过期或多接口 RA 竞态 |
 
-故意采用 source-grounded errno：短 UID range payload 在 PW3 `lib/nlattr.c` 最小长度检查处返回 `ERANGE`；其它非法范围由候选逻辑返回 `EINVAL`。旧 IPv6 GETROUTE 在无路由时可成功返回 `RTN_UNREACHABLE`，所以范围外检查同时识别该 route type 与 `ENETUNREACH` ACK，不能只检查 errno。旧 xtables revision getsockopt 可以返回非负的最高 revision（例如 1 或 3），所以成功判断为 `>= 0`，不能误写成 `== 0`。
+故意采用 source-grounded errno：短 UID range payload 在 Lab126 3.0.35 `lib/nlattr.c` 最小长度检查处返回 `ERANGE`；其它非法范围由候选逻辑返回 `EINVAL`。旧 IPv6 GETROUTE 在无路由时可成功返回 `RTN_UNREACHABLE`，所以范围外检查同时识别该 route type 与 `ENETUNREACH` ACK，不能只检查 errno。旧 xtables revision getsockopt 可以返回非负的最高 revision（例如 1 或 3），所以成功判断为 `>= 0`，不能误写成 `== 0`。
 
 ## 父流程接入
 
@@ -82,4 +82,4 @@ bash -n build-arm.sh
 
 `source-manifest.json` 锁定所核查本地 Amazon 3.0.35 头/实现、UID/RA 候选和父 smoke 构建入口。测试 UAPI 数字来自这些实际文件及 Android 8.1 UID ABI；没有根据现代 Linux 的结构随意猜测旧内核接口。
 
-后续验收应保存最终 kernel.config、补丁 SHA、ARM ELF 信息、二进制 SHA、完整 QEMU stdout/退出码与 host/QEMU 平台标识。即使全部通过，准确结论也应是“这些 syscall 和隔离内核契约在 VExpress 测试内核上通过”，不能升级为 PW3 硬件、Android netd、Wi-Fi、微信读书或真实联网已通过。
+后续验收应保存最终 kernel.config、补丁 SHA、ARM ELF 信息、二进制 SHA、完整 QEMU stdout/退出码与 host/QEMU 平台标识。即使全部通过，准确结论也应是“这些 syscall 和隔离内核契约在 VExpress 测试内核上通过”，不能升级为设备硬件、Android netd、Wi-Fi、微信读书或真实联网已通过。

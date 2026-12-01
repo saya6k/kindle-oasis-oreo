@@ -5,8 +5,8 @@
  	u32 usbcmd;
  
 +	/* One line per call, with the vbus and cable lines below and in usb_dr.c: a
-+	 * cable the host does not see can be traced from the kernel log alone (PW3
-+	 * Android, Test V45: a cable put back was not seen, nothing in the log said why). */
++	 * cable the host does not see can be traced from the kernel log alone (readom,
++	 * Test V45: a cable put back was not seen, nothing in the log said why). */
 +	printk(KERN_INFO "duet-usb: pull-up %s: driver %d connect %d vbus %d session %d%s\n",
 +	       can_pullup(udc) ? "on" : "off", udc->driver != NULL, udc->softconnect,
 +	       udc->vbus_active, udc->dp_allowed,
@@ -46,7 +46,7 @@
  static void arcotg_usb_force_detect(bool detect) {
  
  	mutex_lock(&udc_phy_force_mutex);
-+	/* PW3 Android: see "duet-usb" in arcotg_udc.c */
++	/* duet: see "duet-usb" in arcotg_udc.c */
 +	printk(KERN_INFO "duet-usb: cable %s%s\n", detect ? "in" : "out",
 +	       detect == detect_forced ? ", no change" : "");
  

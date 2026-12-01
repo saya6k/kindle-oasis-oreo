@@ -60,7 +60,7 @@ here; it is a tint within one card, not the boundary between two.
      <item>
          <shape>
              <solid android:color="@color/notification_material_background_color" />
-+            <!-- PW3: the corners of the outline NotificationBackgroundView
++            <!-- duet: the corners of the outline NotificationBackgroundView
 +                 draws over this (readom:docs/design/eink-ui.md rule 3). -->
 +            <corners android:radius="@dimen/duet_corner_radius" />
          </shape>
@@ -73,7 +73,7 @@ here; it is a tint within one card, not the boundary between two.
      <item>
          <shape>
              <solid android:color="@color/notification_material_background_dimmed_color" />
-+            <!-- PW3: the corners of the outline NotificationBackgroundView
++            <!-- duet: the corners of the outline NotificationBackgroundView
 +                 draws over this (readom:docs/design/eink-ui.md rule 3). -->
 +            <corners android:radius="@dimen/duet_corner_radius" />
          </shape>
@@ -86,7 +86,7 @@ here; it is a tint within one card, not the boundary between two.
  
      <!-- The color of the material notification background when low priority -->
 -    <color name="notification_material_background_low_priority_color">#fff5f5f5</color>
-+    <!-- PW3: grey 96 against white is 10 of 255, one level of the 16 this panel
++    <!-- duet: grey 96 against white is 10 of 255, one level of the 16 this panel
 +         has, so it told the reader nothing. White is also what
 +         ActivatableNotificationView.setBackgroundTintColor() compares against:
 +         equal to the normal colour, it applies no colour filter at all. -->
@@ -101,7 +101,7 @@ here; it is a tint within one card, not the boundary between two.
  
      <!-- The height of the divider between the individual notifications. -->
 -    <dimen name="notification_divider_height">0.5dp</dimen>
-+    <!-- PW3: 0.5dp is one pixel here, and the rows it separates are now outlined,
++    <!-- duet: 0.5dp is one pixel here, and the rows it separates are now outlined,
 +         so two outlines would meet in a single thick line. 4dp of the shade behind
 +         them reads as the gap it is. This is the space between rows, which
 +         StackScrollAlgorithm and NotificationShelf also use; the line drawn inside
@@ -115,7 +115,7 @@ here; it is a tint within one card, not the boundary between two.
      <!-- The height of the divider between the individual notifications in a notification
           group. -->
 -    <dimen name="notification_children_container_divider_height">@dimen/notification_divider_height</dimen>
-+    <!-- PW3: this one is painted, in notification_divider_color, between the
++    <!-- duet: this one is painted, in notification_divider_color, between the
 +         children of a group, and it followed the space between rows above. It
 +         keeps the height it had. -->
 +    <dimen name="notification_children_container_divider_height">0.5dp</dimen>
@@ -145,7 +145,7 @@ here; it is a tint within one card, not the boundary between two.
      private int mActualHeight;
      private int mClipBottomAmount;
      private int mTintColor;
-+    // PW3: what separates one notification from the next in AOSP is the
++    // duet: what separates one notification from the next in AOSP is the
 +    // elevation shadow each row casts on the one below, and this SystemUI is
 +    // drawn in software, where no shadow is drawn at all (FakeShadowView only
 +    // sets translationZ). White rows on a white shade then have no edge.
@@ -173,7 +173,7 @@ here; it is a tint within one card, not the boundary between two.
          if (drawable != null && bottom > mClipTopAmount) {
              drawable.setBounds(0, mClipTopAmount, getWidth(), bottom);
              drawable.draw(canvas);
-+            // PW3: the outline, on the same rectangle, inset by half its width
++            // duet: the outline, on the same rectangle, inset by half its width
 +            // so that it is drawn inside the row and not across its neighbour.
 +            final float inset = mOutline.getStrokeWidth() / 2f;
 +            canvas.drawRoundRect(inset, mClipTopAmount + inset, getWidth() - inset,
@@ -185,7 +185,7 @@ here; it is a tint within one card, not the boundary between two.
  
      public void setDrawableAlpha(int drawableAlpha) {
          mBackground.setAlpha(drawableAlpha);
-+        // PW3: the outline is drawn beside the drawable, not inside it, so it
++        // duet: the outline is drawn beside the drawable, not inside it, so it
 +        // has to be told. Without this a row that fades its background --
 +        // ActivatableNotificationView does that for a row which cannot be
 +        // dimmed while the shade is dimming -- would keep a solid black frame

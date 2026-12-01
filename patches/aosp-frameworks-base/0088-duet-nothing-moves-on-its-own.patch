@@ -27,7 +27,7 @@ index 357c9c3..2fc7385 100644
   * }</pre>
   */
  public class Scroller  {
-+    // PW3: every frame of a scroll animation is a panel update; the end is enough.
++    // duet: every frame of a scroll animation is a panel update; the end is enough.
 +    private static final boolean DUET_NO_SCROLL_ANIMATION = android.os.SystemProperties.getBoolean("ro.duet.still_animations", false);
      private final Interpolator mInterpolator;
  
@@ -62,7 +62,7 @@ index 40253a1..633c091 100644
   * @attr ref android.R.styleable#Switch_track
   */
  public class Switch extends CompoundButton {
-+    // PW3: the thumb jumps to its side instead of sliding there.
++    // duet: the thumb jumps to its side instead of sliding there.
 +    private static final boolean DUET_STILL = android.os.SystemProperties.getBoolean("ro.duet.still_animations", false);
      private static final int THUMB_ANIMATION_DURATION = 250;
  
@@ -84,7 +84,7 @@ index 90d6ab8..6e9f5fd 100644
          mAnimatorSet.reset();
      }
  
-+    // PW3: an animated vector that would run without end (the indeterminate
++    // duet: an animated vector that would run without end (the indeterminate
 +    // spinner among them) stays on its first frame instead of repainting the
 +    // panel. One that ends is put at its end at once, which also runs its end
 +    // callbacks; a callback that starts it again is not followed into a loop.
@@ -121,7 +121,7 @@ index 0fd1741..f1947af 100644
       * @see #isRunning()
       * @see #stop()
       */
-+    // PW3: a frame animation is a panel update per frame. One whose frames all
++    // duet: a frame animation is a panel update per frame. One whose frames all
 +    // last 400 ms or more (the stock three-dot loader: 500) is left to run.
 +    private static final boolean DUET_STILL = android.os.SystemProperties.getBoolean("ro.duet.still_animations", false);
 +    private static final int DUET_MIN_FRAME_MS = 400;

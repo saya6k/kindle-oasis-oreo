@@ -89,7 +89,7 @@
     "patch_sha256": "a610494f40d6fcc95792a35c8b2e46bc45608964018e39fc445efe8ff24ea746",
     "reference": "https://android.googlesource.com/kernel/common/+/563897de4a217ee19a4dfbade23d75a0ef024550/net/ipv4/af_inet.c",
     "contract": "AF_INET/AF_INET6 creation requires effective/supplementary inet group or CAP_NET_RAW; existing LSM and raw socket checks retained",
-    "validation": "Main PW3 kernel and VExpress test kernel compiled; 11 credential cases x16 checks plus parent namespace isolation passed in diskless QEMU. No Android framework or PW3 hardware runtime."
+    "validation": "Main device kernel and VExpress test kernel compiled; 11 credential cases x16 checks plus parent namespace isolation passed in diskless QEMU. No Android framework or device hardware runtime."
   },
   "security_hardening_20261007": {
     "scope": "Source fixes and isolated host/QEMU regressions; no physical hardware or full Android runtime claim",
@@ -513,7 +513,7 @@
     "physical_device_tested": false
   },
   "kindle_product_defaults": {
-    "scope": "PW3 product packages and initial settings only; no forced change to existing user values",
+    "scope": "Kindle product packages and initial settings only; no forced change to existing user values",
     "removed_packages": [
       "CtsShimPrebuilt",
       "CtsShimPrivPrebuilt",

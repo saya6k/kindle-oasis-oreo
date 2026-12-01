@@ -3,7 +3,7 @@ Subject: [duet] batterystats: ask only the radios that report their energy
 
 Every external stats update asked the Wi-Fi chip and the modem how long they
 had been transmitting, and logged an error for each answer of "nothing"
-(67 lines in one session of PW3 Android Test V48: 42 for Wi-Fi, 25 for
+(67 lines in one session of readom's Test V48: 42 for Wi-Fi, 25 for
 telephony). Neither can answer here: this Wi-Fi driver keeps no link layer
 statistics, which the Wi-Fi service itself checks before it returns null, and
 the device has no modem at all.

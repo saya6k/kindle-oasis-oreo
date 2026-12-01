@@ -66,7 +66,7 @@ index 4bbc0f8..a3663d1 100644
   */
  
  public class StateSet {
-+    // PW3: false on a panel where showing a press costs two updates. Drawables
++    // duet: false on a panel where showing a press costs two updates. Drawables
 +    // stop matching state_pressed; the View is still pressed for input.
 +    /** @hide */
 +    public static final boolean PRESS_FEEDBACK =

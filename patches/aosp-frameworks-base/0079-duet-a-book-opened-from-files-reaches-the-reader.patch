@@ -23,7 +23,7 @@ index ceb06f5..d964aed 100644
  
              final Intent intent = new Intent(pOrigIntent != null ? pOrigIntent :
                      getReplacementIntent(pri.activityInfo, getTargetIntent()));
-+            // PW3, after RIDI PAPER PRO's port: started cold, Moon+ Reader ignores a
++            // duet, after RIDI PAPER PRO's port: started cold, Moon+ Reader ignores a
 +            // file:// VIEW that carries PREVIOUS_IS_TOP and opens its library instead of
 +            // the book. With ro.duet.reader_app_compat the flag is left off for file data.
 +            final boolean duetFileData = intent.getData() != null

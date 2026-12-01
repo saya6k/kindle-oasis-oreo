@@ -16,12 +16,12 @@ in https://developers.google.com/speed/articles/tcp_initcwnd_paper.pdf
 Change-Id: I7eac8a0a5133371aea9ecb9aec0b608bd7f2cc57
 Signed-off-by: JP Abgrall <jpa@google.com>
 
-PW3: taken from the Android 3.0 kernel of the Kindle Fire HD (LineageOS
+Taken from the Android 3.0 kernel of the Kindle Fire HD (LineageOS
 android_kernel_amazon_bowser-common a5c33382cd33); the include/net/tcp.h
 context differs (no sysctl_tcp_challenge_ack_limit here). Android's init.rc
 sets net.tcp.default_init_rwnd to 60 and ConnectivityService has init write
 it on every network change; without the sysctl the write failed with an error
-each time (PW3 Android, Test V47 and V48) and the initial receive window stayed
+each time (readom, Test V47 and V48) and the initial receive window stayed
 at 10 segments.
 
 --- a/include/net/tcp.h

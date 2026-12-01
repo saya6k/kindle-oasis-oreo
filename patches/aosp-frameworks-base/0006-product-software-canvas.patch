@@ -1,6 +1,6 @@
 Subject: [duet] Product option: software Canvas for all application windows
 
-PW3 has no GPU. With CPU-emulated OpenGL ES every hwui frame is rasterized
+The Oasis 1 has no GPU. With CPU-emulated OpenGL ES every hwui frame is rasterized
 by a software GLES implementation on one Cortex-A9 core. The existing
 framework switch that persistent low-RAM processes already use selects the
 software Canvas renderer instead. The upstream default is unchanged: the
@@ -16,7 +16,7 @@ context is now the line the diagnostic used to follow.
          Process.setStartTimes(SystemClock.elapsedRealtime(), SystemClock.uptimeMillis());
  
          mBoundApplication = data;
-+        // PW3 product policy: the device has no GPU, so OpenGL ES is emulated on
++        // duet: the device has no GPU, so OpenGL ES is emulated on
 +        // its single CPU core and the software Canvas renderer is the faster path
 +        // for every application window. Decided before the process creates a
 +        // window; debug.duet.software_canvas overrides the product default for

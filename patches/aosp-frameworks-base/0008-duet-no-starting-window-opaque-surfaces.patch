@@ -26,7 +26,7 @@ Not run on the device yet when this patch was written.
              return;
          }
 +        if (SystemProperties.getBoolean("ro.duet.disable_starting_window", false)) {
-+            // PW3: an e-paper update takes 134 ms or more and every window
++            // duet: an e-paper update takes 134 ms or more (readom's panel) and every window
 +            // buffer is 6 MB of fresh pages. A preview window would be
 +            // allocated, drawn and shown only to be replaced by the
 +            // application's first frame; the previous screen stays instead.
@@ -51,7 +51,7 @@ Not run on the device yet when this patch was written.
  
 +    /**
 +     * Whether the window's surface needs an alpha channel for its renderer.
-+     * PW3: with the software canvas for every process (the same properties as
++     * duet: with the software canvas for every process (the same properties as
 +     * in ActivityThread) FLAG_HARDWARE_ACCELERATED creates no renderer. An
 +     * opaque window then gets an opaque surface, its canvas is opaque, and
 +     * ViewRootImpl does not clear the dirty area before drawing each frame.

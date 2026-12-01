@@ -20,7 +20,7 @@ port's WeRead entry, and it ends here:
           Os.readlink("/proc/self/fd/" + fd)   -> EACCES
 
 and the caller reports "failed to write; readlink failed: EACCES
-(Permission denied)" (PW3 Android, V80 on the device, 2026-10-23;
+(Permission denied)" (readom, V80 on the device, 2026-10-23;
 reproduced outside the port's own code with `cmd package install-write -S`).
 The install paths that do not declare a size skip allocateBytes and have
 always worked, which is why this went unseen until the WeRead entry, which

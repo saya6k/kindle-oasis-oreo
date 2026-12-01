@@ -185,14 +185,14 @@ int adbd_main(int server_port) {
     // Android's own switch (developer options, sys.usb.config): with the kernel's Android
     // gadget, UsbDeviceManager asks the user to authorise each computer.
     if (!auth_required) {
-        LOG(ERROR) << "PW3 USB ADB requires authentication";
+        LOG(ERROR) << "USB ADB requires authentication";
         return 1;
     }
     // Check under adbd's final UID and SELinux context, not init's root context.
     // No descriptors are written here. Closing resets the empty FunctionFS state.
     const int probe_fd = adb_open(USB_FFS_ADB_EP0, O_RDWR | O_CLOEXEC);
     if (probe_fd < 0) {
-        PLOG(ERROR) << "PW3 USB ADB cannot open FunctionFS ep0";
+        PLOG(ERROR) << "USB ADB cannot open FunctionFS ep0";
         return 1;
     }
     adb_close(probe_fd);

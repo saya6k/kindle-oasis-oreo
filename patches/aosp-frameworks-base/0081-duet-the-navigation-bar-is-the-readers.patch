@@ -43,7 +43,7 @@ index 0764653..6bc6c1d 100644
      private static final int STATUS_OR_NAV_TRANSIENT =
              View.STATUS_BAR_TRANSIENT | View.NAVIGATION_BAR_TRANSIENT;
      private static final long AUTOHIDE_TIMEOUT_MS = 2250;
-+    // PW3, after RIDI PAPER PRO's port: with ro.duet.reader_bars, how long a bar
++    // duet, after RIDI PAPER PRO's port: with ro.duet.reader_bars, how long a bar
 +    // revealed by a swipe stays is the reader's choice, Settings.System
 +    // duet_nav_bar_timeout_seconds, 1-15 s. Unset, it is AOSP's.
 +    private static final String DUET_NAV_BAR_TIMEOUT = "duet_nav_bar_timeout_seconds";
@@ -152,7 +152,7 @@ index dbafc42..1f4bfc3 100644
      private static final String NAME_IMMERSIVE_NAVIGATION = "immersive.navigation";
      private static final String NAME_IMMERSIVE_PRECONFIRMATIONS = "immersive.preconfirms";
  
-+    // PW3, after RIDI PAPER PRO's port: with ro.duet.reader_bars the navigation bar is
++    // duet, after RIDI PAPER PRO's port: with ro.duet.reader_bars the navigation bar is
 +    // the reader's, not each application's. Settings.System duet_nav_bar_always_visible
 +    // 1 (the default) keeps it on screen except over a full-screen window, including
 +    // one that hides only the status bar, as older reading applications do; 0 hides it

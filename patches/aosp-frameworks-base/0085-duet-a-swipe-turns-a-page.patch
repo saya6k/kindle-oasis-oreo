@@ -30,7 +30,7 @@ index 0000000..d19610d
 + *
 + * From RIDI PAPER PRO's port (INO-33/ridi-paper-pro-android-patches,
 + * frameworks/base.patch, core/java/android/view/DuetPageScroll.java), renamed
-+ * and switched by ro.duet.page_scroll for the Oasis 1 (PW3 frameworks/base 0085).
++ * and switched by ro.duet.page_scroll for the Oasis 1 (frameworks/base 0085).
 + */
 +package android.view;
 +
@@ -297,7 +297,7 @@ index bf32407..6191ca1 100644
          return transformedEvent;
      }
  
-+    // PW3: a released swipe over a scroll container turns one page instead of
++    // duet: a released swipe over a scroll container turns one page instead of
 +    // dragging the content under the finger (DuetPageScroll).
 +    private DuetPageScroll mDuetPageScroll;
 +    private boolean mDuetPageScrollChecked;
@@ -327,7 +327,7 @@ index 9938789..74f5735 100644
   * {@link android.widget.Scroller} in most cases.
   */
  public class OverScroller {
-+    // PW3: every frame of a scroll animation is a panel update; the end is enough.
++    // duet: every frame of a scroll animation is a panel update; the end is enough.
 +    private static final boolean DUET_NO_SCROLL_ANIMATION =
 +            android.os.SystemProperties.getBoolean("ro.duet.page_scroll", false);
      private int mMode;

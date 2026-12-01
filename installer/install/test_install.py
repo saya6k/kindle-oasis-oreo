@@ -43,7 +43,7 @@ def report_area(body, boot):
     side refusing it (ReportArea.h).
     """
     text = body.encode()
-    head = ('PW3-REPORT-1 bytes=%d crc32=%08x boot=%d\n'
+    head = ('DUET-REPORT-1 bytes=%d crc32=%08x boot=%d\n'
             % (len(text), zlib.crc32(text) & 0xffffffff, boot)).encode()
     area = head + text
     assert len(area) <= REPORT_BYTES, 'the report does not fit the area'
@@ -426,7 +426,7 @@ def main():
         shim = store_shim(tmp / 'build')
         sys1 = rnd.randbytes(4 << 20) + bytes(18 << 20) + rnd.randbytes(2 << 20)
         sys2 = rnd.randbytes(4 << 20) + bytes(18 << 20) + rnd.randbytes(2 << 20)
-        data = b'PW3 empty data image' + bytes((20 << 20) - 20)
+        data = b'Oasis empty data img' + bytes((20 << 20) - 20)
         p1, p2, template = zstd(sys1), zstd(sys2), zstd(data)
         v1 = Release(tmp, 'v1', sys1, p1, template, data)
         v2 = Release(tmp, 'v2', sys2, p2, template, data)
@@ -456,7 +456,7 @@ def main():
         report = u / 'android/report.bin'
         T.check('install: the report area is made, 64 KiB of zeros',
                 report.stat().st_size == REPORT_BYTES and report.read_bytes() == made_area(), r)
-        first = b'PW3-REPORT-1 bytes=5 crc32=00000000 boot=1\nbody\n'
+        first = b'DUET-REPORT-1 bytes=5 crc32=00000000 boot=1\nbody\n'
         written = first + bytes(REPORT_BYTES - len(first))
         report.write_bytes(written)
         r = T.run(v1, u, w, 'online=0')
@@ -711,7 +711,7 @@ def main():
         # of ours that is not an area's size is remade whatever its content says,
         # so the case meant here -- an area's size, first line unreadable -- was
         # never once run.
-        no_newline = b'PW3-REPORT-1 bytes=5 crc32=00000000 boot=1'
+        no_newline = b'DUET-REPORT-1 bytes=5 crc32=00000000 boot=1'
         for name, area in (('a body whose checksum does not match', valid[:60] + bytes([valid[60] ^ 1]) + valid[61:]),
                            ('a first line with no newline',
                             no_newline + bytes(REPORT_BYTES - len(no_newline))),

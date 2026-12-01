@@ -7,8 +7,8 @@ install filter (pm.dexopt.install, speed). The watchdog declares that
 handler wedged after WATCHDOG_TIMEOUT, ten minutes, and then kills
 system_server; the dexopt wake lock is held for one minute more.
 
-Ten minutes is generous on phone hardware. On the single Cortex-A9 of the
-PW3, dex2oat compiles WeRead (13 dex files, 70.5 MB) in 1199 s, 20 minutes
+Ten minutes is generous on phone hardware. On the single Cortex-A9 of readom's
+original device, dex2oat compiles WeRead (13 dex files, 70.5 MB) in 1199 s, 20 minutes
 (Test V40.1, `cmd package compile -m speed -f`, which runs on a binder
 thread), so installing it the way its publisher describes (copy the APK
 over USB, open it in Files) would restart the framework half way. That
@@ -23,7 +23,7 @@ which gives 40 minutes, and the wake lock 41.
       * our handler thread is wedged.  The usual default for such things is one
       * minute but we sometimes do very lengthy I/O operations on this thread,
       * such as installing multi-gigabyte applications, so ours needs to be longer.
-+     * PW3: installing also compiles the application here, which takes many
++     * duet: installing also compiles the application here, which takes many
 +     * minutes on slow hardware; scaled like ActivityManagerService's deadlines.
       */
 -    static final long WATCHDOG_TIMEOUT = 1000*60*10;     // ten minutes

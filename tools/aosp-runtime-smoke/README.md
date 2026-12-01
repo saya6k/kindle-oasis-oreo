@@ -1,12 +1,12 @@
 # ARM Android 运行时检查
 
-这个测试在无网络的 VExpress QEMU 中运行实际构建的 AOSP ARM `dalvikvm`、ART 和 Java 核心库。system 镜像以只读 SD 卡文件接入，`/data` 是有大小上限的 RAM 文件系统，测试以 shell 用户、SELinux enforcing 运行。它不启动 Android 框架、桌面或微信读书，不接触 PW3 硬件。
+这个测试在无网络的 VExpress QEMU 中运行实际构建的 AOSP ARM `dalvikvm`、ART 和 Java 核心库。system 镜像以只读 SD 卡文件接入，`/data` 是有大小上限的 RAM 文件系统，测试以 shell 用户、SELinux enforcing 运行。它不启动 Android 框架、桌面或微信读书，不接触设备硬件。
 
 `ArtSmoke.java` 检查全部预编译 boot image 已实际映射、UTF-8、SHA-256 已知答案、大整数、原生压缩库、共享文件映射与刷写，以及四线程分配和垃圾回收。它只在 RAM 中的独立目录创建一个文件并删除。最终成功需要 Java 明确报告 12 项检查通过、进程退出 0、SELinux enforcing 为 1、QEMU 正常关机，以及 system 镜像散列未改变。必须实际捕获 Android 日志，且不能出现子进程崩溃或退回无 boot image 运行。
 
 运行前需要完整 AOSP 构建、转换完成且已检查的 raw system 镜像，以及 `tools/build-aosp-runtime-test-kernel.sh` 的真实构建结果。运行器使用实际 ramdisk/init/策略；只添加合成测试 rc、测试 DEX、运行脚本和 VExpress 虚拟块设备的专用标签。所有输入散列、虚拟机参数、原始串口日志和结果都写入指定的新目录，不覆盖旧结果。
 
-测试内核从已通过的公共接口测试配置派生，增加虚拟 SD 读卡器。Amazon 内核 MMC 通用源码有两处未保护的 Lab126 专用引用，因此仅在独立测试源码树中应用 `patches/test-kernel/` 的两份条件编译修正。PW3 实机内核和原来的无磁盘接口测试内核保持各自构建记录；不能将虚拟读卡器的结果作为真实 eMMC 或 DMA 的证据。
+测试内核从已通过的公共接口测试配置派生，增加虚拟 SD 读卡器。Amazon 内核 MMC 通用源码有两处未保护的 Lab126 专用引用，因此仅在独立测试源码树中应用 `patches/test-kernel/` 的两份条件编译修正。设备内核和原来的无磁盘接口测试内核保持各自构建记录；不能将虚拟读卡器的结果作为真实 eMMC 或 DMA 的证据。
 
 ```sh
 python3 /mnt/port/tools/aosp-runtime-smoke/run.py \

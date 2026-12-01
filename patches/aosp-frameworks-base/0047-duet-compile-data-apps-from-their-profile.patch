@@ -72,7 +72,7 @@ diff --git a/services/core/java/com/android/server/pm/Installer.java b/services/
      public static final int DEXOPT_STORAGE_CE     = 1 << 7;
      /** Indicates that the dex file passed to dexopt in on DE storage. */
      public static final int DEXOPT_STORAGE_DE     = 1 << 8;
-+    /** PW3: compile with "speed" if the profile the filter asks for does not exist */
++    /** duet: compile with "speed" if the profile the filter asks for does not exist */
 +    public static final int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 9;
  
      // NOTE: keep in sync with installd
@@ -84,7 +84,7 @@ diff --git a/services/core/java/com/android/server/pm/dex/DexoptOptions.java b/s
      // actually shared at runtime.
      public static final int DEXOPT_AS_SHARED_LIBRARY = 1 << 6;
  
-+    // PW3: when set, a compiler filter that compiles from a usage profile compiles
++    // duet: when set, a compiler filter that compiles from a usage profile compiles
 +    // everything instead if there is no profile, rather than compiling nothing.
 +    public static final int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 7;
 +
@@ -105,7 +105,7 @@ diff --git a/services/core/java/com/android/server/pm/dex/DexoptOptions.java b/s
          return (mFlags & DEXOPT_BOOT_COMPLETE) != 0;
      }
  
-+    /** PW3: see DEXOPT_SPEED_IF_NO_PROFILE. */
++    /** duet: see DEXOPT_SPEED_IF_NO_PROFILE. */
 +    public boolean isSpeedIfNoProfile() {
 +        return (mFlags & DEXOPT_SPEED_IF_NO_PROFILE) != 0;
 +    }
@@ -166,7 +166,7 @@ diff --git a/services/core/java/com/android/server/pm/PackageDexOptimizer.java b
                  | profileFlag
 -                | (bootComplete ? DEXOPT_BOOTCOMPLETE : 0);
 +                | (bootComplete ? DEXOPT_BOOTCOMPLETE : 0)
-+                // PW3: only where the filter needs a profile is there anything to fall
++                // duet: only where the filter needs a profile is there anything to fall
 +                // back from.
 +                | (speedIfNoProfile && isProfileGuidedFilter ? DEXOPT_SPEED_IF_NO_PROFILE : 0);
          return adjustDexoptFlags(dexFlags);
@@ -206,7 +206,7 @@ diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java
              // trade-off worth doing to save boot time work.
              int dexoptFlags = bootComplete ? DexoptOptions.DEXOPT_BOOT_COMPLETE : 0;
 +            if (isCodeInData(pkg)) {
-+                // PW3: see the filter above. DEXOPT_CHECK_FOR_PROFILES_UPDATES is
++                // duet: see the filter above. DEXOPT_CHECK_FOR_PROFILES_UPDATES is
 +                // deliberately not set, and not only for the boot time AOSP saves by
 +                // leaving it out: a merge that finds new use makes getDexOptNeeded ask
 +                // for a recompilation, and then a boot where nothing else had to be

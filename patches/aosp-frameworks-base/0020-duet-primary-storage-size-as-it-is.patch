@@ -3,8 +3,8 @@ Subject: [duet] StorageManager: the primary storage size as it is, where so conf
 
 getPrimaryStorageSize() rounds the data partition's size up to a power of two,
 for a phone's flash chip whose system partitions take what /data does not
-show. On PW3 internal storage is two image files on the Kindle's FAT volume,
-system (576 MiB) and data (2 GiB in Test V37): Settings > Storage said 4.0 GB
+show. Here internal storage is two image files on the Kindle's FAT volume,
+system (576 MiB) and data (2 GiB in readom's Test V37): Settings > Storage said 4.0 GB
 in all, 2.0 GB of it "system" (Test V37). With config_primaryStorageSizeExact
 (default false) the size is that of /data and /system added, not rounded.
 

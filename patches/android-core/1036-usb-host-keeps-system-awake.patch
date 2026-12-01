@@ -12,7 +12,7 @@
  DEFINE_MUTEX(udc_phy_force_mutex);
  static bool detect_forced = false;
  
-+/* PW3 Android: a cable just plugged in keeps the system awake long enough for a
++/* duet: a cable just plugged in keeps the system awake long enough for a
 + * USB host to reset the bus (then arcotg_udc holds "usb_host" for as long as
 + * the host uses the device); a wall charger never resets it, and the system may
 + * sleep again. */
@@ -53,7 +53,7 @@
  static bool duet_diag;
  static bool duet_keep_awake;
  static bool duet_clock_held;
-+/* PW3 Android: no system suspend under a USB host that is using the device (adb,
++/* duet: no system suspend under a USB host that is using the device (adb,
 + * file transfer). Lab126's kernel lets the system suspend while connected (see
 + * fsl_udc_suspend) and leaves that to its own user space. A host shows itself by
 + * resetting the bus; it is gone when the session ends or it suspends the bus

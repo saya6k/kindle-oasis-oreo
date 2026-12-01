@@ -90,7 +90,7 @@ def build_inputs(out):
     subprocess.run([sys.executable, str(ROOT / 'boot/build_launcher.py'),
                     '--module', str(module), '--kernel', str(KERNEL / 'zImage'),
                     '--public-initramfs', str(public), '--cmdline', str(cmdline),
-                    '--preinit-conf', str(conf), '--name', 'PW3-First-Kernel.sh',
+                    '--preinit-conf', str(conf), '--name', 'DUET-First-Kernel.sh',
                     '--title', 'First Kernel', '--output', str(launcher)],
                    check=True, stdout=subprocess.DEVNULL)
     return launcher, module

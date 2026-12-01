@@ -82,7 +82,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
      static final float SWIPE_PROGRESS_FADE_END = 0.5f; // fraction of thumbnail width
                                                // beyond which swipe progress->0
 -    public static final float SWIPED_FAR_ENOUGH_SIZE_FRACTION = 0.6f;
-+    // PW3: 0.6 of the width is 643 px on this screen, 54 mm of its 90 mm.
++    // duet: 0.6 of the width is 643 px on this screen, 54 mm of its 90 mm.
 +    // AOSP can ask for that because a short fast fling dismisses as well;
 +    // none of the gestures measured here reached that path (see
 +    // swipedFastEnough below), so the distance carries the whole gesture. 0.4 is the figure this same
@@ -103,7 +103,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
 -    private boolean mCanCurrViewBeDimissed;
      private float mDensityScale;
      private float mTranslation = 0;
-+    // PW3: this gesture, as the finger made it. mInitialTouchPos and
++    // duet: this gesture, as the finger made it. mInitialTouchPos and
 +    // mTranslation are moved to where the finger was when dragging began,
 +    // which on a phone costs the touch slop and here costs everything the
 +    // finger did before a move was processed: moves arrive about 190 ms
@@ -137,7 +137,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
          final boolean canBeDismissed = mCallback.canChildBeDismissed(animView);
          float newPos;
          boolean isLayoutRtl = animView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-+        // PW3: which way the row goes is read from the gesture for the view the
++        // duet: which way the row goes is read from the gesture for the view the
 +        // finger is on. That view is no longer moved while the finger is down,
 +        // so its own translation is 0, and a slow swipe to the left -- the
 +        // ordinary speed on this screen -- would throw the row off to the right.
@@ -192,7 +192,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
 -                    updateSwipeProgressFromOffset(mCurrView, mCanCurrViewBeDimissed);
 -                    onMoveUpdate(mCurrView, ev, mTranslation + delta, delta);
 +                    float delta = updateGestureTranslation(ev);
-+                    // PW3: the row is not moved under the finger and its swipe
++                    // duet: the row is not moved under the finger and its swipe
 +                    // progress is not updated, so the shade paints nothing of
 +                    // the gesture until the lift. Rule 6 of
 +                    // readom:docs/design/eink-ui.md: a gesture over a large area takes
@@ -208,7 +208,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
                  }
                  mVelocityTracker.computeCurrentVelocity(1000 /* px/sec */, getMaxVelocity());
                  float velocity = getVelocity(mVelocityTracker);
-+                // PW3: the lift carries the finger's last position, and while
++                // duet: the lift carries the finger's last position, and while
 +                // the row was being dragged it is often the only sample that
 +                // was read at all. It counts.
 +                updateGestureTranslation(ev);
@@ -226,7 +226,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
 +     * Reads this gesture out of the touch event and records where it has asked
 +     * the current view to be.
 +     *
-+     * PW3: measured from the touch down, not from mInitialTouchPos, which is
++     * duet: measured from the touch down, not from mInitialTouchPos, which is
 +     * moved to the first move that was processed. AOSP takes the answer from
 +     * the view's own translation, which is that same partial travel, applied
 +     * one frame at a time on a panel whose frames take 134 to 463 ms.
@@ -274,7 +274,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
      }
  
      protected boolean swipedFastEnough() {
-+        // PW3: the sign is compared against the gesture, not against a view the
++        // duet: the sign is compared against the gesture, not against a view the
 +        // gesture has not moved. The velocity itself is left as AOSP wrote it,
 +        // and on this panel it is usually 0: the reader drags, waits for the
 +        // screen, then lifts, and VelocityTracker keeps only the last 100 ms.
@@ -293,7 +293,7 @@ following the finger and are dismissed at 0.4 of a card instead of 0.6.
                  mCurrMenuRow = row.createMenu();
                  mCurrMenuRow.setSwipeActionHelper(NotificationSwipeHelper.this);
                  mCurrMenuRow.setMenuClickListener(NotificationStackScrollLayout.this);
-+                // PW3: the menu row keeps its own copy of the translation, fed
++                // duet: the menu row keeps its own copy of the translation, fed
 +                // from ExpandableNotificationRow.setTranslation. The row is no
 +                // longer moved while a finger is down, so start that copy from
 +                // where the row actually is and let the gesture carry it from

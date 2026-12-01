@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Fetch the third-party APKs the PW3 image carries unmodified, from where they
+"""Fetch the third-party APKs the image carries unmodified, from where they
 are published, and check them against their recorded size and SHA-256.
 
 They are not kept in the source tree: they are other projects' releases (their

@@ -102,7 +102,7 @@ from pathlib import Path
 art, source, output = (Path(p) for p in sys.argv[1:4])
 record = {'schema': 2,
           'built_by': 'tools/build-loader-stage-kernel.sh',
-          'scope': 'VExpress only; adds emulated SD and loadable modules; not PW3 hardware',
+          'scope': 'VExpress only; adds emulated SD and loadable modules; not device hardware',
           'physical_device_access': False, 'compiled': True, 'runtime_tested': False,
           'test_only_patch_sha256':
               {p.name: hashlib.sha256(p.read_bytes()).hexdigest()

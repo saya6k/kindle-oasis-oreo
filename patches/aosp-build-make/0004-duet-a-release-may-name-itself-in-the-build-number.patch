@@ -37,7 +37,7 @@ that single line of build.prop.
 -ifeq ($(TARGET_BUILD_VARIANT),user)
 -  # User builds should show:
 -  # release build number or branch.buld_number non-release builds
-+# PW3: only when the build did not bring one of its own. Later AOSP guards
++# duet: only when the build did not bring one of its own. Later AOSP guards
 +# these assignments the same way, in version_defaults.mk; 8.1 assigns with :=
 +# over whatever the environment holds, so a release had no way to name itself
 +# in the one line Settings shows as the build number. A build that passes

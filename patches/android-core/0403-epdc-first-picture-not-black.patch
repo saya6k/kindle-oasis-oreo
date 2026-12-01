@@ -4,7 +4,7 @@
  	}
  
  #ifdef CONFIG_LAB126_ANDROID_EPDC
-+	/* PW3: the panel's first picture after a start is this buffer, and the
++	/* duet: the panel's first picture after a start is this buffer, and the
 +	 * buffer was just allocated and comes back zeroed (dma_alloc_writecombine
 +	 * -> __dma_alloc_buffer), while zero is black. draw_mode0() has driven
 +	 * every pixel white with the INIT waveform a moment ago, so sending the

@@ -23,7 +23,7 @@ index 0000000..ed129c8
 +++ b/res/drawable/ridi_brightness_minus.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -40,7 +40,7 @@ index 0000000..6cf907c
 +++ b/res/drawable/ridi_brightness_plus.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -57,7 +57,7 @@ index 0000000..c1189c6
 +++ b/res/drawable/ridi_frontlight_brightness.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="40dp"
 +        android:height="40dp"
@@ -74,7 +74,7 @@ index 0000000..371f9ba
 +++ b/res/drawable/ridi_icon_battery.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -91,7 +91,7 @@ index 0000000..848df49
 +++ b/res/drawable/ridi_icon_date.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -108,7 +108,7 @@ index 0000000..ccf54b3
 +++ b/res/drawable/ridi_icon_device_info.xml
 @@ -0,0 +1,17 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -131,7 +131,7 @@ index 0000000..c1189c6
 +++ b/res/drawable/ridi_icon_frontlight.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="40dp"
 +        android:height="40dp"
@@ -148,7 +148,7 @@ index 0000000..96b0639
 +++ b/res/drawable/ridi_icon_notification.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="24dp"
 +        android:height="24dp"
@@ -165,7 +165,7 @@ index 0000000..8745608
 +++ b/res/drawable/ridi_icon_shutdown.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -182,7 +182,7 @@ index 0000000..4b7ed57
 +++ b/res/drawable/ridi_icon_sleep.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -199,7 +199,7 @@ index 0000000..4a56b4b
 +++ b/res/drawable/ridi_icon_storage.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="30dp"
 +        android:height="30dp"
@@ -216,7 +216,7 @@ index 0000000..caff7f1
 +++ b/res/drawable/ridi_icon_wifi.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="40dp"
 +        android:height="40dp"
@@ -233,7 +233,7 @@ index 0000000..a154a4b
 +++ b/res/drawable/ridi_panel_back.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="40dp"
 +        android:height="40dp"
@@ -250,7 +250,7 @@ index 0000000..b1f18d6
 +++ b/res/drawable/ridi_panel_icon_settings.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="40dp"
 +        android:height="40dp"
@@ -267,7 +267,7 @@ index 0000000..7da9b6e
 +++ b/res/drawable/ridi_stock_applications.xml
 @@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="32dp"
 +        android:height="32dp"
@@ -284,7 +284,7 @@ index 0000000..0cbf026
 +++ b/res/drawable/ridi_stock_nav_back.xml
 @@ -0,0 +1,8 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: a plain outlined button in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: a plain outlined button in place of RIDI PAPER PRO's picture of the same name. -->
 +<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
 +    <size android:width="80dp" android:height="48dp" />
 +    <solid android:color="#FFFFFFFF" />
@@ -298,7 +298,7 @@ index 0000000..44fed71
 +++ b/res/drawable/ridi_stock_onoff_off.xml
 @@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="70.5dp"
 +        android:height="29.5dp"
@@ -317,7 +317,7 @@ index 0000000..62f360c
 +++ b/res/drawable/ridi_stock_onoff_on.xml
 @@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="70.5dp"
 +        android:height="29.5dp"

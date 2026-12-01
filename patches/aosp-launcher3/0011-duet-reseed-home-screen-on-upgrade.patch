@@ -31,7 +31,7 @@ index 3c1b64f..988978c 100644
 -  "version" : 27,
 +  "version" : 28,
 +
-+  // PW3: 28 only re-seeds the workspace, it does not change the tables, so a
++  // duet: 28 only re-seeds the workspace, it does not change the tables, so a
 +  // database written by it is read by 27 as it stands.
 +  "downgrade_to_27" : [],
  
@@ -46,7 +46,7 @@ index b31df98..0e387c4 100644
       * Represents the schema of the database. Changes in scheme need not be backwards compatible.
       */
 -    public static final int SCHEMA_VERSION = 27;
-+    /* PW3: 28 because the default home screen changed. The version is what
++    /* duet: 28 because the default home screen changed. The version is what
 +     * decides whether a workspace seeded by an older release is carried
 +     * forward or seeded again (onUpgrade below). */
 +    public static final int SCHEMA_VERSION = 28;
@@ -57,7 +57,7 @@ index b31df98..0e387c4 100644
                          break;
                      }
                  case 27:
-+                    // PW3: the default home screen changed. A workspace that
++                    // duet: the default home screen changed. A workspace that
 +                    // was seeded before it keeps what it was seeded with --
 +                    // loadDefaultFavoritesIfNecessary() fills a database that
 +                    // was just created, and nothing re-reads the layout

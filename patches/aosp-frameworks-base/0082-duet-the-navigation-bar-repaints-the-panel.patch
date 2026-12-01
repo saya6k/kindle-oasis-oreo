@@ -9,7 +9,7 @@ test image), in config_duetReaderNavBarLayout next to Overview.
 
 SystemUI runs as platform_app, which AOSP's policy does not allow to set
 debug_prop; system_server may (system_server.te). Rather than widen the policy
-for every platform application -- it is shared with the PW3 image -- SystemUI
+for every platform application, SystemUI
 sends a broadcast that PhoneWindowManager registers only with the same
 property, and only a holder of STATUS_BAR_SERVICE may send. The chord's
 counter becomes an AtomicInteger because the request now also arrives on the
@@ -47,7 +47,7 @@ index 0000000..c228330
 +    See the License for the specific language governing permissions and
 +    limitations under the License.
 +-->
-+<!-- PW3: core/res/res/drawable/ic_refresh.xml at the size of a navigation key. -->
++<!-- duet: core/res/res/drawable/ic_refresh.xml at the size of a navigation key. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="28dp"
 +        android:height="28dp"
@@ -152,7 +152,7 @@ index 07967ab..ba46129 100644
      <!-- Nav bar button default ordering/layout -->
      <string name="config_navBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],right[.5W]</string>
  
-+    <!-- PW3: the navigation bar with ro.duet.reader_nav_keys, with a key that
++    <!-- duet: the navigation bar with ro.duet.reader_nav_keys, with a key that
 +         repaints the whole E Ink panel. -->
 +    <string name="config_duetReaderNavBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],duet_refresh[1WC],right[.5W]</string>
 +
@@ -267,7 +267,7 @@ index 4e79314..8a5f91c 100644
      public static final String NAVSPACE = "space";
      public static final String CLIPBOARD = "clipboard";
      public static final String KEY = "key";
-+    /** PW3: repaints the whole E Ink panel. */
++    /** duet: repaints the whole E Ink panel. */
 +    public static final String DUET_REFRESH = "duet_refresh";
      public static final String LEFT = "left";
      public static final String RIGHT = "right";
@@ -299,7 +299,7 @@ index 9a7039a..acffdae 100644
          mButtonDispatchers.put(R.id.ime_switcher, new ButtonDispatcher(R.id.ime_switcher));
          mButtonDispatchers.put(R.id.accessibility_button,
                  new ButtonDispatcher(R.id.accessibility_button));
-+        // PW3: a dispatcher's first visibility is -1, which makes the view it is given
++        // duet: a dispatcher's first visibility is -1, which makes the view it is given
 +        // neither visible nor gone; the stock keys are put right by setDisabledFlags,
 +        // which does not know these.
 +        mButtonDispatchers.put(R.id.duet_refresh, new ButtonDispatcher(R.id.duet_refresh));
@@ -327,7 +327,7 @@ index 0501771..222bef1 100644
      public void setDarkIntensity(float darkIntensity) {
          Drawable drawable = getDrawable();
 -        if (drawable != null) {
-+        // PW3: the reader's keys (duet_nav_*.xml) carry a plain black vector.
++        // duet: the reader's keys (duet_nav_*.xml) carry a plain black vector.
 +        if (drawable instanceof KeyButtonDrawable) {
              ((KeyButtonDrawable) getDrawable()).setDarkIntensity(darkIntensity);
  
@@ -348,7 +348,7 @@ index d819e7a..8afd73e 100644
          filter = new IntentFilter(Intent.ACTION_USER_SWITCHED);
          context.registerReceiver(mMultiuserReceiver, filter);
  
-+        // PW3: SystemUI's keys for the same repaint as both page keys
++        // duet: SystemUI's keys for the same repaint as both page keys
 +        // (ro.duet.reader_nav_keys). SELinux lets the system server set debug.*
 +        // properties and not SystemUI, so SystemUI asks here; only a holder of
 +        // STATUS_BAR_SERVICE can.

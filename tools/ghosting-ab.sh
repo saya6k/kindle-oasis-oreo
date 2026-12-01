@@ -23,7 +23,7 @@ adb_() { if [ -n "$ADB_PORT" ]; then "$ADB" -P "$ADB_PORT" "$@"; else "$ADB" "$@
 sh_() { adb_ shell "$@" 2>/dev/null | tr -d '\r'; }
 root() { adb_ shell "su 0 sh -c '$1'" 2>/dev/null | tr -d '\r'; }
 
-counters() { sh_ 'dumpsys SurfaceFlinger' | grep -o "PW3 panel:.*"; }
+counters() { sh_ 'dumpsys SurfaceFlinger' | grep -o "EPDC panel:.*"; }
 field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p"; }
 
 [ -n "$(adb_ devices | sed -n '2p')" ] || { echo "设备不在，先确认 adb 能看到它"; exit 1; }

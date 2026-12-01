@@ -19,7 +19,7 @@
 
 实际产品回归使用 `tools/build-aosp-host-art.sh`：它取得与完整构建相同的互斥锁，应用固定顺序补丁，重新构建 `dex2oatd` 和真正的 ARM `boot.art` 目标。探针通过或主机工具编译通过，均不能代替此目标成功；部分生成的 `.art`/`.oat` 文件不能用作有效构建产物。
 
-主机原始失败、单线程复现、探针和本次回归日志位于私有工作目录 `work/android-port/build-share/dex2oat-host-debug/` 与 `logs/`。当前结果以当次构建退出状态和产物散列为准。这个回归只证明主机构建路径，不代表 Android 或 PW3 已经启动。
+主机原始失败、单线程复现、探针和本次回归日志位于私有工作目录 `work/android-port/build-share/dex2oat-host-debug/` 与 `logs/`。当前结果以当次构建退出状态和产物散列为准。这个回归只证明主机构建路径，不代表 Android 已在设备上启动。
 
 ## 主机 Java 打包过程
 

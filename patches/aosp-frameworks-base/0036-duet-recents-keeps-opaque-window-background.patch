@@ -29,7 +29,7 @@ scrim, is off on a low-RAM device.
 -            mMultiWindowBackgroundScrim.setCallback(null);
 -            window.setBackgroundDrawable(mBackgroundScrim);
 -        }
-+        // PW3: the window keeps the opaque white background of its theme (device overlay,
++        // duet: the window keeps the opaque white background of its theme (device overlay,
 +        // RecentsTheme.Wallpaper) instead of a scrim. The scrims are the wallpaper's colours at
 +        // 45 to 70 % (0 at first on the way in from home), meant to lie over the wallpaper,
 +        // which Recents no longer shows (frameworks/base 0034): over nothing, Recents was a

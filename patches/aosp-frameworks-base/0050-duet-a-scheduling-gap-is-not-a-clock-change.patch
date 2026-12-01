@@ -77,7 +77,7 @@ with the smallest worst-case error.
      long mRealTimeSnapshot;
      long mSystemTimeSnapshot;
 +    /**
-+     * PW3: how far apart the two readings that took the snapshot above were. The
++     * duet: how far apart the two readings that took the snapshot above were. The
 +     * wall clock was read somewhere inside that span, so the offset the snapshot
 +     * stands for is known only to within it, and checkAndGetTimeLocked() has to
 +     * carry that forward or it will read its own imprecision as a clock change.
@@ -103,7 +103,7 @@ with the smallest worst-case error.
       * This should be the only way to get the time from the system.
       */
      private long checkAndGetTimeLocked() {
-+        // PW3: the wall clock is read between these two readings of the monotonic
++        // duet: the wall clock is read between these two readings of the monotonic
 +        // one, so the offset between the two clocks is known only to within the
 +        // width of the pair -- and on this hardware a thread can be off the CPU
 +        // for seconds between two statements.
@@ -140,7 +140,7 @@ with the smallest worst-case error.
              mSystemTimeSnapshot = actualSystemTime;
 +            mRealTimeSnapshotSpread = afterRealtime - beforeRealtime;
 +        } else if (afterRealtime - beforeRealtime < mRealTimeSnapshotSpread) {
-+            // PW3: nothing changed, and this reading is tighter than the one the
++            // duet: nothing changed, and this reading is tighter than the one the
 +            // snapshot carries. Take it: the snapshot only ever narrows here, and
 +            // a wide one left in place would go on hiding changes that a narrow
 +            // one would show.

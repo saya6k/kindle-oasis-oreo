@@ -8,7 +8,7 @@ failed transmissions, and stops one attribute later:
   WificondControl: Invalid signal poll result from wificond
 
 so the framework still has "RSSI: -127, Link speed: -1Mbps". The 32-bit bit
-rate exists since Linux 3.8; before that (PW3: 3.0) cfg80211 reports the rate
+rate exists since Linux 3.8; before that (here: 3.0) cfg80211 reports the rate
 as NL80211_RATE_INFO_BITRATE, 16 bits, in the same unit of 100 kbit/s. That
 one is read when the 32-bit one is missing. These two and 0004's were the only
 attributes of the reply the 3.0 kernel does not send; signal strength and the

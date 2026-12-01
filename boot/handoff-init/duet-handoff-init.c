@@ -1,4 +1,4 @@
-/* PW3 handoff restore - runs once as the first process of the Android test
+/* Handoff restore - runs once as the first process of the Android test
  * initramfs, in place of the storage entry it then executes.
  *
  * Why: the test kernel is entered from inside the stock kernel's suspend path.

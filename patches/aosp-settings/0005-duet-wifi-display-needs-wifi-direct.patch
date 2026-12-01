@@ -2,7 +2,7 @@ From: Oasis 1 port
 Subject: [duet] Settings: ask for Wi-Fi Direct only where the device has it
 
 Whether to list "Cast" (Wi-Fi display) is decided by asking for the Wi-Fi
-Direct service. PW3's driver runs station mode only (frameworks/base 0001),
+Direct service. Wi-Fi runs in station mode only (frameworks/base 0001),
 so there is no such service, and in a system process (Settings runs as
 system) a missing service is logged as a wtf with its stack: three of them
 each time Settings opened its main page on the device (Test V40), each also
@@ -23,7 +23,7 @@ answers first, as for the Wi-Fi Direct entry itself (0003).
      }
  
      public static boolean isAvailable(Context context) {
-+        // PW3: ask for Wi-Fi Direct only where the device has it. Without the service,
++        // duet: ask for Wi-Fi Direct only where the device has it. Without the service,
 +        // getSystemService logs a wtf with its stack each time in a system process.
          return context.getSystemService(Context.DISPLAY_SERVICE) != null
 +                && context.getPackageManager().hasSystemFeature(

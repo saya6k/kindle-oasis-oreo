@@ -9,7 +9,7 @@
 +module_param(duet_keep_awake, bool, 0400);
 +MODULE_PARM_DESC(duet_keep_awake, "Explicit debug-only active USB PHY and retained clock reference");
  module_param(duet_diag, bool, 0400);
- MODULE_PARM_DESC(duet_diag, "Bounded PW3 USB software-state observations");
+ MODULE_PARM_DESC(duet_diag, "Bounded USB software-state observations");
  static struct delayed_work duet_diag_work;
 @@ -119,9 +123,10 @@
          speed = udc->gadget.speed;

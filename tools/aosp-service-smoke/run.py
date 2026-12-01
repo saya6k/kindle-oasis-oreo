@@ -2,7 +2,7 @@
 """Exercise actual Android security services in isolated QEMU.
 
 Uses actual service rc files, a synthetic boot rc and one VExpress device label. Does not boot
-SystemServer, UI, or exercise PW3 hardware. Writes only RAM in guest.
+SystemServer, UI, or exercise device hardware. Writes only RAM in guest.
 """
 import argparse
 import gzip

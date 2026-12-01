@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PW3: Files in the e-paper colours (readom:docs/design/eink-ui.md, rules 1 and 2). On the device
+<!-- Files in the e-paper colours (readom:docs/design/eink-ui.md, rules 1 and 2). On readom's device
      (Test V40) it had a Blue 700 toolbar the width of the screen with white text, over a grey
      241 page that the panel cannot tell from white. Now: white page and toolbar (styles.xml),
      and black where AOSP uses blue: the text and fill of the bottom buttons, the selected

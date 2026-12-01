@@ -34,7 +34,7 @@ ok
  
          if (volumeUuid == StorageManager.UUID_PRIVATE_INTERNAL) {
 -            return FileUtils.roundStorageSize(mStorage.getPrimaryStorageSize());
-+            // PW3: getPrimaryStorageSize() has already decided whether to
++            // duet: getPrimaryStorageSize() has already decided whether to
 +            // round. Where config_primaryStorageSizeExact is set it returns
 +            // /data and /system as they are, because internal storage here
 +            // is two image files on the Kindle's FAT volume and there is no

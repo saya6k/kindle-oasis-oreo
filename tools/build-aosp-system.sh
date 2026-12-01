@@ -32,7 +32,7 @@ duet_keys=${DUET_RELEASE_KEY_DIR:-}
 # First, because everything below reads through the chroot. Its bind mounts do
 # not survive a VM restart, and a chroot without them answers the key check with
 # "no releasekey.pk8 in /release-keys" -- which sends the reader after the keys,
-# which are where they always were (PW3 Android, 2026-10-28, one build lost to
+# which are where they always were (readom, 2026-10-28, one build lost to
 # it). The later check of the same mount point guarded only the builds that pass
 # no keys at all.
 mountpoint -q /srv/aosp-x86/src || {

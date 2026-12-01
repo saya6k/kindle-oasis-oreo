@@ -17,10 +17,10 @@ index 11ae048..762dbdf 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
 @@ -104,8 +104,12 @@
-         <!-- PW3: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
+         <!-- duet: RIDI PAPER PRO's reader settings (src/com/android/settings/ridi) are what
               the launcher and ACTION_SETTINGS open; these Android settings stay, reached from
               their "Android 설정" row. -->
-+        <!-- PW3: a task of their own. Sharing the Android settings' task put them on top of
++        <!-- duet: a task of their own. Sharing the Android settings' task put them on top of
 +             an Android settings screen left there (back then led to it), and the Android
 +             settings on top of them; their own task always opens at their first page, and
 +             "Android 설정" opens inside it, so that back comes back to them. -->

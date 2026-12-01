@@ -24,7 +24,7 @@ index 51abcca..f1f7a35 100644
    public <init>(...);
  }
  
-+# PW3: the same reason as the line above, for the sibling class. A drawable
++# duet: the same reason as the line above, for the sibling class. A drawable
 +# that only an XML resource names has no reference the shrinker can see;
 +# upstream got away without this one because wrapToAdaptiveIconDrawable()
 +# referenced it, and with LEGACY_ICON_TREATMENT off (0017) that method returns

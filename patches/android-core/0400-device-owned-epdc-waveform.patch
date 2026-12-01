@@ -453,7 +453,7 @@
  	tristate "E-Ink Panel Framebuffer"
  
 +config LAB126_ANDROID_EPDC
-+	bool "Strict device-owned waveform initialization for Android PW3"
++	bool "Strict device-owned waveform initialization for Android"
 +	depends on FB_MXC_EINK_PANEL && LAB126 && MACH_MX6SL_WARIO
 +	default n
 +	help
@@ -467,7 +467,7 @@
 --- /dev/null
 +++ b/drivers/video/mxc/mxc_epdc_fb_android.h
 @@ -0,0 +1,94 @@
-+/* Android PW3 policy. Included by mxc_epdc_fb.c after the Lab126 helpers. */
++/* Android policy. Included by mxc_epdc_fb.c after the Lab126 helpers. */
 +#ifdef CONFIG_LAB126_ANDROID_EPDC
 +static u64 android_wf_le64(const u8 *p)
 +{

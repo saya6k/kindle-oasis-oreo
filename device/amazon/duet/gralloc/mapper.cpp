@@ -40,7 +40,7 @@ static int gralloc_map(gralloc_module_t const* /*module*/,
         void** vaddr)
 {
     private_handle_t* hnd = (private_handle_t*)handle;
-    // All PW3 buffers are ashmem. Never trust a transported virtual address or
+    // All buffers here are ashmem. Never trust a transported virtual address or
     // a claimed length larger than its backing object (which would SIGBUS).
     if (private_handle_t::validate(handle) < 0)
         return -EINVAL;

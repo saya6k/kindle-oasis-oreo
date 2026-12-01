@@ -3,7 +3,7 @@ Subject: [PATCH] brcmfmac: power the Wi-Fi slot on Lab126 Wario boards
 
 The Wario board files keep the SDIO slot of the BCM4343W unpowered and export
 wifi_card_enable()/wifi_card_disable() for the Wi-Fi driver to call; the stock
-dhd.ko and the PW3's ath6kl_sdio both do, at load and at unload. brcmfmac knows
+dhd.ko does, at load and at unload. brcmfmac knows
 nothing of it, so without this the chip never appears on the bus. Only built
 where the kernel is configured for that machine.
 

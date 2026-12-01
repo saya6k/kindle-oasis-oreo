@@ -34,14 +34,14 @@
 +#ifdef DUET_USB_ONLY_ADBD
 +    // The opt-in boot flag and effective authentication must survive service restarts.
 +    if (android::base::GetProperty("ro.boot.duet.adb", "") != "1" || !auth_required) {
-+        LOG(ERROR) << "PW3 USB ADB requires explicit boot opt-in and authentication";
++        LOG(ERROR) << "USB ADB requires explicit boot opt-in and authentication";
 +        return 1;
 +    }
 +    // Check under adbd's final UID and SELinux context, not init's root context.
 +    // No descriptors are written here. Closing resets the empty FunctionFS state.
 +    const int probe_fd = adb_open(USB_FFS_ADB_EP0, O_RDWR | O_CLOEXEC);
 +    if (probe_fd < 0) {
-+        PLOG(ERROR) << "PW3 USB ADB cannot open FunctionFS ep0";
++        PLOG(ERROR) << "USB ADB cannot open FunctionFS ep0";
 +        return 1;
 +    }
 +    adb_close(probe_fd);
@@ -66,7 +66,7 @@
  
  LOCAL_CFLAGS += -DALLOW_ADBD_NO_AUTH=$(if $(filter userdebug eng,$(TARGET_BUILD_VARIANT)),1,0)
 +
-+# PW3's legacy FunctionFS gadget is the only authorized ADB transport.
++# The Kindle's legacy FunctionFS gadget is the only authorized ADB transport.
 +ifeq ($(BOARD_DUET_USB_ONLY_ADBD),true)
 +LOCAL_CFLAGS += -DDUET_USB_ONLY_ADBD
 +endif

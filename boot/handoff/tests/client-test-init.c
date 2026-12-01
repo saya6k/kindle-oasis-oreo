@@ -32,7 +32,7 @@ static void run_case(unsigned number,const char *fault,int wrapper) {
  if(!wrapper)CHECK(mkdir(out,0700)==0);
  pid_t child=fork();CHECK(child>=0);
  if(!child) {
-  if(wrapper)execl("/bin/sh","/bin/sh","/mnt/us/documents/PW3-First-Kernel.sh",out,(char*)NULL);
+  if(wrapper)execl("/bin/sh","/bin/sh","/mnt/us/documents/DUET-First-Kernel.sh",out,(char*)NULL);
   else {
    snprintf(path,sizeof(path),"%s/helper.log",out);int log=open(path,O_WRONLY|O_CREAT|O_EXCL,0600);
    if(log<0||dup2(log,1)<0||dup2(log,2)<0) _exit(126);
@@ -65,6 +65,6 @@ int main(void) {
  for(int i=0;i<100&&access("/dev/mmcblk0",F_OK);i++)usleep(20000);
  CHECK(access("/dev/mmcblk0",F_OK)==0);
  CHECK(mount("/dev/mmcblk0","/mnt/us","vfat",MS_NOSUID|MS_NODEV|MS_NOEXEC,"umask=0077")==0);
- CHECK(mkdir("/mnt/us/documents",0700)==0);copy_file("/launcher.sh","/mnt/us/documents/PW3-First-Kernel.sh");
+ CHECK(mkdir("/mnt/us/documents",0700)==0);copy_file("/launcher.sh","/mnt/us/documents/DUET-First-Kernel.sh");
  run_case(10,NULL,1);CHECK(umount("/mnt/us")==0);finish(1);return 1;
 }

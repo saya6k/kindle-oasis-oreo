@@ -99,8 +99,8 @@ struct power_module HAL_MODULE_INFO_SYM = {
         .module_api_version = POWER_MODULE_API_VERSION_0_2,
         .hal_api_version = HARDWARE_HAL_API_VERSION,
         .id = POWER_HARDWARE_MODULE_ID,
-        .name = "PW3 EPDC and frontlight power",
-        .author = "PW3 local port project",
+        .name = "EPDC and frontlight power",
+        .author = "Oasis 1 local port project",
     },
     .init = initialize, .setInteractive = interactive, .powerHint = hint,
 };

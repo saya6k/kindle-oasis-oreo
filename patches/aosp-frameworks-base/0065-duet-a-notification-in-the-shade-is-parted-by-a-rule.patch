@@ -94,9 +94,9 @@ state, and an answer that changes every time a notification arrives or leaves.
  import android.graphics.drawable.ColorDrawable;
 @@ -164,6 +166,15 @@
      private NotificationMenuRowPlugin mMenuRow;
-     // PW3: the cross at the row's top right; see status_bar_notification_row.xml.
+     // duet: the cross at the row's top right; see status_bar_notification_row.xml.
      private View mDismissButton;
-+    // PW3: the edge this row draws for itself. SystemUI is drawn in software,
++    // duet: the edge this row draws for itself. SystemUI is drawn in software,
 +    // where no elevation shadow is drawn, so a white row on a white shade has
 +    // no edge of its own (rule 3 of readom:docs/design/eink-ui.md). It is drawn here
 +    // and not in the row's background (NotificationBackgroundView, where 0059
@@ -112,7 +112,7 @@ state, and an answer that changes every time a notification arrives or leaves.
                  res.getBoolean(R.bool.config_enableNonGroupedNotificationExpand);
          mShowGroupBackgroundWhenExpanded =
                  res.getBoolean(R.bool.config_showGroupNotificationBgWhenExpanded);
-+        // PW3: read here, with the rest, so that they follow a density change.
++        // duet: read here, with the rest, so that they follow a density change.
 +        mEdge.setStyle(Paint.Style.STROKE);
 +        mEdge.setColor(getContext().getColor(R.color.duet_outline));
 +        // Whole pixels: a fractional width is drawn as a pair of grey edges.
@@ -125,7 +125,7 @@ state, and an answer that changes every time a notification arrives or leaves.
          mLayoutListener = null;
      }
  
-+    // PW3: after the children, so that nothing the notification's own content
++    // duet: after the children, so that nothing the notification's own content
 +    // paints can cover the edge. Two shapes, because rule 3 is about two
 +    // different things: a heads-up notification floats over whatever the reader
 +    // was looking at, and keeps the outline on all four sides that 0059 gave
@@ -176,7 +176,7 @@ state, and an answer that changes every time a notification arrives or leaves.
      private int mActualHeight;
      private int mClipBottomAmount;
      private int mTintColor;
--    // PW3: what separates one notification from the next in AOSP is the
+-    // duet: what separates one notification from the next in AOSP is the
 -    // elevation shadow each row casts on the one below, and this SystemUI is
 -    // drawn in software, where no shadow is drawn at all (FakeShadowView only
 -    // sets translationZ). White rows on a white shade then have no edge.
@@ -204,7 +204,7 @@ state, and an answer that changes every time a notification arrives or leaves.
          if (drawable != null && bottom > mClipTopAmount) {
              drawable.setBounds(0, mClipTopAmount, getWidth(), bottom);
              drawable.draw(canvas);
--            // PW3: the outline, on the same rectangle, inset by half its width
+-            // duet: the outline, on the same rectangle, inset by half its width
 -            // so that it is drawn inside the row and not across its neighbour.
 -            final float inset = mOutline.getStrokeWidth() / 2f;
 -            canvas.drawRoundRect(inset, mClipTopAmount + inset, getWidth() - inset,
@@ -216,7 +216,7 @@ state, and an answer that changes every time a notification arrives or leaves.
  
      public void setDrawableAlpha(int drawableAlpha) {
          mBackground.setAlpha(drawableAlpha);
--        // PW3: the outline is drawn beside the drawable, not inside it, so it
+-        // duet: the outline is drawn beside the drawable, not inside it, so it
 -        // has to be told. Without this a row that fades its background --
 -        // ActivatableNotificationView does that for a row which cannot be
 -        // dimmed while the shade is dimming -- would keep a solid black frame
@@ -231,7 +231,7 @@ state, and an answer that changes every time a notification arrives or leaves.
      <dimen name="z_distance_between_notifications">0.5dp</dimen>
  
      <!-- The height of the divider between the individual notifications. -->
--    <!-- PW3: 0.5dp is one pixel here, and the rows it separates are now outlined,
+-    <!-- duet: 0.5dp is one pixel here, and the rows it separates are now outlined,
 -         so two outlines would meet in a single thick line. 4dp of the shade behind
 -         them reads as the gap it is. This is the space between rows, which
 -         StackScrollAlgorithm and NotificationShelf also use; the line drawn inside
@@ -245,7 +245,7 @@ state, and an answer that changes every time a notification arrives or leaves.
  
      <!-- The height of the divider between the individual notifications in a notification
           group. -->
--    <!-- PW3: this one is painted, in notification_divider_color, between the
+-    <!-- duet: this one is painted, in notification_divider_color, between the
 -         children of a group, and it followed the space between rows above. It
 -         keeps the height it had. -->
 -    <dimen name="notification_children_container_divider_height">0.5dp</dimen>

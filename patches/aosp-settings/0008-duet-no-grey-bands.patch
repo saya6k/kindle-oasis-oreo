@@ -38,7 +38,7 @@ res/values/duet_eink.xml, so the two are defined once.
  
      <style name="Theme.ActionBar" parent="@android:style/Widget.Material.ActionBar.Solid">
          <item name="android:contentInsetStart">@dimen/actionbar_contentInsetStart</item>
-+        <!-- PW3: white with the rule that marks its lower edge, in place of
++        <!-- duet: white with the rule that marks its lower edge, in place of
 +             Material's grey 100 (readom:docs/design/eink-ui.md rules 1 and 3). -->
 +        <item name="android:background">@drawable/duet_bottom_rule</item>
      </style>
@@ -59,7 +59,7 @@ res/values/duet_eink.xml, so the two are defined once.
 +++ b/res/drawable/duet_bottom_rule.xml
 @@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: a band of the page's own white, with the rule that marks its lower
++<!-- duet: a band of the page's own white, with the rule that marks its lower
 +     edge (readom:docs/design/eink-ui.md). Material sets such a band apart with a grey
 +     one panel level from white, which rule 1 names as a colour that cannot mark
 +     a region here; rule 3 marks it with the outline instead. The values are the

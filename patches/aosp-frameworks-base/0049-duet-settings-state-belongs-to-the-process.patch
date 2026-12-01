@@ -40,12 +40,12 @@ would put this change in the 113 places that use them and bury it.
  import java.util.Set;
 @@ -262,35 +260,42 @@
  
-     // PW3: the system process can construct this provider twice. ActivityThread
+     // duet: the system process can construct this provider twice. ActivityThread
      // creates an instance for the first thread that asks for "settings" and
 -    // another one in installSystemProviders(); it keeps one of them, but both
 -    // have run onCreate(). Each used to own a separate copy of the settings in
 -    // memory, and the "settings" service (cmd settings) could belong to the one
--    // nobody else reads. Seen on PW3 Test V29: values written by cmd settings
+-    // nobody else reads. Seen in readom's Test V29: values written by cmd settings
 -    // never reached PowerManager. Every further instance now shares the lock
 -    // and state of the first.
 -    private static final Object sInstanceLock = new Object();
@@ -111,7 +111,7 @@ would put this change in the 113 places that use them and bury it.
 -            }
 -        }
 -        // The stack shows which caller constructed the instance.
--        Slog.i(LOG_TAG, "PW3: onCreate " + (first == null ? "first" : "additional") + " instance on thread "
+-        Slog.i(LOG_TAG, "duet: onCreate " + (first == null ? "first" : "additional") + " instance on thread "
 -                + Thread.currentThread().getName(), new Throwable());
 -        if (first != null) {
 -            boolean ready = false;
@@ -130,18 +130,18 @@ would put this change in the 113 places that use them and bury it.
 -                    mSettingsRegistry = first.mSettingsRegistry;
 -                }
 -                // Receivers and the "settings" service belong to the first instance.
-+        // PW3: see mLock. The instance that gets here first builds what the
++        // duet: see mLock. The instance that gets here first builds what the
 +        // process has one of; one that finds it built shares it and adds
 +        // nothing of its own, because the receivers and the "settings" service
 +        // belong with the state and there is one of those too.
 +        synchronized (mLock) {
 +            if (sStateBuilt) {
-+                Slog.i(LOG_TAG, "PW3: another instance on " + Thread.currentThread().getName()
++                Slog.i(LOG_TAG, "duet: another instance on " + Thread.currentThread().getName()
 +                        + "; it shares the settings state the first one built");
                  return true;
              }
 -            // Never block the caller forever: fall back to a separate state, as before.
--            Slog.e(LOG_TAG, "PW3: first instance not ready after " + FIRST_INSTANCE_WAIT_SECONDS
+-            Slog.e(LOG_TAG, "duet: first instance not ready after " + FIRST_INSTANCE_WAIT_SECONDS
 -                    + " s; this instance keeps a separate settings state");
 -        }
 -        synchronized (mLock) {

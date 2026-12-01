@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Times the CPU work the composer and the framebuffer device do for one frame
-// of the PW3 panel, using their own code on synthetic layers. Prints
+// of the panel, using their own code on synthetic layers. Prints
 // milliseconds (best and median of nine runs); it touches no display hardware.
 #include "bench.h"
 #include "LumaCompose.h"
@@ -9,7 +9,7 @@
 
 int main() {
     using namespace bench;
-    printf("PW3 display CPU cost, %dx%d (layer stride %d)\n", W, H, S);
+    printf("Display CPU cost, %dx%d (layer stride %d)\n", W, H, S);
     const size_t bytes = size_t(S) * H * 4;
     // An opaque page with text-like rows, a window that is transparent except
     // for opaque blocks, and one whose every pixel is translucent.

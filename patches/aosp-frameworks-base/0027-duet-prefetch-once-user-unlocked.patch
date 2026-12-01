@@ -21,7 +21,7 @@ finds nothing to read says so in the log.
 -        if (phase == SystemService.PHASE_BOOT_COMPLETED
 +        // Once the system user is unlocked. Boot completes before that, while its recent tasks
 +        // are not loaded yet and home is Settings' FallbackHome: at PHASE_BOOT_COMPLETED
-+        // nothing was found to read (PW3 Test V40).
++        // nothing was found to read (readom's Test V40).
 +        if (phase == SystemService.PHASE_SYSTEM_SERVICES_READY
                  && SystemProperties.getBoolean(PREFETCH_RECENT_APP_PROPERTY, false)) {
 -            // Its own thread: the reads take seconds and must not hold up the pinner handler.

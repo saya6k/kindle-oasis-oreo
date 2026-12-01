@@ -27,7 +27,7 @@ index 0000000..6510bd1
 +++ b/res/drawable/duet_ic_browser.xml
 @@ -0,0 +1,12 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the browser's icon, Material's "public" globe (Apache-2.0), black for the
++<!-- duet: the browser's icon, Material's "public" globe (Apache-2.0), black for the
 +     E Ink panel; AOSP Browser2's own ic_launcher.png is the generic Android one. -->
 +<vector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:width="48dp"

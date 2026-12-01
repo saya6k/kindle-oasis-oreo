@@ -52,7 +52,7 @@ diff --git a/src/com/android/launcher3/model/AddWorkspaceItemsTask.java b/src/co
          int screenCount = workspaceScreens.size();
          // First check the preferred screen.
 -        int preferredScreenIndex = workspaceScreens.isEmpty() ? 0 : 1;
-+        /* PW3: the first screen, where AOSP prefers the second.
++        /* duet: the first screen, where AOSP prefers the second.
 +         *
 +         * AOSP keeps an install off screen 0 because a phone has several
 +         * screens and screen 0 is the one the search box and the widgets are
@@ -103,7 +103,7 @@ diff --git a/src/com/android/launcher3/model/AddWorkspaceItemsTask.java b/src/co
  
          GridOccupancy occupied = new GridOccupancy(profile.numColumns, profile.numRows);
 +        if (screenId == Workspace.FIRST_SCREEN_ID) {
-+            /* PW3: row 0 of the first screen is the search box, which is not an
++            /* duet: row 0 of the first screen is the search box, which is not an
 +             * item of the model and so not in occupiedPos. LoaderCursor marks
 +             * the same row when it reads the workspace, so an application
 +             * written into the cell behind the box is dropped by the next load

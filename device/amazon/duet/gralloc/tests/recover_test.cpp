@@ -330,6 +330,6 @@ int main() {
         printf("%d check(s) failed\n", failures);
         return 1;
     }
-    printf("PW3 recover test: every check passed\n");
+    printf("recover test: every check passed\n");
     return 0;
 }

@@ -10,7 +10,7 @@ Wi-Fi icons show an empty fan - and logs every three seconds
 
 NetlinkUtils::GetStationInfo() gives up on the whole reply when the count of
 failed transmissions is missing. cfg80211 reports that count since Linux 3.2;
-the PW3 kernel is 3.0. Signal strength, bit rate and the count of sent packets
+the kernel here is 3.0. Signal strength, bit rate and the count of sent packets
 are in the reply. A missing count is taken as none failed.
 
 --- a/net/netlink_utils.cpp

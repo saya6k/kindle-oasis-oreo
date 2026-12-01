@@ -21,7 +21,7 @@ the first time this branch has been watched for longer than a few seconds:
 
 Then the frozen process was force-stopped, and:
 
-    PW3: letting go of 1 held screen(s): an application drew
+    duet: letting go of 1 held screen(s): an application drew
     launcher3: mViewVisibility=0x8  isReadyForDisplay()=false  isOnScreen=false
     on screen: NavigationBar, StatusBar, ImageWallpaper -- and nothing else
     mResumedActivity: ActivityRecord{... com.android.launcher3/.Launcher}
@@ -111,7 +111,7 @@ Not run on the device yet when this patch was written.
 +            }
 +        }
 +        if (!holding) {
-+            Slog.i(TAG, "PW3: nothing left to hold; dropping "
++            Slog.i(TAG, "duet: nothing left to hold; dropping "
 +                    + mService.mHeldOverClosingApps.size() + " record(s)");
 +            for (int i = mService.mHeldOverClosingApps.size() - 1; i >= 0; i--) {
 +                mService.mHeldOverClosingApps.valueAt(i).mAppAnimator.setNullAnimation();
@@ -127,7 +127,7 @@ Not run on the device yet when this patch was written.
 @@ -646,13 +686,27 @@
              drawn |= here;
          }
-         Slog.i(TAG, "PW3: letting go of " + mService.mHeldOverClosingApps.size()
+         Slog.i(TAG, "duet: letting go of " + mService.mHeldOverClosingApps.size()
 -                + " held screen(s): " + (drawn ? "an application drew" : "they all went away"));
 +                + " held screen(s): " + (drawn ? "an application has a picture on screen"
 +                                               : "they all went away"));

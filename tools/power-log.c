@@ -14,7 +14,7 @@
  * ms is CLOCK_MONOTONIC since start; busy_permille is the CPU's non-idle share
  * since the previous line (/proc/stat). At the end the governor, io_is_busy and
  * frontlight found at start are put back. Only the max77696 fuel gauge and
- * backlight of the PW3 are read and written.
+ * backlight of the device are read and written.
  * Run as root, with the cable out for the numbers to mean anything.
  *
  * The phases of a power_profile.xml measurement are in

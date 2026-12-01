@@ -20,7 +20,7 @@ index 5fd88af..d575b18 100644
          mContext.sendBroadcastAsUser(errorIntent, UserHandle.CURRENT);
      }
  
-+    // PW3: both page keys held at once repaint the whole E Ink panel with GC16
++    // duet: both page keys held at once repaint the whole E Ink panel with GC16
 +    // (gralloc/framebuffer.cpp waits on debug.duet.epdc.refresh). The key that
 +    // completes the chord is kept from the application, down to its release; the
 +    // first one has already turned a page and its release still goes through.

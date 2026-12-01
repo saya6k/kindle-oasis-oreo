@@ -119,7 +119,7 @@ AOSP gave it.
          android:layout_width="match_parent"
          android:layout_height="wrap_content" />
  
-+    <!-- PW3: AOSP inflates this button into every row and refers to it from
++    <!-- duet: AOSP inflates this button into every row and refers to it from
 +         nowhere (no R.id.veto in SystemUI 8.1); a height of zero and a margin of
 +         -80dp keep it out of sight. It is what dismisses a notification here.
 +         Swiping cannot be made to work on this panel: measured on V86, 700 px in
@@ -154,7 +154,7 @@ AOSP gave it.
      private boolean mIsSummaryWithChildren;
      private NotificationChildrenContainer mChildrenContainer;
      private NotificationMenuRowPlugin mMenuRow;
-+    // PW3: the cross at the row's top right; see status_bar_notification_row.xml.
++    // duet: the cross at the row's top right; see status_bar_notification_row.xml.
 +    private View mDismissButton;
      private ViewStub mGutsStub;
      private boolean mIsSystemChildExpanded;
@@ -172,7 +172,7 @@ AOSP gave it.
      }
  
 +    /**
-+     * PW3: the cross is shown only for a notification this row may remove --
++     * duet: the cross is shown only for a notification this row may remove --
 +     * an ongoing one (the USB and adb notices on this device) may not, and
 +     * AOSP answers that in canViewBeDismissed().
 +     */
@@ -189,7 +189,7 @@ AOSP gave it.
          super.onFinishInflate();
          mPublicLayout = (NotificationContentView) findViewById(R.id.expandedPublic);
          mPrivateLayout = (NotificationContentView) findViewById(R.id.expanded);
-+        // PW3: performDismiss() is the path StatusBar.bindRow() gives every row
++        // duet: performDismiss() is the path StatusBar.bindRow() gives every row
 +        // (setOnDismissRunnable -> performRemoveNotification), the same one the
 +        // shade's own "clear all" ends in, so the button adds no way out of its
 +        // own. It stays gone until onNotificationUpdated() finds the row
@@ -223,7 +223,7 @@ AOSP gave it.
          mPrivateLayout.updateExpandButtons(isExpandable());
          updateChildrenHeaderAppearance();
          updateChildrenVisibility();
-+        // PW3: a group is clearable only while every one of its children
++        // duet: a group is clearable only while every one of its children
 +        // is (isClearable), and isClearable() reads the
 +        // mIsSummaryWithChildren this method has just reassigned. So the
 +        // cross is updated here, at the end, from the count the row has
@@ -236,7 +236,7 @@ AOSP gave it.
              long duration) {
          boolean oldShowingPublic = mShowingPublic;
          mShowingPublic = mSensitive && hideSensitive;
-+        // PW3: canViewBeDismissed() reads mShowingPublic, so the cross
++        // duet: canViewBeDismissed() reads mShowingPublic, so the cross
 +        // follows the row between its public and private faces.
 +        updateDismissButton();
          if (mShowingPublicInitialized && mShowingPublic == oldShowingPublic) {
@@ -252,7 +252,7 @@ AOSP gave it.
 -                        mDragging = true;
 -                        mInitialTouchPos = getPos(ev);
 -                        mTranslation = getTranslation(mCurrView);
-+                        // PW3: no drag begins. A notification is dismissed by the
++                        // duet: no drag begins. A notification is dismissed by the
 +                        // cross at its top right (status_bar_notification_row.xml);
 +                        // measured on V86, the same swipe took the row away at
 +                        // 400 ms and did not at 600 or 900 ms, and a gesture that
@@ -275,7 +275,7 @@ AOSP gave it.
 +++ b/packages/SystemUI/res/drawable/duet_notification_dismiss.xml
 @@ -0,0 +1,9 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the cross SystemUI already carries, inside the 56dp target rule 7
++<!-- duet: the cross SystemUI already carries, inside the 56dp target rule 7
 +     of readom:docs/design/eink-ui.md asks for at the edge of the screen. The inset
 +     leaves the glyph at the 24dp it is drawn for; stretching it to the whole
 +     target would put a large black mark on a page that is mostly white

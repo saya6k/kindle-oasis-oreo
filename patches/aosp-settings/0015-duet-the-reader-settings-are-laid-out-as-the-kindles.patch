@@ -41,7 +41,7 @@ index 9a4d22f..362146c 100644
          android:orientation="vertical">
  
 -        <!-- Stock PanelTitleView: 48dp, white, 40dp icon and 18sp title. -->
-+        <!-- PW3: the Kindle settings' title bar: a back arrow below the first list,
++        <!-- duet: the Kindle settings' title bar: a back arrow below the first list,
 +             the title of the list, and a rule under them. -->
          <LinearLayout
              android:layout_width="match_parent"
@@ -392,7 +392,7 @@ index 69e0154..af23003 100644
 +                        item(null, 0, "개발자 옵션",
                                  "USB 디버깅",
                                  () -> openDetail(RidiDetailSettingsActivity.MODE_DEVELOPER)),
-                         // PW3: what these pages leave out is still in the Android settings,
+                         // duet: what these pages leave out is still in the Android settings,
                          // which no longer have a launcher entry of their own.
 -                        item(R.drawable.ridi_icon_applications, "Android 설정",
 +                        item(null, 0, "Android 설정",

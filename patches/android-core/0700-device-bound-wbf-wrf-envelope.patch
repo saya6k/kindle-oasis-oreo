@@ -98,7 +98,7 @@
 --- a/drivers/video/mxc/mxc_epdc_fb_android.h
 +++ b/drivers/video/mxc/mxc_epdc_fb_android.h
 @@ -1,5 +1,20 @@
--/* Android PW3 policy. Included by mxc_epdc_fb.c after the Lab126 helpers. */
+-/* Android policy. Included by mxc_epdc_fb.c after the Lab126 helpers. */
 +/* Private WBF/WRF envelope. CRCs detect corruption; they are not signatures. */
  #ifdef CONFIG_LAB126_ANDROID_EPDC
 +#define ANDROID_WF_ENVELOPE_SIZE 64

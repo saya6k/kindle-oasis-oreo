@@ -34,7 +34,7 @@ Not run on the device yet when this patch was written.
          private void updateToInflatedErrorMesage() {
 -            update(mEnv.getContext().getResources().getText(R.string.query_error), null,
 -                    mEnv.getContext().getDrawable(R.drawable.hourglass));
-+            // PW3: no artwork. See InflateMessageDocumentHolder.
++            // duet: no artwork. See InflateMessageDocumentHolder.
 +            update(mEnv.getContext().getResources().getText(R.string.query_error), null, null);
          }
  
@@ -71,7 +71,7 @@ Not run on the device yet when this patch was written.
      public void bind(Cursor cursor, String modelId) {
          mMsgView.setText(mMessage.getMessageString());
 -        mImageView.setImageDrawable(mMessage.getIcon());
-+        // PW3: a message with no artwork leaves no empty view behind. The three
++        // duet: a message with no artwork leaves no empty view behind. The three
 +        // messages this holder shows now pass none, because what they used to
 +        // draw was `cabinet` and `hourglass`: VectorDrawables whose fifteen
 +        // fills are all #EFEFEE, #EAEAEA, #CFCFCE, #BDBDBD and one pink, which
@@ -94,7 +94,7 @@ Not run on the device yet when this patch was written.
              android:adjustViewBounds="true"
              android:contentDescription="@null"/>
  
-+        <!-- PW3: centred rather than pinned to the bottom. The artwork above it
++        <!-- duet: centred rather than pinned to the bottom. The artwork above it
 +             is gone (InflateMessageDocumentHolder), and a line of text sitting
 +             at the foot of an otherwise empty screen reads as a mistake. With
 +             an artwork present it still sits above this, so the two cases both

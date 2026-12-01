@@ -4,7 +4,7 @@
 
 测试使用有大小上限的 RAM 数据目录和只读 system。简化的测试 rc 包含产品主 rc 原本已有的 `setrlimit 13 40 40`，避免因遗漏正常启动条件而引入额外权限要求。服务配置文件的内容必须与导出镜像的文件清单匹配。
 
-成功条件是实际 Zygote 日志报告 `Accepting command socket connections`，进程继续运行两秒，SELinux 保持 enforcing、没有检测到崩溃、虚拟机正常关机且原镜像散列不变。结果不覆盖 APK 派生、SystemServer、桌面、PW3 硬件或阅读性能。
+成功条件是实际 Zygote 日志报告 `Accepting command socket connections`，进程继续运行两秒，SELinux 保持 enforcing、没有检测到崩溃、虚拟机正常关机且原镜像散列不变。结果不覆盖 APK 派生、SystemServer、桌面、设备硬件或阅读性能。
 
 ```sh
 python3 /mnt/port/tools/aosp-zygote-smoke/run.py \

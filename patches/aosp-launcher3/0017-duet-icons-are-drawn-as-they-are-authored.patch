@@ -45,13 +45,13 @@ diff --git a/src/com/android/launcher3/config/BaseFlags.java b/src/com/android/l
      public static final boolean LIGHT_STATUS_BAR = false;
      // When enabled, icons not supporting {@link AdaptiveIconDrawable} will be wrapped in {@link FixedScaleDrawable}.
 -    public static final boolean LEGACY_ICON_TREATMENT = true;
-+    // PW3: off. Wrapping puts a white tile under an icon and shrinks it into the
++    // duet: off. Wrapping puts a white tile under an icon and shrinks it into the
 +    // adaptive safe zone, which no legacy shortcut ever gets, so the home
 +    // screen's four entries could not be drawn as one set.
 +    public static final boolean LEGACY_ICON_TREATMENT = false;
      // When enabled, adaptive icons would have shadows baked when being stored to icon cache.
 -    public static final boolean ADAPTIVE_ICON_SHADOW = true;
-+    // PW3: off. The shadow is a blur baked under every icon; on this panel it is
++    // duet: off. The shadow is a blur baked under every icon; on this panel it is
 +    // dithered grey (readom:docs/design/eink-ui.md rule 3) and it costs a blur per icon
 +    // on a single core.
 +    public static final boolean ADAPTIVE_ICON_SHADOW = false;

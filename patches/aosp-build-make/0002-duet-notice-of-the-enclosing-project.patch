@@ -4,8 +4,8 @@ Subject: [duet] Notice files: the nearest one above a module that has none
 The image's legal notices (/system/etc/NOTICE.html.gz, Settings > About >
 Legal information) list a module only if its own directory holds a NOTICE
 file. Most modules sit below the directory that does, the project's: in the
-PW3 image (Test V38) SurfaceFlinger, installd, the HIDL services, the
-SwiftShader libraries and every PW3 module were missing, 878 installed files
+image of readom's Test V38, SurfaceFlinger, installd, the HIDL services, the
+SwiftShader libraries and every module of the port were missing, 878 installed files
 in all.
 
 A module without a NOTICE of its own now takes the nearest NOTICE in a

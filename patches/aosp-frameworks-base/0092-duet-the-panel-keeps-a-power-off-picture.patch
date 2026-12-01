@@ -36,7 +36,7 @@ diff --git a/services/core/java/com/android/server/power/ShutdownThread.java b/s
              sIsStarted = true;
          }
 +
-+        // PW3: the panel is about to show its power-off picture (EPDC framebuffer,
++        // duet: the panel is about to show its power-off picture (EPDC framebuffer,
 +        // shutdownLoop), before the dialog below would be drawn over the page.
 +        if (!mReboot) markShutdownPicture();
  
@@ -49,7 +49,7 @@ diff --git a/services/core/java/com/android/server/power/ShutdownThread.java b/s
 +    }
 +
 +    /**
-+     * PW3: tells the EPDC framebuffer which picture the e-ink panel keeps once the
++     * duet: tells the EPDC framebuffer which picture the e-ink panel keeps once the
 +     * power is off: "battery" when the battery is empty and nothing charges it,
 +     * "off" otherwise. Only a product that defines debug.duet.epdc.shutdown (the
 +     * Oasis 1 test image) has the pictures.

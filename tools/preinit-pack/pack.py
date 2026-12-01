@@ -55,7 +55,7 @@ def ext4_info(path: Path) -> dict:
     incompat=struct.unpack_from('<I',s,0x60)[0]; ro=struct.unpack_from('<I',s,0x64)[0]
     orphan=struct.unpack_from('<I',s,0xe8)[0]
     require(state==1 and not (incompat & 4) and orphan==0, 'ext4 is not clean; repairs are prohibited')
-    require(log<=2 and not incompat & ~0x2d2 and not ro & ~0x7f, 'ext4 features exceed the reviewed PW3 3.0.35 subset')
+    require(log<=2 and not incompat & ~0x2d2 and not ro & ~0x7f, 'ext4 features exceed the reviewed Lab126 3.0.35 subset')
     block_size=1024 << log; count=struct.unpack_from('<I',s,4)[0]
     if incompat & 0x80: count |= struct.unpack_from('<I',s,0x150)[0] << 32
     require(count>0 and count*block_size==size, 'ext4 block count does not equal fixed raw file size')
@@ -234,7 +234,7 @@ def verify_ramdisk(entries: list[Entry]) -> dict:
             key,value=line.split('=',1);props.setdefault(key.strip(),[]).append(value.strip())
     for key in ['ro.secure','ro.adb.secure']:require(props.get(key)==['1'],f'ramdisk must contain exactly one {key}=1')
     require(b'on property:sys.duet.storage_ready=1' in files['init.duet-main.rc'].data and
-            b'duet-verify-storage' in files['init.duet-main.rc'].data,'PW3 storage gate missing from built main rc')
+            b'duet-verify-storage' in files['init.duet-main.rc'].data,'storage gate missing from built main rc')
     require(struct.unpack_from('<I',files['sepolicy'].data)[0]==0xf97cff8c,'built SELinux policy magic missing')
     verify_ramdisk_fstab(entries)
     require('duet-preinit.conf' not in files,'ramdisk already contains bundle-specific pre-init configuration; refusing ambiguous replacement')

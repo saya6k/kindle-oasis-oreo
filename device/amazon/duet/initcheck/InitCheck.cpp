@@ -260,7 +260,7 @@ bool CheckStorage() {
      // chose, on 2026-10-29; the whole cmdline is still pinned by its sha256
      // (preinit/TestFileInit.h).
     if (android::base::GetProperty("ro.boot.hardware", "") != "duet")
-        return Fail("missing explicit PW3 storage profile");
+        return Fail("missing explicit duet storage profile");
     Mount m;
     struct statvfs fs {};
     if (!ReadMount("/proc", &m) || m.type != "proc" ||

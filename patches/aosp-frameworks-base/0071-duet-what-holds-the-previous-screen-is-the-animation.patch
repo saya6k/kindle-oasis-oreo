@@ -6,7 +6,7 @@ Patches 0069 and 0070 were both run on the device (2026-11-03,
 eng.builde.20261103.024249) and the screen was still black. This time the log
 0070 added said what was happening, which is what it was for:
 
-    PW3: the deadline passed with nothing to show; keeping 1 screen(s)
+    duet: the deadline passed with nothing to show; keeping 1 screen(s)
          until 1 application(s) draw
 
 So the hold was taken, `dumpsys window windows` showed the launcher in

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Collect the source of every copyleft file in an exported PW3 system image, for a release.
+"""Collect the source of every copyleft file in an exported system image, for a release.
 
 A release that hands out the image has to hand out, beside it, the complete source of each
 file under the GPL or LGPL (GPL-2.0 section 3, LGPL-2.1 section 6, GPL-3.0 section 6), and

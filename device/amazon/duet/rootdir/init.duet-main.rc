@@ -302,7 +302,7 @@ on property:sys.duet.storage_ready=1
 on property:sys.duet.hardware_ready=1 && property:sys.duet.framework_started=0
     setprop sys.duet.framework_started 1
     # Both explicit data profiles publish this standard event after validation.
-    # Start installd and the other main services only after both PW3 gates.
+    # Start installd and the other main services only after both gates.
     trigger nonencrypted
     trigger zygote-start
     trigger load_persist_props_action

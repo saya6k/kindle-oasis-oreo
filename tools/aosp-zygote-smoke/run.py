@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check actual Zygote preloading and command-loop readiness in isolated QEMU.
 
-Uses a synthetic init rc and one VExpress block-device label. Does not start SystemServer, fork an application, or exercise PW3 hardware. Writes only RAM in guest.
+Uses a synthetic init rc and one VExpress block-device label. Does not start SystemServer, fork an application, or exercise device hardware. Writes only RAM in guest.
 """
 import argparse
 import gzip

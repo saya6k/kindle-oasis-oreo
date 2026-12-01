@@ -1,4 +1,4 @@
-# Include from this PW3 device's BoardConfig.mk after applying both AOSP patches.
+# Include from the device's BoardConfig.mk after applying both AOSP patches.
 BOARD_WLAN_DEVICE := ath6kl
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_0_8_X

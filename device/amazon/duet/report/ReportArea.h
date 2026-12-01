@@ -20,7 +20,7 @@
  * whoever opens the file in an editor, and is checked by the same filter as the
  * kernel log. The first line declares what follows:
  *
- *     PW3-REPORT-1 bytes=<n> crc32=<8 hex> boot=<n>\n
+ *     DUET-REPORT-1 bytes=<n> crc32=<8 hex> boot=<n>\n
  *     <n bytes of text, one field per line>
  *
  * The checksum is a CRC32 and not a SHA256 because the header is copied into a
@@ -41,7 +41,7 @@
 
 #define DUET_REPORT_NAME "report.bin"
 #define DUET_REPORT_BYTES 65536u          /* about 600 lines; one write, no growth */
-#define DUET_REPORT_MAGIC "PW3-REPORT-1 "
+#define DUET_REPORT_MAGIC "DUET-REPORT-1 "
 #define DUET_REPORT_HEADER_MAX 96u        /* the first line, bounded */
 
 /* The one line of a report that the stock side acts on rather than only files
@@ -123,7 +123,7 @@ static inline int duet_report_claim_ours(const struct duet_report_claim *c)
 	 * inside the magic is one of ours cut off: the installer writes the area
 	 * from the front, so a write that stopped early leaves exactly the first
 	 * bytes of the magic and nothing else, and so does a file somebody
-	 * truncated from a computer. Asking for all thirteen left such a file
+	 * truncated from a computer. Asking for all fourteen left such a file
 	 * unrecognised for ever -- kept by the installer, refused by PID 1 for its
 	 * size, and so the report channel dead with no way back. Zeros covered that
 	 * case while a new area was zeros; one that says what it is has a magic to
@@ -289,7 +289,7 @@ static inline int duet_report_parse(const unsigned char *area, size_t bytes, str
  * and it does so from the file itself rather than from a record that one of the
  * two sides made it.
  *
- * One byte lost out of the thirteen of the magic is the whole reason this
+ * One byte lost out of the fourteen of the magic is the whole reason this
  * exists: PID 1 then refuses to map the file (duet_report_claim_ours in
  * TestFileInit.h) and the installer used to keep it because its size was right,
  * which left the report channel dead for good -- no report ever written again,
@@ -304,7 +304,7 @@ static inline int duet_report_parse(const unsigned char *area, size_t bytes, str
  * is not const. Reading the rest of the first line past a damaged magic would
  * not do -- the magic's last byte is the space that separates it from `bytes=`,
  * and a reader that lost that space finds no fields at all, so one of the
- * thirteen bytes would go unrecognised. The buffer belongs to the caller, which
+ * fourteen bytes would go unrecognised. The buffer belongs to the caller, which
  * read the file into it and is about to empty or keep that file.
  */
 static inline int duet_report_damaged_magic(unsigned char *area, size_t bytes)
@@ -328,7 +328,7 @@ static inline int duet_report_damaged_magic(unsigned char *area, size_t bytes)
 	 * the end of its text to the end of the file; a file that does not is not
 	 * one of ours however well its first line reads.
 	 *
-	 * Without this the test asks too little: thirteen bytes of anything, then
+	 * Without this the test asks too little: fourteen bytes of anything, then
 	 * a line of our header's shape declaring one byte of body, then a byte
 	 * whose CRC32 matches -- and the remaining 65 kilobytes could be somebody's
 	 * data, which this would have had the installer empty. */

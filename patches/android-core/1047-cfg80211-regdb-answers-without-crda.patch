@@ -106,7 +106,7 @@
 +	 * Android does not have. A cut-power suspend drops the link, which
 +	 * restores the world domain; the uevent sent then woke healthd's
 +	 * uevent socket (EPOLLWAKEUP) and aborted every suspend while Wi-Fi
-+	 * was on, and each abort reconnected (PW3 Android, Test V46/V47).
++	 * was on, and each abort reconnected (readom, Test V46/V47).
 +	 */
 +	if (reg_regdb_query(alpha2) == 0)
 +		return 0;

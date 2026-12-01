@@ -30,7 +30,7 @@ diff --git a/src/com/android/launcher3/IconCache.java b/src/com/android/launcher
      private static final class IconDB extends SQLiteCacheHelper {
          private final static int DB_VERSION = 17;
 
-+        /* PW3: the version is what tells a cached icon from a stale one, and
++        /* duet: the version is what tells a cached icon from a stale one, and
 +         * upstream already counts one flag into it because that flag changes
 +         * how an icon is drawn. 0017 turns off two more of exactly that kind,
 +         * so they are counted the same way. Without this, an update that keeps

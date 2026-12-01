@@ -5,7 +5,7 @@
     would change framework.jar and the boot image.
 
     config_ntpServer: time.android.com does not answer from mainland China
-    (0 of 3 from the PW3's own network, Test V47), and Android 8.1 asks one
+    (0 of 3 from readom's own network, Test V47), and Android 8.1 asks one
     server only. time.cloudflare.com answered 3 of 3 there (216 ms); it is a
     free service for any device, anycast worldwide.
 
@@ -27,7 +27,7 @@
     <bool name="config_supportSpeakerNearUltrasound">false</bool>
     <!-- The Hall driver reports SW_LID; Android must actually sleep on close. -->
     <bool name="config_lidControlsSleep">true</bool>
-    <!-- PW3 has no physical Home, Back, or Recents keys. -->
+    <!-- The Oasis 1 has no physical Home, Back, or Recents keys. -->
     <bool name="config_showNavigationBar">true</bool>
     <bool name="config_automatic_brightness_available">false</bool>
     <!-- The frontlight has the Kindle's 26 steps (lights/lights.c): 1..255 is

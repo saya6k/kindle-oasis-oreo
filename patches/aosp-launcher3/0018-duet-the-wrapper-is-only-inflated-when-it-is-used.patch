@@ -40,7 +40,7 @@ index d55baf0..8975b39 100644
 -            if (Utilities.ATLEAST_OREO && iconAppTargetSdk >= Build.VERSION_CODES.O) {
 +            if (Utilities.ATLEAST_OREO && iconAppTargetSdk >= Build.VERSION_CODES.O
 +                    && FeatureFlags.LEGACY_ICON_TREATMENT) {
-+                /* PW3: the wrapper is inflated here only to ask it for the
++                /* duet: the wrapper is inflated here only to ask it for the
 +                 * adaptive icon mask, and the mask is used only to fill
 +                 * outShape, which only the wrapping below reads. With the
 +                 * treatment off that was dead work -- and worse than dead:
@@ -67,7 +67,7 @@ index d55baf0..8975b39 100644
 -            if (Utilities.ATLEAST_OREO && iconAppTargetSdk >= Build.VERSION_CODES.O) {
 +            if (Utilities.ATLEAST_OREO && iconAppTargetSdk >= Build.VERSION_CODES.O
 +                    && FeatureFlags.LEGACY_ICON_TREATMENT) {
-+                /* PW3: the wrapper is inflated here only to ask it for the
++                /* duet: the wrapper is inflated here only to ask it for the
 +                 * adaptive icon mask, and the mask is used only to fill
 +                 * outShape, which only the wrapping below reads. With the
 +                 * treatment off that was dead work -- and worse than dead:

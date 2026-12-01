@@ -18,7 +18,7 @@ the measurements. Two paths set this filter and both now ask for "quicken":
 --- a/cmds/installd/otapreopt.cpp
 +++ b/cmds/installd/otapreopt.cpp
 @@ -81,8 +81,8 @@
- // PW3: the parameter protocol above is not what carries this flag. It is set by
+ // duet: the parameter protocol above is not what carries this flag. It is set by
  // PackageDexOptimizer for the recompilation after a system update, which runs in
  // installd; OtaDexoptService, the only writer of these parameters, never sets it.
 -static_assert(DEXOPT_SPEED_IF_NO_PROFILE == 1 << 9,
@@ -34,11 +34,11 @@ the measurements. Two paths set this filter and both now ask for "quicken":
  constexpr int DEXOPT_FORCE          = 1 << 6;
  constexpr int DEXOPT_STORAGE_CE     = 1 << 7;
  constexpr int DEXOPT_STORAGE_DE     = 1 << 8;
--// PW3: compile with "speed" when the filter asks for a usage profile and there is
+-// duet: compile with "speed" when the filter asks for a usage profile and there is
 -// no profile to compile from. Set for the recompilation after a system update,
 -// where the alternative is an application left with no compiled code; see dexopt().
 -constexpr int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 9;
-+// PW3: compile with "quicken" when the filter asks for a usage profile and there
++// duet: compile with "quicken" when the filter asks for a usage profile and there
 +// is no profile to compile from. Set for the recompilation after a system update,
 +// where asking for the profile that is not there costs two and a half times as
 +// much and produces the same odex; see dexopt().
@@ -59,7 +59,7 @@ the measurements. Two paths set this filter and both now ask for "quicken":
 +++ b/cmds/installd/dexopt.cpp
 @@ -1636,20 +1636,19 @@
  
-     // PW3: a filter that compiles from a usage profile, with no profile to compile
+     // duet: a filter that compiles from a usage profile, with no profile to compile
 -    // from, compiles nothing at all ("If we are using a profile filter but do not
 -    // have a profile compilation info, compile nothing", compiler_driver.cc), and an
 -    // application with no compiled code is unusable on this CPU: WeRead takes over
@@ -80,7 +80,7 @@ the measurements. Two paths set this filter and both now ask for "quicken":
          profile_guided = false;
      }
  
-     // PW3: the compilation is an attempt, because it may be worth making twice;
+     // duet: the compilation is an attempt, because it may be worth making twice;
 -    // see the DEXOPT_SPEED_IF_NO_PROFILE branch at the end of it. Each attempt
 +    // see the DEXOPT_QUICKEN_IF_NO_PROFILE branch at the end of it. Each attempt
      // opens its own files so that a failed one leaves nothing of itself behind.
@@ -90,8 +90,8 @@ the measurements. Two paths set this filter and both now ask for "quicken":
                  ALOGV("DexInv: --- END '%s' (success) ---\n", dex_path);
              } else {
                  ALOGE("DexInv: --- END '%s' --- status=0x%04x, process failed\n", dex_path, res);
--                // PW3: the second half of DEXOPT_SPEED_IF_NO_PROFILE. A profile that
-+                // PW3: the second half of DEXOPT_QUICKEN_IF_NO_PROFILE. A profile that
+-                // duet: the second half of DEXOPT_SPEED_IF_NO_PROFILE. A profile that
++                // duet: the second half of DEXOPT_QUICKEN_IF_NO_PROFILE. A profile that
                  // is there but cannot be read -- truncated by a reboot in the middle
                  // of the merge that writes it, say -- does not make dex2oat compile
                  // nothing, it makes it fail ("Failed to process profile file",

@@ -85,7 +85,7 @@ Not run on the device yet when this patch was written.
 +            }
 +            drawn |= here;
          }
-         Slog.i(TAG, "PW3: letting go of " + mService.mHeldOverClosingApps.size()
+         Slog.i(TAG, "duet: letting go of " + mService.mHeldOverClosingApps.size()
 -                + " held screen(s): " + (drawn ? "the application drew" : "the application went away"));
 +                + " held screen(s): " + (drawn ? "an application drew" : "they all went away"));
          if (drawn) {

@@ -37,7 +37,7 @@ index 2f7f0bb..3d9d492 100644
      <uses-permission android:name="android.permission.WRITE_SETTINGS" />
  
      <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
-+    <!-- PW3: the quick panel's power key asks for the system's shutdown confirmation. -->
++    <!-- duet: the quick panel's power key asks for the system's shutdown confirmation. -->
 +    <uses-permission android:name="android.permission.SHUTDOWN" />
      <uses-permission android:name="android.permission.STATUS_BAR" />
      <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
@@ -46,7 +46,7 @@ index 2f7f0bb..3d9d492 100644
              </intent-filter>
          </activity>
  
-+        <!-- PW3: opened from the navigation bar's quick key (ro.duet.reader_nav_keys). -->
++        <!-- duet: opened from the navigation bar's quick key (ro.duet.reader_nav_keys). -->
 +        <activity android:name=".duet.DuetQuickPanelActivity"
 +            android:label="@string/duet_quick_panel_title"
 +            android:exported="false"
@@ -203,7 +203,7 @@ index 0000000..6ff08f8
 +     See the License for the specific language governing permissions and
 +     limitations under the License.
 +-->
-+<!-- PW3: after RIDI PAPER PRO's ridi_reader_quick_panel.xml, with the controls this
++<!-- duet: after RIDI PAPER PRO's ridi_reader_quick_panel.xml, with the controls this
 +     device has: one front light channel, no colour temperature. -->
 +<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 +    android:layout_width="match_parent"
@@ -407,7 +407,7 @@ index ba46129..88df629 100644
 @@ -342,8 +342,8 @@
      <string name="config_navBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],right[.5W]</string>
  
-     <!-- PW3: the navigation bar with ro.duet.reader_nav_keys, with a key that
+     <!-- duet: the navigation bar with ro.duet.reader_nav_keys, with a key that
 -         repaints the whole E Ink panel. -->
 -    <string name="config_duetReaderNavBarLayout" translatable="false">left[.5W],back[1WC];home;recent[1WC],duet_refresh[1WC],right[.5W]</string>
 +         repaints the whole E Ink panel and one that opens the quick panel. -->
@@ -791,9 +791,9 @@ index 8a5f91c..7e7df31 100644
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
 @@ -67,6 +67,8 @@ public class NavigationBarInflaterView extends FrameLayout
      public static final String KEY = "key";
-     /** PW3: repaints the whole E Ink panel. */
+     /** duet: repaints the whole E Ink panel. */
      public static final String DUET_REFRESH = "duet_refresh";
-+    /** PW3: opens the reader's quick panel. */
++    /** duet: opens the reader's quick panel. */
 +    public static final String DUET_QUICK = "duet_quick";
      public static final String LEFT = "left";
      public static final String RIGHT = "right";

@@ -17,7 +17,7 @@ index 3ea1147..e8c6468 100644
  
              switch (msg.what) {
                  case MSG_SHOW:
-+                    // PW3: on the Oasis 1 the notification outlived the work it
++                    // duet: on the Oasis 1 the notification outlived the work it
 +                    // reported on, and every new image brings it back.
 +                    if (android.os.SystemProperties.getBoolean("ro.duet.quiet_upgrade", false)) {
 +                        break;

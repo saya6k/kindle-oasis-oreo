@@ -13,7 +13,7 @@
     <bool name="def_screen_brightness_automatic_mode">false</bool>
     <!-- Step 22 of the frontlight's 26, the Kindle's own default. -->
     <integer name="def_screen_brightness">225</integer>
-    <!-- No speaker, microphone, Bluetooth radio, or GPS exists on PW3. -->
+    <!-- No speaker, microphone, Bluetooth radio, or GPS exists on the Oasis 1. -->
     <bool name="def_sound_effects_enabled">false</bool>
     <bool name="def_dtmf_tones_enabled">false</bool>
     <integer name="def_lockscreen_sounds_enabled">0</integer>

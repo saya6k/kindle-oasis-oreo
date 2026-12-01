@@ -19,7 +19,7 @@
 1. 运行 `../build-native-clang.sh`，得到 `/home/builder/duet-native-clang/build/bin/clang-5.0` 和 `/mnt/build-share/native-clang/native-build-result.json`。
 2. 用 `prepare-prefix.py --binary <候选ELF> --original-prefix <VM中的原Clang目录> --store /home/builder/toolchains/duet-native-clang --receipt <记录文件>` 冻结单独副本。目录键由编译器、包装器和适配脚本散列生成；已有副本拒绝覆盖。
 3. 将该副本的 `host/` 只读 bind 到 chroot 内 `/opt/duet-native-clang-prebuilts`。保留原工具链。此时还不创建启用标记。
-4. 用实际构建图的 `ninja -t commands <目标>` 收集四条真实命令，写成 JSON `{目标对象路径: 命令字符串}`。当前样本为 PW3 `PreInit.c`、gralloc `mapper.cpp`、ART `mem_map.cc` 的 i386 和 x86_64 版本。仅接受固定工具链的单条编译命令。
+4. 用实际构建图的 `ninja -t commands <目标>` 收集四条真实命令，写成 JSON `{目标对象路径: 命令字符串}`。当前样本为 `PreInit.c`、gralloc `mapper.cpp`、ART `mem_map.cc` 的 i386 和 x86_64 版本。仅接受固定工具链的单条编译命令。
 5. 在 chroot 内运行 `compare.py --commands <命令JSON> --output <不存在的临时目录> --native-prefix /opt/duet-native-clang-prebuilts/linux-x86/clang-4053586`。它重新执行原编译器和候选编译器，将输出放在独立目录，保留 driver trace、命令参数、依赖文件内容散列及对象散列。只去掉调试节和 `.comment` 后，比较整个 ELF 对象，包括机器码、数据及重定位。
 6. 四个对象全部一致、依赖文件内容一致、编译器在测试期间未变化后，把 `result.json` 保存为 `/mnt/build-share/native-clang/verified-comparison.json`。用 `record-activation.py` 生成 `/mnt/build-share/native-clang/activation.json`，该步骤再次检查结果和实际冻结文件。
 7. 常规构建脚本会在 AOSP 独占锁内执行 `../provision-native-clang.sh`，核验编译器、副本、对照脚本和结果散列，再确认 bind 源及只读属性，最后写入 chroot 的启用标记。

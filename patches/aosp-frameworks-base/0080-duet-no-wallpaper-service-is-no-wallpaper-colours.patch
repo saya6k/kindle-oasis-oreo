@@ -22,7 +22,7 @@ index 942cc99..0a5c9ef 100644
           */
          public void addOnColorsChangedListener(@NonNull OnColorsChangedListener callback,
                  @Nullable Handler handler, int userId) {
-+            // PW3, after RIDI PAPER PRO's port: a product built without the wallpaper
++            // duet, after RIDI PAPER PRO's port: a product built without the wallpaper
 +            // service has no binder here. The other methods of this class already allow
 +            // for that; this one threw from the constructor of whoever listened.
 +            if (mService == null) {

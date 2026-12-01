@@ -8,7 +8,7 @@ failure (it panics, "rebooting to bootloader"). Patch 1010 caps the ceiling at
 can never pass it. 16 bits are 256 MiB of offset above TASK_UNMAPPED_BASE,
 which a 2 GiB user half has room for; the same was measured on an Oasis 1
 running Android 8.1 (why-hub's port, hbyxabc/readom issue #35). A 3G/1G kernel
-(the PW3) keeps 16 and its configuration does not change.
+keeps 16 and its configuration does not change.
 
 --- a/arch/arm/Kconfig
 +++ b/arch/arm/Kconfig

@@ -16,7 +16,7 @@
 +	 * Java VM's (cvm), which handles SIGSEGV itself; on Android every
 +	 * application process runs ART, which does the same for its implicit
 +	 * null and stack checks: each NullPointerException thrown from compiled
-+	 * code became a kernel log line (50 in one hour of PW3 Android, Test
++	 * code became a kernel log line (50 in one hour of readom's Test
 +	 * V47, mostly WeRead), pushing real events out of the log. Crashes
 +	 * are reported by debuggerd, with a backtrace.
 +	 */

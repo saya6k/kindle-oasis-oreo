@@ -1,5 +1,5 @@
 #!/bin/sh
-# Name: PW3 First Kernel
+# Name: First Kernel
 # Starts Android on this Kindle: loads a kernel into RAM and hands the device over to it.
 # Everything it needs is in this one file. Tapping the entry in the library runs it.
 set -eu
@@ -8,7 +8,7 @@ PATH=/sbin:/bin:/usr/sbin:/usr/bin
 export PATH
 export LC_ALL=C
 B=/bin/busybox
-SELF=/mnt/us/documents/PW3-First-Kernel.sh
+SELF=/mnt/us/documents/DUET-First-Kernel.sh
 [ "$#" -le 1 ]
 # Where this run's evidence goes: one folder per tap, named for the time. The
 # helper is compiled with the same prefix (DUET_OUTPUT_PREFIX in helper.c) and

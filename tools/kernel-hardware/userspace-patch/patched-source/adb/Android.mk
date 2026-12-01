@@ -352,7 +352,7 @@ LOCAL_CFLAGS := \
 
 LOCAL_CFLAGS += -DALLOW_ADBD_NO_AUTH=$(if $(filter userdebug eng,$(TARGET_BUILD_VARIANT)),1,0)
 
-# PW3's legacy FunctionFS gadget is the only authorized ADB transport.
+# The Kindle's legacy FunctionFS gadget is the only authorized ADB transport.
 ifeq ($(BOARD_DUET_USB_ONLY_ADBD),true)
 LOCAL_CFLAGS += -DDUET_USB_ONLY_ADBD
 endif

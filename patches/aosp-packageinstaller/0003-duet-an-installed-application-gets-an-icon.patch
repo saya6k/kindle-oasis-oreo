@@ -27,7 +27,7 @@ diff --git a/src/com/android/packageinstaller/InstallInstalling.java b/src/com/a
              } else {
                  PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                          PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-+                // PW3: who the install is for. This activity is reached one way -- a
++                // duet: who the install is for. This activity is reached one way -- a
 +                // person opened a package and confirmed the dialog -- which is what
 +                // INSTALL_REASON_USER names, and AOSP leaves it unset here
 +                // (INSTALL_REASON_UNKNOWN). Launcher3 puts an icon on the home screen

@@ -237,7 +237,7 @@ def preview_html():
         cells.append('<div class=c><div class=b>%s</div><div class=r>%s</div>'
                      '<div class=l>%s</div><div class=n>%s</div></div>'
                      % (inline_svg(symbol, 224), inline_svg(symbol, 112), label, symbol))
-    return ('<!doctype html><meta charset="utf-8"><title>PW3 home screen marks</title>'
+    return ('<!doctype html><meta charset="utf-8"><title>Home screen marks</title>'
             '<style>body{background:#fff;color:#000;margin:0;padding:28px;'
             'font:14px/1.5 -apple-system,"PingFang SC",sans-serif}'
             'h1{font-size:16px;margin:0 0 16px}.row{display:flex;gap:36px}'

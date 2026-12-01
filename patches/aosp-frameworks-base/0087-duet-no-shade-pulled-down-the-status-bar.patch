@@ -19,7 +19,7 @@ index 970d1de..9a27b7d 100644
          mIsFullyOpenedPanel = true;
      }
  
-+    // PW3: on the Oasis 1 the status bar does not pull the notification shade
++    // duet: on the Oasis 1 the status bar does not pull the notification shade
 +    // down. Following the finger is a panel update per frame; RIDI PAPER PRO
 +    // removed the gesture too. The shade still opens, at once, from the quick
 +    // panel's notifications key (frameworks/base 0083).

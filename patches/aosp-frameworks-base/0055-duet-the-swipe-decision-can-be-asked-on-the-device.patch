@@ -52,7 +52,7 @@ keep up, which is rule 6 of readom:docs/design/eink-ui.md applied to this gestur
  
 -    private static final boolean DEBUG = false;
      private static final String TAG = "swipe";
-+    // PW3: this class already prints every value the dismiss decision is made
++    // duet: this class already prints every value the dismiss decision is made
 +    // from -- translation, velocity, and each of the three predicates. On a
 +    // screen whose frames take 134-463 ms the view cannot keep up with the
 +    // finger, so which of those values is wrong is the whole question, and a

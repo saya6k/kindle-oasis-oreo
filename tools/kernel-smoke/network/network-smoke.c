@@ -463,7 +463,7 @@ int main(int argc, char **argv)
     struct utsname u; struct stat st; struct sg_links after_links; char cpu[8192], mount_after[80]; int status; pid_t child;
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc != 2 || strcmp(argv[1], "--run-isolated")) {
-        fprintf(stderr, "Usage: network-smoke --run-isolated (disposable PW3 VExpress smoke initramfs only)\n"); return 64;
+        fprintf(stderr, "Usage: network-smoke --run-isolated (disposable VExpress smoke initramfs only)\n"); return 64;
     }
     if (geteuid() || uname(&u) || !strstr(u.release, "-duet-core-smoke") || strncmp(u.machine, "arm", 3) ||
         read_file("/proc/cpuinfo", cpu, sizeof(cpu)) < 0 || !strstr(cpu, "ARM-Versatile Express")) {

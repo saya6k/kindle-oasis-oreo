@@ -11,8 +11,8 @@
 
 /*
  * The Kindle's own frontlight steps for this board (stock 5.16.2.1.1,
- * libfrontlight, LED type "wo5_4led" as the stock device configuration names
- * it for PW3): index 0..24 are the 25 positions of the Kindle slider, index 25
+ * libfrontlight, LED type "wo5_4led" as readom read it from its original device's
+ * stock configuration, not re-read on the Oasis 1): index 0..24 are the 25 positions of the Kindle slider, index 25
  * is its separate "max" switch. The values go to the max77696 driver as they
  * are (12 bit, linear current). Position 0 is the faintest light, not dark:
  * the Kindle only switches the light off with the screen.
@@ -106,7 +106,7 @@ struct hw_module_t HAL_MODULE_INFO_SYM = {
     .module_api_version = HARDWARE_MODULE_API_VERSION(1, 0),
     .hal_api_version = HARDWARE_HAL_API_VERSION,
     .id = LIGHTS_HARDWARE_MODULE_ID,
-    .name = "PW3 monochrome frontlight",
-    .author = "PW3 local port project",
+    .name = "Monochrome frontlight",
+    .author = "Oasis 1 local port project",
     .methods = &methods,
 };

@@ -27,7 +27,7 @@ diff --git a/cmds/installd/installd_constants.h b/cmds/installd/installd_constan
  constexpr int DEXOPT_FORCE          = 1 << 6;
  constexpr int DEXOPT_STORAGE_CE     = 1 << 7;
  constexpr int DEXOPT_STORAGE_DE     = 1 << 8;
-+// PW3: compile with "speed" when the filter asks for a usage profile and there is
++// duet: compile with "speed" when the filter asks for a usage profile and there is
 +// no profile to compile from. Set for the recompilation after a system update,
 +// where the alternative is an application left with no compiled code; see dexopt().
 +constexpr int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 9;
@@ -51,7 +51,7 @@ diff --git a/cmds/installd/otapreopt.cpp b/cmds/installd/otapreopt.cpp
  static_assert(DEXOPT_FORCE          == 1 << 6, "DEXOPT_FORCE unexpected.");
  static_assert(DEXOPT_STORAGE_CE     == 1 << 7, "DEXOPT_STORAGE_CE unexpected.");
  static_assert(DEXOPT_STORAGE_DE     == 1 << 8, "DEXOPT_STORAGE_DE unexpected.");
-+// PW3: the parameter protocol above is not what carries this flag. It is set by
++// duet: the parameter protocol above is not what carries this flag. It is set by
 +// PackageDexOptimizer for the recompilation after a system update, which runs in
 +// installd; OtaDexoptService, the only writer of these parameters, never sets it.
 +static_assert(DEXOPT_SPEED_IF_NO_PROFILE == 1 << 9,
@@ -69,7 +69,7 @@ diff --git a/cmds/installd/dexopt.cpp b/cmds/installd/dexopt.cpp
      return swap_fd;
  }
  
-+// PW3: whether there is a reference profile with something in it to compile from.
++// duet: whether there is a reference profile with something in it to compile from.
 +static bool reference_profile_exists(const std::string& pkgname, const std::string& dex_path,
 +        bool is_secondary_dex) {
 +    const std::string location = is_secondary_dex ? dex_path : pkgname;
@@ -85,7 +85,7 @@ diff --git a/cmds/installd/dexopt.cpp b/cmds/installd/dexopt.cpp
          CHECK((dexopt_flags & DEXOPT_STORAGE_DE) == 0);
      }
  
-+    // PW3: a filter that compiles from a usage profile, with no profile to compile
++    // duet: a filter that compiles from a usage profile, with no profile to compile
 +    // from, compiles nothing at all ("If we are using a profile filter but do not
 +    // have a profile compilation info, compile nothing", compiler_driver.cc), and an
 +    // application with no compiled code is unusable on this CPU: WeRead takes over

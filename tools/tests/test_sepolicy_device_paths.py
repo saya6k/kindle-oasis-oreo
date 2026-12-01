@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every /dev path a PW3 program names must be one its domain is allowed to see.
+"""Every /dev path a program of this port names must be one its domain is allowed to see.
 
 On 2026-10-21 V65 installed and then refused to start. The reason, in the kernel
 log:

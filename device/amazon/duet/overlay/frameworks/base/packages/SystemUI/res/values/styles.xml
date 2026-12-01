@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PW3: Recents is opaque white of its own instead of showing the wallpaper, as the home
+<!-- Recents is opaque white of its own instead of showing the wallpaper, as the home
      screen (Launcher3 overlay, frameworks/base 0034). RecentsActivity picks this style or its
      .Light child by the wallpaper's colours; the child only sets text colours. The style is
      AOSP's with windowBackground and windowShowWallpaper changed; an overlay replaces a style

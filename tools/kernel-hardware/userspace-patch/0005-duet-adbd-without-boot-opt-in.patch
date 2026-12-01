@@ -19,12 +19,12 @@ check that FunctionFS ep0 opens under adbd's final identity.
  #ifdef DUET_USB_ONLY_ADBD
 -    // The opt-in boot flag and effective authentication must survive service restarts.
 -    if (android::base::GetProperty("ro.boot.duet.adb", "") != "1" || !auth_required) {
--        LOG(ERROR) << "PW3 USB ADB requires explicit boot opt-in and authentication";
+-        LOG(ERROR) << "USB ADB requires explicit boot opt-in and authentication";
 +    // Effective authentication must survive service restarts. Whether adb runs at all is
 +    // Android's own switch (developer options, sys.usb.config): with the kernel's Android
 +    // gadget, UsbDeviceManager asks the user to authorise each computer.
 +    if (!auth_required) {
-+        LOG(ERROR) << "PW3 USB ADB requires authentication";
++        LOG(ERROR) << "USB ADB requires authentication";
          return 1;
      }
      // Check under adbd's final UID and SELinux context, not init's root context.

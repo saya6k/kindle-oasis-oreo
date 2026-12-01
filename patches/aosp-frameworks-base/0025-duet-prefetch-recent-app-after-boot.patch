@@ -1,14 +1,14 @@
 From: Oasis 1 port
 Subject: [duet] PinnerService: read the last used app's compiled code after boot
 
-On PW3 the first start of an app after boot waits on the flash: the eMMC
+On readom's original device the first start of an app after boot waits on the flash: the eMMC
 reads about 27 MB/s at most (eMMC 4.5, DDR52 already), and starting WeRead
 (compiled "speed", 115 MB odex and 71 MB vdex) faults in about 200 MB in
 small pieces: 18-22 s to the reader page against 10 s with the files cached
-(measured on PW3, 2026-10-15). Read in order beforehand, the same files take
+(measured by readom, 2026-10-15). Read in order beforehand, the same files take
 5.6 s, and the start then takes 13-16 s.
 
-PW3 boots into Android each time it is chosen from the Kindle library, and
+The device boots into Android each time it is chosen from the Kindle library, and
 the first thing opened is usually the app used last. With
 ro.duet.prefetch_recent_app, PinnerService reads, once boot has completed and on
 a background thread, the .odex, .vdex and app image of the most recent task's
@@ -61,8 +61,8 @@ compiled code, so with "speed" a cold start still reads 205 MB.
  
      private final long MAX_CAMERA_PIN_SIZE = 80 * (1 << 20); //80MB max
  
-+    // PW3: after boot, the compiled code of the app used last (the first of the recent tasks
-+    // that is not home) is read into the page cache, not locked: on PW3 its first start
++    // duet: after boot, the compiled code of the app used last (the first of the recent tasks
++    // that is not home) is read into the page cache, not locked: on readom's device its first start
 +    // otherwise waits on the flash (about 27 MB/s) for most of it, e.g. WeRead reads 200 MB
 +    // and takes 20 s instead of 15 s. Read in the background, up to half the available memory.
 +    private static final String PREFETCH_RECENT_APP_PROPERTY = "ro.duet.prefetch_recent_app";

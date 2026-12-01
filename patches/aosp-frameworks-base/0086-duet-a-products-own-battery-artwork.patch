@@ -30,7 +30,7 @@ index 2b31967..6b56bc9 100644
      private final BatteryMeterDrawableBase mDrawable;
      private final String mSlotBattery;
      private final ImageView mBatteryIconView;
-+    // PW3: RIDI PAPER PRO's flat bitmap battery (stock RIDI 4.4.2 artwork) in
++    // duet: RIDI PAPER PRO's flat bitmap battery (stock RIDI 4.4.2 artwork) in
 +    // place of the drawn one, where a product overlay supplies it
 +    // (ridi_stat_sys_battery, ridi_stat_sys_battery_charge,
 +    // ridi_stat_sys_battery_c_100). Looked up by name so that a product

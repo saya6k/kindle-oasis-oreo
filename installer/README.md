@@ -17,7 +17,7 @@
 | 升级后应用重编 | `patches/aosp-frameworks-base/` 的 `0026`、`0047`、`0051` | 换了启动镜像后，由 Android 在首次开机时重编 `/data` 里的应用，不依赖构建机 |
 | 上机检查 | `installer/probe/` | 量出安装器能依赖原厂系统的哪些能力 |
 
-- **入口不含任何设备数据**：屏幕波形、Wi‑Fi 校准、ATAGs、存储布局、数据镜像 UUID，都在每次启动时从原厂系统现场生成（`boot/devicedata/`）。2026-10-15 在 PW3 上实测：现场生成的文件与此前私有入口里的逐字节相同。
+- **入口不含任何设备数据**：屏幕波形、Wi‑Fi 校准、ATAGs、存储布局、数据镜像 UUID，都在每次启动时从原厂系统现场生成（`boot/devicedata/`）。2026-10-15 readom 在其原设备上实测：现场生成的文件与此前私有入口里的逐字节相同。
 - **入口只有一种，就是装发行版的那一种**。它不带测试脚手架：没有测试专用的 init rc、常驻的 logcat 采集、诊断开关、"放行框架启动"的闸门或保持唤醒的开关。没人看着的设备，不该带只有被看着时才用得上的东西。内核命令行在原厂那一段之后，只追加 `loglevel=1`、`panic=5`、`rdinit=` 和 `androidboot.hardware`、`androidboot.init_rc` 两个键（`build_entry.py` 的 `CMDLINE_ANDROID`）。
 - **存储入口**：每次启动先比对系统镜像的记录（大小、修改时间、在 FAT 上的每一段位置）；对得上就不再通读，镜像变了才通读一次核对 SHA256（`device/amazon/duet/preinit/SystemStamp.h`）。
 
@@ -125,7 +125,7 @@ android=<处理过的那一份>                报告区的 Android 启动计数
 
 安装期间阻止原厂进入屏保（`lipc-set-prop com.lab126.powerd preventScreenSaver 1`），结束后恢复原值。屏幕提示见"安装画面"。
 
-**下载时开 Wi‑Fi 不会让原厂固件被升级**：亚马逊已不再给 PW3 发固件（readom 的结论，Oasis 1 没有单独确认）；越狱后 jb.sh 会停用并改名 OTA 守护进程。
+**下载时开 Wi‑Fi 不会让原厂固件被升级**：亚马逊已不再给 readom 的原设备发固件（readom 的结论，Oasis 1 没有单独确认）；越狱后 jb.sh 会停用并改名 OTA 守护进程。
 
 ### 错误码（屏幕上同时显示中英文说明）
 
@@ -448,7 +448,7 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
   - 演练还暴露了一个缺陷：文件没解出来时，空文件被当成脚本执行，返回 0，看起来像成功。所以脚本在文件没解出来时一开始就停。
   - 构建机的 curl 是新版 OpenSSL；原厂是 1.0.2q，所以网络这几项以上机结果为准。
 
-### 上机结果（2026-10-19，PW3，固件 5.16.2.1.1）
+### 上机结果（2026-10-19，readom 的原设备，固件 5.16.2.1.1；Oasis 1 未复测）
 
 全部通过：
 
@@ -480,7 +480,7 @@ AOSP 8.1 的做法（`PackageManagerService.updatePackagesIfNeeded`，已读源�
 
 探针不记录序列号、MAC、网络名或地址。它只在 `/mnt/us/android-probe-<时间>/` 下写文件，测试完删除自己的临时文件。
 
-## 探针实测（2026-10-15，PW3，固件 5.16.2.1.1）
+## 探针实测（2026-10-15，readom 的原设备，固件 5.16.2.1.1；Oasis 1 未复测）
 
 | 项目 | 结果 | 对安装器的含义 |
 |---|---|---|

@@ -26,8 +26,8 @@ FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS and is still told the stable inset is 90 px,
 so its own decor paints the navigation bar's background colour there: a solid
 #212832 band where Back, Home and Recents were, and nothing on this device
 answers a tap in it. screencap confirms which window paints it -- the band is
-in the captured frame while the NavigationBar surface reads shown=false. PW3
-has no navigation keys, so until the app is switched the only way out of the
+in the captured frame while the NavigationBar surface reads shown=false. The
+device has no navigation keys, so until the app is switched the only way out of the
 application is a swipe from the bottom edge that nothing on screen mentions.
 
 The sequence. WindowState.removeIfPossible() takes the dialog's window away,
@@ -91,7 +91,7 @@ second pass to it.
                  if (mode == UPDATE_FOCUS_PLACING_SURFACES) {
                      displayContent.performLayout(true /*initial*/, updateInputWindows);
 +                } else {
-+                    // PW3: setLayoutNeeded() records that a layout is owed and
++                    // duet: setLayoutNeeded() records that a layout is owed and
 +                    // schedules nothing. The other three modes leave it to the
 +                    // caller, and the caller is not always coming back: the
 +                    // removal path (WindowState.removeIfPossible) has already

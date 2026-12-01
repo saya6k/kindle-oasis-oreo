@@ -7,7 +7,7 @@
 #define DUET_ENABLE_EXECUTE 0
 #endif
 #if DUET_ENABLE_EXECUTE
-#error "PW3 execute backend is not implemented or device-verified"
+#error "duet execute backend is not implemented or device-verified"
 #endif
 
 typedef unsigned char pw_u8;

@@ -6,7 +6,7 @@ bound to. They are one name for ath6kl_sdio, but brcmfmac registers its SDIO
 driver as brcmfmac_sdio: on the Oasis 1 the radio came up and wificond still
 reported "did not reach verified state" and unloaded it. The module now comes
 from ro.vendor.duet.wifi.module and the driver from ro.vendor.duet.wifi.driver;
-both default to ath6kl_sdio, so the PW3, which sets neither, is unchanged.
+both default to ath6kl_sdio, so an image that sets neither is unchanged.
 
 --- a/duet_radio.cpp
 +++ b/duet_radio.cpp

@@ -5,7 +5,7 @@ The service asks the legacy HAL for all eight logical lights at startup. This
 device has one, the frontlight, and its HAL answers EINVAL for the other
 seven, each of which produced two error lines ("light_open lights keyboard
 failed: -22" and "Light passthrough failed to load legacy HAL.", 14 lines per
-boot of PW3 Android Test V49) while the frontlight was loaded and working.
+boot of readom's Test V49) while the frontlight was loaded and working.
 
 EINVAL from open() is the HAL saying it has no such light, so it is now
 logged as that, once, at info. A module that cannot be loaded at all, or

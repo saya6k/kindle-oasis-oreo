@@ -19,7 +19,7 @@ AOSP 的约定：`device/<厂商>/<板子>/`。这里只有一块板子——`am
 （`power`、`sleep`、`health`、`fuelgauge`、`lights`）、启动与自检（`preinit`、`initcheck`、
 `report`、`rootdir`、`verify`）、界面与输入（`overlay`、`apps`、`launcher-icons`、`fonts`、
 `emoji`、`input`）、安全策略（`sepolicy`、`sepolicy-private`、`seccomp`）。每一块的设计记录在 readom 的
-[docs/design/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs/design)（Paperwhite 3 上的记录），这里不重复。
+[docs/design/](https://github.com/hbyxabc/readom/tree/1ff87b9/docs/design)（readom 原设备上的记录），这里不重复。
 
 **两种 `tests` 别混**：各模块自己的 `tests/`（`epdc/tests`、`composer/tests`、`health/tests`
 这些）是**宿主机**上跑的，登记在 `tools/run-tests.py` 里，每次 `run-tests.py` 都跑；而

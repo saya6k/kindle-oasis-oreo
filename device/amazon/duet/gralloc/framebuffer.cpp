@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The EPDC framebuffer device. It owns the panel state (epdc/Panel.h), the
-// mapped 8-bit framebuffer and the waveform updates. The PW3 composer draws
+// mapped 8-bit framebuffer and the waveform updates. The composer draws
 // luma into the panel canvas and calls present() through PanelOps; post()
 // remains for frames SurfaceFlinger composed itself into an RGBX buffer.
 #include "gralloc_priv.h"
@@ -600,7 +600,7 @@ void opsDescribe(framebuffer_device_t* api, char* text, int size) {
     // is the difference between "the panel was repainted because an update
     // failed" and "something else is wrong", and this line is the only place
     // either can be read from a release (readom:docs/open-items.md, 2026-10-28).
-    snprintf(text, size_t(size), "PW3 panel: presents=%llu a2=%llu du=%llu gl16=%llu gc16=%llu settles=%llu failures=%llu"
+    snprintf(text, size_t(size), "EPDC panel: presents=%llu a2=%llu du=%llu gl16=%llu gc16=%llu settles=%llu failures=%llu"
              " recoveries=%llu prepare_us_total=%llu send_us_total=%llu update_pixels_total=%llu replaced_areas=%llu"
              " pending=%d idle=%d unknown=%d\n",
              (unsigned long long)d->presents, (unsigned long long)d->sent[0], (unsigned long long)d->sent[1],

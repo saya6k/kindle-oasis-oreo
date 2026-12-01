@@ -8,7 +8,7 @@ with a listener (no PendingIntent) setWakelockWorkSource() then called
 getTarget() on a null PendingIntent; the NullPointerException was caught and
 the wake lock charged to the system instead of the app. Found from a
 system_server fault in the kernel log, mapped with oatdump to dex pc 0x44 of
-setWakelockWorkSource (PW3 Android, Test V47); Wi-Fi's own alarms are listener
+setWakelockWorkSource (readom, Test V47); Wi-Fi's own alarms are listener
 alarms, so it came with Wi-Fi state changes.
 
 The first delivery already passes the alarm's uid for listener alarms

@@ -93,7 +93,7 @@ new file mode 100644
 +import java.util.HashSet;
 +
 +/**
-+ * PW3: what the home screen layout has that the home screen has not.
++ * duet: what the home screen layout has that the home screen has not.
 + *
 + * A release that changes default_workspace_duet.xml has to reach a device that
 + * already has a home screen, and the only mechanism this project had for that
@@ -288,7 +288,7 @@ diff --git a/res/values/config.xml b/res/values/config.xml
      <item type="id" name="search_container_hotseat" />
      <item type="id" name="search_container_all_apps" />
  
-+    <!-- PW3: the version of default_workspace_duet.xml, which moves in every
++    <!-- duet: the version of default_workspace_duet.xml, which moves in every
 +         release that edits that file. A device whose home screen was seeded by
 +         an earlier version is given the entries it has not got and nothing
 +         else (WorkspaceLayoutDifference); the number is what says there are
@@ -325,12 +325,12 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
      /**
       * Represents the schema of the database. Changes in scheme need not be backwards compatible.
       */
--    /* PW3: 29 because the default home screen changed. The version is what
+-    /* duet: 29 because the default home screen changed. The version is what
 -     * decides whether a workspace seeded by an older release is carried
 -     * forward or seeded again (onUpgrade below), and it moves in every release
 -     * that changes what the first open of the home screen shows: the layout
 -     * file, and the profile entry that names it. */
-+    /* PW3: this is about the tables and nothing else, which is what AOSP
++    /* duet: this is about the tables and nothing else, which is what AOSP
 +     * means by it. Up to 29 this project also moved it for a change to the
 +     * default home screen, because onUpgrade falling through to createEmptyDB
 +     * was the only way a new layout reached a device that already had one
@@ -344,7 +344,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
  
      static final String EMPTY_DATABASE_CREATED = "EMPTY_DATABASE_CREATED";
 +    /**
-+     * PW3: the version of the home screen layout this workspace has been given
++     * duet: the version of the home screen layout this workspace has been given
 +     * (R.integer.duet_workspace_layout_version). Absent until a release that
 +     * knows about it has run, which reads as 0: the version before the first.
 +     */
@@ -357,7 +357,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
              }
              clearFlagEmptyDbCreated();
 -        }
-+            // PW3: this workspace is the layout, whichever of the four sources
++            // duet: this workspace is the layout, whichever of the four sources
 +            // above it came from, so there is no difference left to apply.
 +            sp.edit().putInt(LAYOUT_VERSION_APPLIED, shippedLayoutVersion()).commit();
 +        } else {
@@ -366,7 +366,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
 +    }
 +
 +    /**
-+     * PW3: the version of the home screen layout this image carries.
++     * duet: the version of the home screen layout this image carries.
 +     *
 +     * It is a resource rather than a constant here because the thing it is the
 +     * version of is a resource, and whoever edits the layout is looking at
@@ -378,7 +378,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
 +    }
 +
 +    /**
-+     * PW3: gives a home screen that already exists the entries a newer layout
++     * duet: gives a home screen that already exists the entries a newer layout
 +     * has added to it, and leaves everything else alone.
 +     *
 +     * Only the layout of this image: an app restriction, a package from the
@@ -429,7 +429,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
          private long mMaxItemId = -1;
          private long mMaxScreenId = -1;
 +        /**
-+         * PW3: not null only while loadWhatIsMissing below is reading the
++         * duet: not null only while loadWhatIsMissing below is reading the
 +         * layout, which is when an insert has a question to answer first.
 +         */
 +        private WorkspaceLayoutDifference mDifference;
@@ -456,7 +456,7 @@ diff --git a/src/com/android/launcher3/LauncherProvider.java b/src/com/android/l
 +        }
 +
 +        /**
-+         * PW3: inserts the entries of this layout that the home screen has not
++         * duet: inserts the entries of this layout that the home screen has not
 +         * got, and returns how many, or -1 when the layout could not be read.
 +         *
 +         * Not loadFavorites above: that one is for a database that was just

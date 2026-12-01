@@ -34,7 +34,7 @@ public final class ServiceSmoke {
         check(generated.getEncoded() == null, "key-material-not-exported");
         Key loaded = store.getKey(alias, null);
         check(loaded != null, "key-reloaded-by-alias");
-        byte[] plaintext = "PW3 isolated RAM service roundtrip".getBytes("UTF-8");
+        byte[] plaintext = "Isolated RAM service roundtrip".getBytes("UTF-8");
         Cipher encrypt = Cipher.getInstance("AES/GCM/NoPadding");
         encrypt.init(Cipher.ENCRYPT_MODE, loaded);
         byte[] ciphertext = encrypt.doFinal(plaintext);

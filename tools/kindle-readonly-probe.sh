@@ -1,6 +1,6 @@
 #!/bin/sh
-# Name: PW3 Hardware Probe
-# Author: PW3 local port project
+# Name: Kindle Hardware Probe
+# Author: Oasis 1 local port project
 # Collect hardware metadata only. Writes only /mnt/us/duet-port-probe/.
 
 set -eu
@@ -26,7 +26,7 @@ read_value() {
 }
 
 {
-    printf 'PW3 hardware metadata probe v1\n'
+    printf 'Kindle hardware metadata probe v1\n'
     date -u 2>/dev/null || true
     uname -srm
     printf '\n[kernel]\n'

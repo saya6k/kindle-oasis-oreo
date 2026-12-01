@@ -52,7 +52,7 @@ int main(void)
 	CHECK(write_area(text, 7, 0, 1));
 	CHECK(!duet_report_parse(area, sizeof(area), &r));
 	CHECK(write_area(text, 7, 0, 0));
-	memcpy(area, "PW3-REPORT-1 bytes=", 19);
+	memcpy(area, "DUET-REPORT-1 bytes=", 20);
 	memset(area + 19, 'x', 40);
 	CHECK(!duet_report_parse(area, sizeof(area), &r));
 	memset(area, 'A', sizeof(area));
@@ -167,7 +167,7 @@ int main(void)
 		size_t i;
 		/* A file cut off inside the magic is one of ours cut off: the installer
 		 * writes the area from the front, so a write that stopped early leaves
-		 * exactly that. Asking for all thirteen bytes left such a file
+		 * exactly that. Asking for all fourteen bytes left such a file
 		 * unrecognised for ever -- kept by the installer, refused by PID 1 for
 		 * its size, the channel dead with no way back. */
 		CHECK(duet_report_build_made(made, sizeof(made), 1800000000u));
@@ -193,7 +193,7 @@ int main(void)
 		/* Somebody's file is not, however short, and neither is one whose
 		 * first bytes only resemble the magic. */
 		duet_report_claim_begin(&claim);
-		duet_report_claim_feed(&claim, (const unsigned char *)"PW3-REPORX", 10);
+		duet_report_claim_feed(&claim, (const unsigned char *)"DUET-REPORX", 11);
 		CHECK(!duet_report_claim_ours(&claim));
 		duet_report_claim_begin(&claim);
 		duet_report_claim_feed(&claim, (const unsigned char *)"q", 1);
@@ -291,7 +291,7 @@ int main(void)
 		/* Intact: a report, not a damaged one. */
 		CHECK(!duet_report_damaged_magic(built, sizeof(built)));
 		CHECK(duet_report_parse(built, sizeof(built), &r));
-		/* Any one byte of the thirteen of the magic, and the rest still agrees. */
+		/* Any one byte of the fourteen of the magic, and the rest still agrees. */
 		for (i = 0; i < DUET_REPORT_MAGIC_LEN; i++) {
 			built[i] ^= 0xff;
 			CHECK(!duet_report_parse(built, sizeof(built), &r));
@@ -320,19 +320,19 @@ int main(void)
 		 * before writing, so a report of ours has nothing after its text --
 		 * which is what refuses this. The header below is the real shape, with
 		 * the real CRC32 of the one-byte body, under somebody else's
-		 * thirteen-byte magic. */
+		 * fourteen-byte magic. */
 		{
 			static unsigned char forged[DUET_REPORT_BYTES];
 			char line[64];
 			const int n = snprintf(line, sizeof(line),
-					       "OTHER-FORMAT bytes=1 crc32=%08x boot=1\nx", 0x8cdc1683u);
+					       "OTHER-FORMATS bytes=1 crc32=%08x boot=1\nx", 0x8cdc1683u);
 			CHECK(n > 0 && (size_t)n < sizeof(line));
 			memset(forged, 'q', sizeof(forged));
 			memcpy(forged, line, (size_t)n);
 			CHECK(!duet_report_damaged_magic(forged, sizeof(forged)));
 			/* With the tail zeroed it has the shape of one of ours and is
 			 * taken for one: the rule's work is done by the tail, not by the
-			 * thirteen bytes, which are what was lost in the first place. */
+			 ** fourteen bytes, which are what was lost in the first place. */
 			memset(forged + n, 0, sizeof(forged) - (size_t)n);
 			CHECK(duet_report_damaged_magic(forged, sizeof(forged)));
 		}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Private interface between the PW3 composer and the PW3 framebuffer device,
+// Private interface between this port's composer and its framebuffer device,
 // both loaded into SurfaceFlinger: the composer draws luma straight into the
 // panel's canvas and names the changed area, instead of handing over a
 // finished RGBX frame through post(). Published in

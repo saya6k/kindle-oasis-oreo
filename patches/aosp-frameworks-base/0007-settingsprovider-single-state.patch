@@ -5,7 +5,7 @@ ActivityThread constructs a provider instance for whichever system thread
 asks for "settings" first and another one in installSystemProviders(); it
 keeps one, but onCreate() has run on both. Each instance owned a separate
 in-memory copy of the settings and the same files, and the "settings"
-service was registered by whichever onCreate() finished last. On PW3 Test
+service was registered by whichever onCreate() finished last. In readom's Test
 V29 the ActivityManager thread and the main thread both created one
 (two SettingsProvider threads, two "No settings state" lines 33 ms apart):
 cmd settings wrote 1800000 to screen_off_timeout while PowerManager kept
@@ -33,12 +33,12 @@ index 7d7f9ae7..db100f08 100644
      }
  
 -    private final Object mLock = new Object();
-+    // PW3: the system process can construct this provider twice. ActivityThread
++    // duet: the system process can construct this provider twice. ActivityThread
 +    // creates an instance for the first thread that asks for "settings" and
 +    // another one in installSystemProviders(); it keeps one of them, but both
 +    // have run onCreate(). Each used to own a separate copy of the settings in
 +    // memory, and the "settings" service (cmd settings) could belong to the one
-+    // nobody else reads. Seen on PW3 Test V29: values written by cmd settings
++    // nobody else reads. Seen in readom's Test V29: values written by cmd settings
 +    // never reached PowerManager. Every further instance now shares the lock
 +    // and state of the first.
 +    private static final Object sInstanceLock = new Object();
@@ -64,7 +64,7 @@ index 7d7f9ae7..db100f08 100644
 +            }
 +        }
 +        // The stack shows which caller constructed the instance.
-+        Slog.i(LOG_TAG, "PW3: onCreate " + (first == null ? "first" : "additional") + " instance on thread "
++        Slog.i(LOG_TAG, "duet: onCreate " + (first == null ? "first" : "additional") + " instance on thread "
 +                + Thread.currentThread().getName(), new Throwable());
 +        if (first != null) {
 +            boolean ready = false;
@@ -86,7 +86,7 @@ index 7d7f9ae7..db100f08 100644
 +                return true;
 +            }
 +            // Never block the caller forever: fall back to a separate state, as before.
-+            Slog.e(LOG_TAG, "PW3: first instance not ready after " + FIRST_INSTANCE_WAIT_SECONDS
++            Slog.e(LOG_TAG, "duet: first instance not ready after " + FIRST_INSTANCE_WAIT_SECONDS
 +                    + " s; this instance keeps a separate settings state");
 +        }
          synchronized (mLock) {

@@ -49,7 +49,7 @@ index e0c3f75..ffa99fd 100644
 +     */
 +    public int getRealConfigChanged(int changes) {
 +        int handled = getRealConfigChanged();
-+        // PW3, after RIDI PAPER PRO's port: YES24's e-book reader (versionCode 201)
++        // duet, after RIDI PAPER PRO's port: YES24's e-book reader (versionCode 201)
 +        // handles rotation itself in its EPUB viewer, but its manifest leaves out
 +        // smallestScreenSize, so every rotation relaunches the viewer, and a relaunched
 +        // viewer restores its retained EPUB fragments before onCreate has set up what

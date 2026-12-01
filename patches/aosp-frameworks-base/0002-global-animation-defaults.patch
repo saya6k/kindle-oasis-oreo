@@ -1,7 +1,7 @@
 Subject: [duet] Load all animation defaults into Global for new settings data
 
 The legacy System table defaults do not feed WindowManager Global reads on
-fresh Android 8.1 installs. Keep the upstream 100 percent fallback; PW3
+fresh Android 8.1 installs. Keep the upstream 100 percent fallback; the device
 overlays 0 percent. Existing XML settings and database upgrades are untouched.
 
 --- a/packages/SettingsProvider/res/values/defaults.xml

@@ -27,7 +27,7 @@ index e41ca1c..90ec674 100644
 +                    && mUserRotationMode == WindowManagerPolicy.USER_ROTATION_FREE
 +                    && (orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 +                            || orientation == ActivityInfo.SCREEN_ORIENTATION_NOSENSOR)) {
-+                // PW3: on the Kindle every screen follows the grip the reader holds,
++                // duet: on the Kindle every screen follows the grip the reader holds,
 +                // upright or upside down. A home screen that asks for no sensor and a
 +                // reader that asks for portrait would otherwise stay at 0 degrees
 +                // with the device turned over; between the two portraits they turn

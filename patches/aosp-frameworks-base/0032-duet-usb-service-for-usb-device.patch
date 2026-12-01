@@ -2,7 +2,7 @@ From: Oasis 1 port
 Subject: [duet] SystemServer: start UsbService for a device that is only a USB device
 
 UsbService was started only when the device declares USB host or accessory
-mode. PW3 has neither: its USB port is a device port (the ARC controller with
+mode. The Oasis 1 has neither: its USB port is a device port (the ARC controller with
 the kernel's Android gadget). Without UsbService there is no UsbDeviceManager,
 which is what switches the gadget's functions (sys.usb.config), starts MTP,
 shows the USB notification and its "File transfer" choice, and asks the user
@@ -19,7 +19,7 @@ condition too.
                      traceEnd();
                  }
  
-+                // PW3: also for a device that is only a USB device, without host or
++                // duet: also for a device that is only a USB device, without host or
 +                // accessory mode: the kernel's Android gadget (/sys/class/android_usb)
 +                // is what UsbService's device manager drives (MTP, the USB notification,
 +                // adb authorisation).

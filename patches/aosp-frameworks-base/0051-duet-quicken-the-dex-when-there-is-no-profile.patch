@@ -47,10 +47,10 @@ frameworks/native patch 0008 is the other half.
      // actually shared at runtime.
      public static final int DEXOPT_AS_SHARED_LIBRARY = 1 << 6;
  
--    // PW3: when set, a compiler filter that compiles from a usage profile compiles
+-    // duet: when set, a compiler filter that compiles from a usage profile compiles
 -    // everything instead if there is no profile, rather than compiling nothing.
 -    public static final int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 7;
-+    // PW3: when set, a compiler filter that compiles from a usage profile quickens
++    // duet: when set, a compiler filter that compiles from a usage profile quickens
 +    // the dex instead if there is no profile, rather than compiling nothing.
 +    public static final int DEXOPT_QUICKEN_IF_NO_PROFILE = 1 << 7;
  
@@ -69,10 +69,10 @@ frameworks/native patch 0008 is the other half.
          return (mFlags & DEXOPT_BOOT_COMPLETE) != 0;
      }
  
--    /** PW3: see DEXOPT_SPEED_IF_NO_PROFILE. */
+-    /** duet: see DEXOPT_SPEED_IF_NO_PROFILE. */
 -    public boolean isSpeedIfNoProfile() {
 -        return (mFlags & DEXOPT_SPEED_IF_NO_PROFILE) != 0;
-+    /** PW3: see DEXOPT_QUICKEN_IF_NO_PROFILE. */
++    /** duet: see DEXOPT_QUICKEN_IF_NO_PROFILE. */
 +    public boolean isQuickenIfNoProfile() {
 +        return (mFlags & DEXOPT_QUICKEN_IF_NO_PROFILE) != 0;
      }
@@ -125,7 +125,7 @@ frameworks/native patch 0008 is the other half.
          // Profile guide compiled oat files should not be public.
 @@ -495,7 +495,7 @@
                  | (bootComplete ? DEXOPT_BOOTCOMPLETE : 0)
-                 // PW3: only where the filter needs a profile is there anything to fall
+                 // duet: only where the filter needs a profile is there anything to fall
                  // back from.
 -                | (speedIfNoProfile && isProfileGuidedFilter ? DEXOPT_SPEED_IF_NO_PROFILE : 0);
 +                | (quickenIfNoProfile && isProfileGuidedFilter ? DEXOPT_QUICKEN_IF_NO_PROFILE : 0);
@@ -138,9 +138,9 @@ frameworks/native patch 0008 is the other half.
      public static final int DEXOPT_STORAGE_CE     = 1 << 7;
      /** Indicates that the dex file passed to dexopt in on DE storage. */
      public static final int DEXOPT_STORAGE_DE     = 1 << 8;
--    /** PW3: compile with "speed" if the profile the filter asks for does not exist */
+-    /** duet: compile with "speed" if the profile the filter asks for does not exist */
 -    public static final int DEXOPT_SPEED_IF_NO_PROFILE = 1 << 9;
-+    /** PW3: compile with "quicken" if the profile the filter asks for does not exist */
++    /** duet: compile with "quicken" if the profile the filter asks for does not exist */
 +    public static final int DEXOPT_QUICKEN_IF_NO_PROFILE = 1 << 9;
  
      // NOTE: keep in sync with installd

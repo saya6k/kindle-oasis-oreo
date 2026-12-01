@@ -81,7 +81,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
      return open(file_name, flags, permissions);
  }
  
-+// PW3: where a new artifact is built while the one it replaces is still in use.
++// duet: where a new artifact is built while the one it replaces is still in use.
 +//
 +// open_output_file(recreate) unlinks the old file and creates another in its
 +// place, so from that moment until dex2oat finishes the path holds a partial
@@ -101,7 +101,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
 +    return path + ".staging";
 +}
 +
-+// PW3: whether what was staged for `path` is there to be committed.
++// duet: whether what was staged for `path` is there to be committed.
 +//
 +// `staged` is what this run did, not what is on the disk. The difference
 +// matters: installd killed outright leaves a staging file nobody cleaned up,
@@ -122,7 +122,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
 +    return true;
 +}
 +
-+// PW3: put one staged artifact in place.
++// duet: put one staged artifact in place.
 +//
 +// The file is flushed before it is renamed, so that a power cut cannot leave the
 +// name pointing at contents that never reached the disk. The directory is
@@ -158,7 +158,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
      if (!profile_guided) {
          // In case there is a stale image, remove it now. Ignore any error.
          unlink(image_path.c_str());
-+        // PW3: and anything a killed run left staged, which this one will not
++        // duet: and anything a killed run left staged, which this one will not
 +        // replace and must not publish.
 +        unlink(staging_path(image_path).c_str());
          return Dex2oatFileWrapper();
@@ -172,7 +172,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
      }
      // Recreate is true since we do not want to modify a mapped image. If the app is
      // already running and we modify the image file, it can cause crashes (b/27493510).
-+    // PW3: beside the image it replaces, which is also a second answer to the
++    // duet: beside the image it replaces, which is also a second answer to the
 +    // hazard the comment above names -- the mapped image is not touched at all.
 +    const std::string staged_image_path(staging_path(image_path));
      Dex2oatFileWrapper wrapper_fd(
@@ -246,7 +246,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
 -            ALOGE("installd cannot open vdex'%s' during dexopt\n", out_vdex_path_str.c_str());
 -            return false;
 -        }
-+        // PW3: read-only, always. AOSP updated this vdex in place when three
++        // duet: read-only, always. AOSP updated this vdex in place when three
 +        // conditions held together -- the location written is the one read, the
 +        // reason to compile is a boot image change (so no running process can
 +        // be using the file), and the compilation is not profile-guided
@@ -259,7 +259,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
 +        in_vdex_wrapper_fd->reset(open(in_vdex_path_str.c_str(), O_RDONLY, 0));
 +    }
 +
-+    // PW3: beside the vdex it replaces, renamed over it once dex2oat succeeds.
++    // duet: beside the vdex it replaces, renamed over it once dex2oat succeeds.
 +    const std::string staged_vdex_path(staging_path(out_vdex_path_str));
 +    out_vdex_wrapper_fd->reset(
 +          open_output_file(staged_vdex_path.c_str(), /*recreate*/true, /*permissions*/0644),
@@ -275,7 +275,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
          return Dex2oatFileWrapper();
      }
 -    const std::string out_oat_path_str(out_oat_path);
-+    // PW3: built at the staging path. out_oat_path stays the name dex2oat is
++    // duet: built at the staging path. out_oat_path stays the name dex2oat is
 +    // given for --oat-location and the name this is renamed to on success, so
 +    // nothing recorded inside the file mentions the staging name.
 +    const std::string staged_oat_path(staging_path(out_oat_path));
@@ -300,7 +300,7 @@ version before this one did not compile (`unused parameter 'profile_guided'`,
              }
          }
  
-+        // PW3: the artifacts were built beside the ones they replace. Put them
++        // duet: the artifacts were built beside the ones they replace. Put them
 +        // in place now, the oat last: it is the file OatFileAssistant reads
 +        // first, so until it appears the old set is whole and in use, and once
 +        // it appears the new set is whole. The oat and the vdex are always

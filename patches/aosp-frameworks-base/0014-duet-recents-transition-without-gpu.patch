@@ -1,7 +1,7 @@
 From: Oasis 1 port
 Subject: [duet] Recents: draw transition bitmaps in software without a GPU
 
-PW3 Test V34: opening the recents screen from an application, or an
+readom's Test V34: opening the recents screen from an application, or an
 application from the recents screen, blocks SystemUI's main thread for 24 s
 ("Long monitor contention with owner main ... ThreadedRenderer
 .nCreateHardwareBitmap", RenderThread busy for 16 s) and ends in "System UI

@@ -34,7 +34,7 @@ connected at once.
 +  // hardware address into the interface only afterwards. A supplicant started
 +  // in between keeps 00:00:00:00:00:00 as its own address for the 4-way
 +  // handshake, so every WPA network rejects message 2 and the framework
-+  // reports a wrong password (PW3 Test V30). Hand the interface over only
++  // reports a wrong password (readom's Test V30). Hand the interface over only
 +  // once it has its address; about 10 seconds at most.
 +  const auto DuetAddressPending = [this]() {
 +    for (const auto& iface : interfaces_) {
@@ -46,7 +46,7 @@ connected at once.
 +  };
 +  for (unsigned retry = 0; DuetAddressPending(); ++retry) {
 +    if (retry == 200) {
-+      LOG(ERROR) << "PW3 wlan0 has no hardware address";
++      LOG(ERROR) << "wlan0 has no hardware address";
 +      return false;
 +    }
 +    usleep(50000);
@@ -56,7 +56,7 @@ connected at once.
 +      return false;
 +    }
 +    if (!DuetAddressPending())
-+      LOG(INFO) << "PW3 wlan0 hardware address available after " << (retry + 1) * 50 << " ms";
++      LOG(INFO) << "wlan0 hardware address available after " << (retry + 1) * 50 << " ms";
 +  }
 +#endif
 +

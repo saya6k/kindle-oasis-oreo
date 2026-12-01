@@ -34,7 +34,7 @@ Not run on the device yet when this patch was written.
              sendMessageDelayed(msg, UPDATE_DELAY);
          }
  
-+        // PW3: the polls below are sized for phone hardware. A product with
++        // duet: the polls below are sized for phone hardware. A product with
 +        // slower hardware sets ro.hw_timeout_multiplier (patch 0012), and on
 +        // this one init is busy for 1-2 s with its boot-completed actions when
 +        // the switch to mtp,adb is requested, so the second AOSP waits was

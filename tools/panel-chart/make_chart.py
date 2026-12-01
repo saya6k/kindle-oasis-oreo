@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test chart for the PW3 panel, 1072x1448: a white field, a black field, the
+"""Test chart for the panel, 1072x1448: a white field, a black field, the
 16 grey levels as steps, and lines of text in Android's usual greys.
 
   make_chart.py OUT_DIR [CONTRAST]
@@ -68,6 +68,6 @@ for k in range(16):
     lumas = [v for v in range(256) if levels[v] == k]
     assert lumas, k
     middle.append(0 if k == 0 else 255 if k == 15 else lumas[len(lumas) // 2])
-chart([17 * k for k in range(16)], 'PW3 panel chart - stock').save(out / 'duet-chart-stock.png')
-chart(middle, 'PW3 panel chart - Android').save(out / 'duet-chart-android.png')
+chart([17 * k for k in range(16)], 'Panel chart - stock').save(out / 'duet-chart-stock.png')
+chart(middle, 'Panel chart - Android').save(out / 'duet-chart-android.png')
 print('levels -> luma for Android (contrast %g):' % contrast, middle)

@@ -3,7 +3,7 @@ Subject: [duet] SystemUI: plain colours instead of wallpaper gradients
 
 The scrims of the notification shade, the background of the recents screen
 and that of the power menu are gradients between two colours taken from the
-wallpaper. A display with few grey levels shows a gradient as bands (PW3 Test
+wallpaper. A display with few grey levels shows a gradient as bands (readom's Test
 V34, e-paper with 16 levels: concentric rings behind the quick settings).
 
 All of them get their colours from SysuiColorExtractor. With

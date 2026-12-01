@@ -20,7 +20,7 @@ once the home screen is created again. Edit mode keeps its two other buttons.
 +    }
 +
 +    /**
-+     * PW3: whether an app handles the intent of the wallpaper button
++     * duet: whether an app handles the intent of the wallpaper button
 +     * (Launcher#onClickWallpaperPicker). The device has none: the button did nothing when
 +     * tapped (Test V45), so it is not shown.
 +     */
@@ -40,7 +40,7 @@ once the home screen is created again. Edit mode keeps its two other buttons.
  
          // Bind wallpaper button actions
          View wallpaperButton = findViewById(R.id.wallpaper_button);
-+        // PW3: hidden when no app can pick a wallpaper (Utilities.hasWallpaperPicker()).
++        // duet: hidden when no app can pick a wallpaper (Utilities.hasWallpaperPicker()).
 +        if (!Utilities.hasWallpaperPicker(this)) {
 +            wallpaperButton.setVisibility(View.GONE);
 +        }

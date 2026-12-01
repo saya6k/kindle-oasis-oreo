@@ -3,7 +3,7 @@ Subject: [duet] RescueParty: restart instead of wiping on a device whose
  recovery is another system
 
 When system_server crashes five times in five minutes, RescueParty escalates:
-it resets settings, and at its last level wipes the user's data. On PW3 Android
+it resets settings, and at its last level wipes the user's data. In readom's
 Test V50, where a bug of this port crashed system_server every 14 seconds, it
 reached that level 44 times in 18 minutes. The data survived only because this
 device has no /misc partition and no recovery to reboot into ("uncrypt failed

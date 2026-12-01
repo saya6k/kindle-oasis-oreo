@@ -27,9 +27,9 @@ is a change worth measuring before it is made.
 
      // How long we can hold the launch wake lock before giving up.
 -    static final int LAUNCH_TIMEOUT = 10 * 1000;
-+    // PW3: with the factor of ro.hw_timeout_multiplier (ActivityManagerService,
++    // duet: with the factor of ro.hw_timeout_multiplier (ActivityManagerService,
 +    // patch 0012). A cold start of a large application takes about 17 s on this
-+    // 996 MHz single core (Test V51), so the wake lock meant to keep the device
++    // 996 MHz single core (readom's Test V51), so the wake lock meant to keep the device
 +    // awake until the new activity starts was given up in the middle of every
 +    // one of them. IDLE_TIMEOUT and SLEEP_TIMEOUT above are not changed: they
 +    // hold no wake lock, they decide when activities the system has not heard

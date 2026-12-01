@@ -5,7 +5,7 @@
  LOCAL_MODULE_TAGS :=
  LOCAL_MODULE := wifi-service
 -LOCAL_INIT_RC := wifi-events.rc
-+# PW3: no wifi-events.rc. It sets up an ftrace instance for Wi-Fi's last-mile
++# duet: no wifi-events.rc. It sets up an ftrace instance for Wi-Fi's last-mile
 +# logging, and this kernel has no ftrace: at boot completion init failed on
 +# every one of its 25 commands, each with an error line (Test V48).
  

@@ -588,7 +588,7 @@ report_magic=$(root_sh_ 'head -c 13 /duet-user/android/report.bin 2>/dev/null');
 # body travels as bytes (exec-out, into a file) because it is checked as bytes;
 # text through `$(...)` loses NULs and trailing newlines.
 report_head=$(root_sh_ 'head -n 1 /duet-user/android/report.bin 2>/dev/null'); head_rc=$(sh_status_)
-report_bytes=$(printf '%s' "$report_head" | sed -n 's/^PW3-REPORT-1 bytes=\([0-9][0-9]*\) .*/\1/p')
+report_bytes=$(printf '%s' "$report_head" | sed -n 's/^DUET-REPORT-1 bytes=\([0-9][0-9]*\) .*/\1/p')
 report_crc=$(printf '%s' "$report_head" | sed -n 's/.* crc32=\([0-9a-fA-F]\{8\}\)\( .*\)\{0,1\}$/\1/p' | tr 'A-F' 'a-f')
 build_rc=$head_rc; report_build=""; body_why=""
 if ! sh_failed_ "$head_rc" && num_in_range_ "$report_bytes" 65536 && [ -n "$report_crc" ]; then
@@ -607,7 +607,7 @@ if ! sh_failed_ "$head_rc" && num_in_range_ "$report_bytes" 65536 && [ -n "$repo
                    sed 's/^ro.build.version.incremental=//')
   fi
   rm -f "$body_file"
-elif ! sh_failed_ "$head_rc" && [ "${report_head#PW3-REPORT-1 }" != "$report_head" ]; then
+elif ! sh_failed_ "$head_rc" && [ "${report_head#DUET-REPORT-1 }" != "$report_head" ]; then
   body_why="报告头读不出合法的 bytes= 和 crc32=（读到 '$report_head'）"
 fi
 live_build=$(sh_ 'getprop ro.build.version.incremental'); live_rc=$(sh_status_)
@@ -616,7 +616,7 @@ if [ "$ROOT" = unknown ]; then
   na "报告写下了这个系统的版本号" "$(sh_why_ "$uid_rc")"
 elif [ "$ROOT" != yes ]; then
   skip "报告写下了这个系统的版本号" \
-     "要 root 才读得到报告区；发行版上这一条从 Kindle 盘读：接电脑看 android/report.bin （开头应为 PW3-REPORT-1），或看 android/logs/ 里安装器那次点击的日志"
+     "要 root 才读得到报告区；发行版上这一条从 Kindle 盘读：接电脑看 android/report.bin （开头应为 DUET-REPORT-1），或看 android/logs/ 里安装器那次点击的日志"
 elif [ -n "$body_why" ]; then
   na "报告写下了这个系统的版本号" "$body_why"
 elif sh_failed_ "$magic_rc" || sh_failed_ "$build_rc" || sh_failed_ "$live_rc"; then
@@ -626,8 +626,8 @@ elif sh_failed_ "$magic_rc" || sh_failed_ "$build_rc" || sh_failed_ "$live_rc"; 
 # substitution drops NULs -- with a successful status, so a corrupt report area
 # went past this arm and was accepted two arms below (2026-11-03, found by
 # review, reproduced with head -c 13 /dev/zero).
-elif [ "$report_magic" != "PW3-REPORT-1 " ]; then
-  na "报告写下了这个系统的版本号" "报告区开头不是 PW3-REPORT-1（读到 ${#report_magic} 个可见字节），安装器不会读它——先看上一项"
+elif [ "$report_magic" != "DUET-REPORT-1 " ]; then
+  na "报告写下了这个系统的版本号" "报告区开头不是 DUET-REPORT-1（读到 ${#report_magic} 个可见字节），安装器不会读它——先看上一项"
 elif [ -z "$live_build" ]; then
   na "报告写下了这个系统的版本号" "读不到 ro.build.version.incremental"
 elif [ -z "$report_build" ] && [ -n "$up" ] && [ "$up" -lt 150 ]; then

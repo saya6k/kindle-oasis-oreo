@@ -58,7 +58,7 @@
 +	 * selecting clockid for event time stamps"). Android's InputReader
 +	 * asks for CLOCK_MONOTONIC; without it every touch event came stamped
 +	 * with wall time, was logged by system_server as from "the wrong
-+	 * clock source" and given the time it was read instead (PW3 Android,
++	 * clock source" and given the time it was read instead (readom,
 +	 * Test V47: one line per event, six for a tap).
 +	 */
 +	case EVIOCSCLOCKID:

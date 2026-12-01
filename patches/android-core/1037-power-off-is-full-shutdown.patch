@@ -4,7 +4,7 @@
  	max77696_write(me->i2c, GLBLCNFG0_REG, GLBLCNFG0_FSENT | GLBLCNFG0_SFTPDRR);
  }
  
-+/* PW3 Android: power off is a full shutdown, from which the power key starts the
++/* duet: power off is a full shutdown, from which the power key starts the
 + * device again. Lab126's power off entered factory-ship mode, which disconnects
 + * the battery and starts again only for a charger, as a Kindle out of its box:
 + * right for storage, not for a user switching the device off. The registers are

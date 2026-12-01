@@ -23,7 +23,7 @@ instead would race the framework's load request.
 -#ifdef DUET_WIFI_MODULE_CONTROL
 -  DuetSetRadioEnabled(false);
 -#endif
-+  // PW3: the radio is not touched here. wificond restarts with zygote, and
++  // duet: the radio is not touched here. wificond restarts with zygote, and
 +  // waiting for an unload at this point delayed the service's registration:
 +  // the new framework found no wificond and left Wi-Fi off. The framework
 +  // tears the interfaces down itself when it starts (tearDownInterfaces(),

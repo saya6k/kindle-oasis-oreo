@@ -19,11 +19,11 @@ owners.
 
 Signed-off-by: Robert Love <rlove@google.com>
 
-PW3: taken from the Android 3.0 kernel of the Kindle Fire HD (LineageOS
+Taken from the Android 3.0 kernel of the Kindle Fire HD (LineageOS
 android_kernel_amazon_bowser-common 9b7a3a5c66ef); Android's kernels carry it
 since 2008. ConnectivityService writes the default network's TCP buffer sizes
 here (Wi-Fi: config_wifi_tcp_buffers); without the files it failed and logged
-an error on every network change (PW3 Android, Test V48), and init's chowns of
+an error on every network change (readom, Test V48), and init's chowns of
 them failed at every boot.
 
 --- a/net/ipv4/Makefile

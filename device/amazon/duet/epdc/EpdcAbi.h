@@ -2,7 +2,7 @@
 // It restates, for interoperability, the ioctl interface of Lab126's
 // include/linux/mxcfb.h, part of the GPL-2.0 kernel, whose COPYING leaves
 // programs that use the kernel through normal system calls outside it.
-// PW3 Lab126 Linux 3.0.35 userspace ioctl layout, pinned to the Amazon source.
+// Lab126 Linux 3.0.35 userspace ioctl layout, pinned to the Amazon source.
 // Keep the two Lab126 histogram fields: vanilla i.MX layouts are incompatible.
 #pragma once
 #include <cstdint>

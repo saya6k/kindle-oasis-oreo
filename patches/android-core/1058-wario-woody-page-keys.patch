@@ -7,7 +7,7 @@ gpio5_iomux_config(). The stock system reads them with an out-of-tree module
 (gpiokey.ko) that this source does not have, so without this Android sees no
 page keys. Registered only on CONFIG_MX6SL_WARIO_WOODY kernels and only on the
 Whisky and Woody board IDs; added at the end of the board file so that a
-kernel without that option (the PW3) compiles to the same objects.
+kernel without that option compiles to the same objects.
 
 --- a/arch/arm/mach-mx6/board-mx6sl_wario.c
 +++ b/arch/arm/mach-mx6/board-mx6sl_wario.c
@@ -26,8 +26,8 @@ kernel without that option (the PW3) compiles to the same objects.
 + * gpio-keys driver is given them instead. The input device keeps the stock
 + * name, and the debounce times are the stock module's (24 ms up, 40 ms down).
 + *
-+ * At the end of the file, so that nothing above it moves and the PW3, which
-+ * builds this file without CONFIG_MX6SL_WARIO_WOODY, compiles it unchanged.
++ * At the end of the file, so that nothing above it moves and a kernel that
++ * builds this file without CONFIG_MX6SL_WARIO_WOODY compiles it unchanged.
 + */
 +#include <linux/gpio_keys.h>
 +

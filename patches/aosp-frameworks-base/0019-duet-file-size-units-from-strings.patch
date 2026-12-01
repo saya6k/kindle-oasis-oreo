@@ -9,7 +9,7 @@ back to the framework's strings for every unit (kilobyteShort etc., removed in
 values, except KB for Android 9's kB (user, 2026-10-15: "KB, not kB"; the
 value is still 1000 bytes, as in 8.0), and Formatter takes every unit from
 them, as it already did for B and PB. They are not translated: Chinese uses
-the same symbols, and PW3 ships Chinese and English (user, 2026-10-15). Numbers are
+the same symbols, and readom ships Chinese and English (user, 2026-10-15). Numbers are
 formatted as before (ICU NumberFormat, the same rounding); durations still use
 ICU.
 

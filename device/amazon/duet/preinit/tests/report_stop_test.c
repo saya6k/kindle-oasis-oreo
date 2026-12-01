@@ -125,7 +125,7 @@ int main(void)
 		FILE *f = fopen(path, "wb");
 		int ok = f != NULL;
 		memset(area, 'q', sizeof(area));
-		memcpy(area, "PW3-REPORT-1 bytes=nonsense", 27);
+		memcpy(area, "DUET-REPORT-1 bytes=nonsense", 28);
 		if (ok)
 			ok = fwrite(area, 1, sizeof(area), f) == sizeof(area) && fclose(f) == 0;
 		CHECK(ok);

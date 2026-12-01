@@ -19,7 +19,7 @@ index 92f4c02..eaccff7 100644
                      return;
                  }
                  extraFlags = Document.FLAG_SUPPORTS_RENAME;  // only successful is non-partial
-+                // PW3, after RIDI PAPER PRO's port: the summary of a finished download
++                // duet, after RIDI PAPER PRO's port: the summary of a finished download
 +                // is its request's description, which DownloadManager fills with
 +                // "Downloading from <host>"; that reads as a download still running.
 +                if (!android.os.SystemProperties.getBoolean(

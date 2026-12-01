@@ -59,7 +59,7 @@ Not run on the device yet when this patch was written.
 -        if (SystemProperties.getBoolean("ro.duet.disable_starting_window", false)) {
 +        if (SystemProperties.getBoolean("debug.duet.disable_starting_window",
 +                SystemProperties.getBoolean("ro.duet.disable_starting_window", false))) {
-             // PW3: an e-paper update takes 134 ms or more and every window
+             // duet: an e-paper update takes 134 ms or more (readom's panel) and every window
              // buffer is 6 MB of fresh pages. A preview window would be
              // allocated, drawn and shown only to be replaced by the
              // application's first frame; the previous screen stays instead.

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the e-paper panel shows and what it should show.
 //
-// Measured on the PW3 panel (duet-epdc-probe, 2026-10-13): A2 134 ms, DU 216 ms,
-// every 16-level waveform (GC16, GL16, REAGL) 463 ms.
+// Measured by readom on its original device's panel (2026-10-13; not re-measured
+// on the Oasis 1): A2 134 ms, DU 216 ms, every 16-level waveform (GC16, GL16,
+// REAGL) 463 ms.
 //
 // A change that comes on its own - the panel is idle - is shown once and
 // exactly: with a black/white waveform if nothing grey is involved, else with
@@ -85,7 +86,7 @@ struct PanelPolicy {
     unsigned fullEvery = 20;
     // Luminance of the panel's white over that of its black: decides which
     // level shows a luma value (Tone.h). E Ink gives 15 for the bare Carta
-    // film; behind the PW3's touch layer and light guide it is lower. Not
+    // film; behind the touch layer and light guide it is lower. Not
     // measured on this device.
     unsigned contrast = 12;
 };

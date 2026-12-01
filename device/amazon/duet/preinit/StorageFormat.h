@@ -3,7 +3,7 @@
 #define DUET_STORAGE_FORMAT_H
 #include <stdint.h>
 #include <stddef.h>
-/* Masks reviewed against PW3 Linux 3.0.35 fs/ext4/ext4.h. Reject an external
+/* Masks reviewed against Lab126 Linux 3.0.35 fs/ext4/ext4.h. Reject an external
  * journal, MMP, and features unknown to that kernel. */
 static inline uint16_t duet_le16(const unsigned char *p) { return (uint16_t)p[0] | ((uint16_t)p[1] << 8); }
 static inline uint32_t duet_le32(const unsigned char *p) {

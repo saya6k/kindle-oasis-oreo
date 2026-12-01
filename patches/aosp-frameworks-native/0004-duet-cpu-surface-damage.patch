@@ -1,7 +1,7 @@
 From: Oasis 1 port
 Subject: [duet] Software rendering: exact copy-back and per-frame surface damage
 
-Two things in Surface::lock()/queueBuffer() cost the PW3 (one 1 GHz core,
+Two things in Surface::lock()/queueBuffer() cost this device (one 1 GHz core,
 software canvas for every window, 1072x1448) on every frame:
 
 1. Copy-back. The stock code keeps one accumulated dirty region and tries to
@@ -18,7 +18,7 @@ software canvas for every window, 1072x1448) on every frame:
 2. Surface damage. A CPU-connected surface always reported INVALID_REGION
    (everything changed). After lock() the buffer equals the previous frame
    outside the region the client had to redraw, so that region is reported.
-   The PW3 composer (HWC 1.5) composes, converts and updates only that part
+   The device's composer (HWC 1.5) composes, converts and updates only that part
    of the e-paper panel. Measured on Test V32: SurfaceFlinger's share of the
    CPU while Settings starts fell from 22.7% to 9.1% together with the
    composer changes; 346 partial frames compared equal to complete ones.
@@ -33,7 +33,7 @@ index 5b1c599..a8bcfc8 100644
              mGraphicBufferProducer->cancelBuffer(buf, fence);
              return result;
          }
-+        // PW3: nothing is known about the content of a new buffer (see lock()).
++        // duet: nothing is known about the content of a new buffer (see lock()).
 +        mSlots[buf].dirtyRegion = Region::INVALID_REGION;
      }
  
@@ -45,9 +45,9 @@ index 5b1c599..a8bcfc8 100644
 -    if (mConnectedToCpu || mDirtyRegion.bounds() == Rect::INVALID_RECT) {
 +    if (mConnectedToCpu && mLockedBuffer != nullptr &&
 +            buffer == static_cast<ANativeWindowBuffer*>(mLockedBuffer.get())) {
-+        // PW3: lock() made this buffer equal to the previous frame outside
++        // duet: lock() made this buffer equal to the previous frame outside
 +        // the region the client had to redraw, so that region is the damage.
-+        // The PW3 composer and e-paper panel only process what changed.
++        // The device's composer and e-paper panel only process what changed.
 +        input.setSurfaceDamage(mDirtyRegion);
 +    } else if (mConnectedToCpu || mDirtyRegion.bounds() == Rect::INVALID_RECT) {
          input.setSurfaceDamage(Region::INVALID_REGION);
@@ -57,13 +57,13 @@ index 5b1c599..a8bcfc8 100644
                  backBuffer->height == frontBuffer->height &&
                  backBuffer->format == frontBuffer->format);
  
-+        // PW3: while rendering in software, mSlots[i].dirtyRegion is the
++        // duet: while rendering in software, mSlots[i].dirtyRegion is the
 +        // area in which the buffer of slot i differs from the front buffer
 +        // (INVALID_REGION: everywhere, or unknown). The stock code keeps one
 +        // accumulated region instead and never shrinks it
 +        // ("mDirtyRegion.subtract(dirtyRegion);" discards its result), so
 +        // after the first complete frame every later frame copied nearly
-+        // the whole front buffer back, 6 MB per frame on the PW3 panel.
++        // the whole front buffer back, 6 MB per frame on this panel.
 +        int backBufferSlot;
 +        Region stale(bounds);
 +        {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PW3 (Oasis 1): a flat battery drawn for this port, 15% (frameworks/base 0086 sizes it 30x14 dp). -->
+<!-- Oasis 1: a flat battery drawn for this port, 15% (frameworks/base 0086 sizes it 30x14 dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
         android:width="30dp"
         android:height="14dp"

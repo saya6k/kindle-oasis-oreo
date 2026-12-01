@@ -14,7 +14,7 @@ The target-specific define leaves other product CPU variants unchanged.
  # Common Subzero defines
  COMMON_CFLAGS += -DALLOW_DUMP=0 -DALLOW_TIMERS=0 -DALLOW_LLVM_CL=0 -DALLOW_LLVM_IR=0 -DALLOW_LLVM_IR_AS_INPUT=0 -DALLOW_MINIMAL_BUILD=0 -DALLOW_WASM=0 -DICE_THREAD_LOCAL_HACK=1
  
-+# PW3's Cortex-A9 implements NEON, but no ARM SDIV/UDIV instructions.
++# The i.MX6 SoloLite's Cortex-A9 implements NEON, but no ARM SDIV/UDIV instructions.
 +ifeq ($(TARGET_ARCH):$(TARGET_CPU_VARIANT),arm:cortex-a9)
 +COMMON_CFLAGS += -DDUET_CORTEX_A9_NO_HW_DIV=1
 +endif

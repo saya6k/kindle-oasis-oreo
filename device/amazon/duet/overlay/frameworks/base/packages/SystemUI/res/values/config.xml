@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- PW3 has CPU GLES rather than an application graphics accelerator. -->
+    <!-- This port has CPU GLES rather than an application graphics accelerator. -->
     <bool name="config_enableThreadedRenderer">false</bool>
     <!-- Quick settings for the hardware this reader has. AOSP's list also
          offers Bluetooth, do-not-disturb, flashlight, rotation, mobile data,

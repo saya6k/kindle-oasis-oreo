@@ -3,11 +3,10 @@
 #include "EpdcAbi.h"
 #include <linux/fb.h>
 namespace duet {
-// The captured PW3 portrait framebuffer is 1072 x 1448, FB_ROTATE_CCW. The
-// Oasis 1's is the same portrait 1072 x 1448 with FB_ROTATE_UR: its panel is
-// mounted the other way, and the driver turns either into the same portrait
-// buffer (its stock system runs fb0 at rotate 0 too). Nothing above the driver
-// depends on the value; it only has to be one of the two.
+// The Oasis 1's portrait framebuffer is 1072 x 1448 with FB_ROTATE_UR (its
+// stock system runs fb0 at rotate 0 too). readom's original device has the
+// same portrait buffer with FB_ROTATE_CCW: the driver turns either into it.
+// Nothing above the driver depends on the value; it only has to be one of the two.
 // A known file version is required; the kernel supplies the actual GC16 index.
 inline bool validEpdcContract(const EpdcAndroidInfo& info, const fb_var_screeninfo& screen) {
     if (info.version != 1 || info.size != sizeof(info) || info.flags != 3 ||

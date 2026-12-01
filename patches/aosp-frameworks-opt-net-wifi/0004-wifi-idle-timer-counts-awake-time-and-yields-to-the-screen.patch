@@ -50,12 +50,12 @@ Not run on the device yet when this patch was written.
      }
  
 +    /**
-+     * PW3: whether a CMD_DEVICE_IDLE just received is the timer firing with the
++     * duet: whether a CMD_DEVICE_IDLE just received is the timer firing with the
 +     * screen already on. Idle means the screen is off; the message is dropped.
 +     */
 +    private boolean idleTimerIsStale() {
 +        if (!mContext.getSystemService(android.os.PowerManager.class).isInteractive()) return false;
-+        Slog.i(TAG, "PW3: idle timer with the screen on; ignored");
++        Slog.i(TAG, "duet: idle timer with the screen on; ignored");
 +        return true;
 +    }
 +
@@ -65,7 +65,7 @@ Not run on the device yet when this patch was written.
              switch (msg.what) {
                  case CMD_SCREEN_ON:
 -                    mAlarmManager.cancel(mIdleIntent);
-+                    // PW3: the idle timer is a delayed message of this state
++                    // duet: the idle timer is a delayed message of this state
 +                    // machine (CMD_SCREEN_OFF below); the screen coming on
 +                    // removes it.
 +                    removeMessages(CMD_DEVICE_IDLE);
@@ -76,13 +76,13 @@ Not run on the device yet when this patch was written.
                          if (mNetworkInfo.getDetailedState() ==
                                  NetworkInfo.DetailedState.CONNECTED) {
                              if (DBG) Slog.d(TAG, "set idle timer: " + mIdleMillis + " ms");
--                            // PW3: not a waking alarm. While the system sleeps the card
+-                            // duet: not a waking alarm. While the system sleeps the card
 -                            // is powered off already; waking it only to switch Wi-Fi off
 -                            // would cost a resume and a firmware start. While something
 -                            // keeps the system awake, the alarm fires on time.
 -                            mAlarmManager.set(AlarmManager.RTC,
 -                                    System.currentTimeMillis() + mIdleMillis, mIdleIntent);
-+                            // PW3: a delayed message on the uptime clock, not an alarm.
++                            // duet: a delayed message on the uptime clock, not an alarm.
 +                            // It counts time the system is awake with the screen off:
 +                            // across a suspend the card is unpowered already, and the
 +                            // count resumes on wake. A non-waking alarm (patch 0002) was
@@ -99,7 +99,7 @@ Not run on the device yet when this patch was written.
                      }
                      break;
                  case CMD_DEVICE_IDLE:
-+                    // PW3: idle means the screen is off. A message due in the instant
++                    // duet: idle means the screen is off. A message due in the instant
 +                    // the device becomes interactive is stale, and the screen-on that
 +                    // follows it would put the state machine through DISABLED_MODE and
 +                    // CONNECT_MODE within milliseconds, which it does not survive
@@ -125,7 +125,7 @@ Not run on the device yet when this patch was written.
          @Override
          public boolean processMessage(Message msg) {
              if (msg.what == CMD_DEVICE_IDLE) {
-+                // PW3: one look at the power state for the whole message. A stale
++                // duet: one look at the power state for the whole message. A stale
 +                // timer (the screen is on) is dropped here, and a live one does
 +                // what DefaultState would have done after the transition, so that
 +                // the flag and the state cannot come apart on a second look.

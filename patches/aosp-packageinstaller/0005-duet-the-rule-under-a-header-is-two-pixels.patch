@@ -21,7 +21,7 @@ correctly, and the two are checked against each other by both being 2.
 +++ b/res/values/duet_eink.xml
 @@ -5,4 +5,11 @@
      <color name="duet_outline">#ff000000</color>
-     <!-- 2 px on PW3 (density 1.875, rounded to whole pixels). -->
+     <!-- 2 px here (density 1.875, rounded to whole pixels). -->
      <dimen name="duet_outline_width">1dp</dimen>
 +    <!-- The same width again, in whole pixels, for a layer-list inset. An
 +         inset is read with getDimensionPixelOffset(), which truncates:

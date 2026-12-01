@@ -24,9 +24,9 @@ index 376aa63..8830453 100644
 +++ b/res/drawable/ridi_frontlight_brightness.xml
 @@ -1,12 +1,11 @@
  <?xml version="1.0" encoding="utf-8"?>
--<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name,
+-<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name,
 -     its 2-unit margin cut so that the glyph fills the box as RIDI's did. -->
-+<!-- PW3: Material brightness (Apache-2.0), with a margin like the settings gear's. -->
++<!-- duet: Material brightness (Apache-2.0), with a margin like the settings gear's. -->
  <vector xmlns:android="http://schemas.android.com/apk/res/android"
          android:width="40dp"
          android:height="40dp"
@@ -53,7 +53,7 @@ index 6f42f44..602c308 100644
 +        android:height="30dp"
 +        android:viewportWidth="20"
 +        android:viewportHeight="20">
-+    <!-- PW3: the applications grid (AOSP ic_apps), a vector in its own right: a
++    <!-- duet: the applications grid (AOSP ic_apps), a vector in its own right: a
 +         <bitmap> cannot wrap one, which left this row without an icon on koa1-dev33. -->
 +    <group android:translateX="-2" android:translateY="-2">
 +    <path
@@ -79,7 +79,7 @@ index aa3d829..39c00d9 100644
 +        android:height="30dp"
 +        android:viewportWidth="20"
 +        android:viewportHeight="20">
-+    <!-- PW3: a screen with its bottom bar (Material "call_to_action", Apache-2.0). -->
++    <!-- duet: a screen with its bottom bar (Material "call_to_action", Apache-2.0). -->
 +    <group android:translateX="-2" android:translateY="-2">
 +    <path
 +        android:fillColor="#FF000000"
@@ -92,9 +92,9 @@ index 7a4691f..017dc13 100644
 +++ b/res/drawable/ridi_panel_icon_settings.xml
 @@ -1,12 +1,12 @@
  <?xml version="1.0" encoding="utf-8"?>
--<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name,
+-<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name,
 -     its 2-unit margin cut so that the glyph fills the box as RIDI's did. -->
-+<!-- PW3: AOSP's settings gear. RIDI PAPER PRO's picture left room around the glyph,
++<!-- duet: AOSP's settings gear. RIDI PAPER PRO's picture left room around the glyph,
 +     which is the gap before the title beside it, so this one keeps a margin. -->
  <vector xmlns:android="http://schemas.android.com/apk/res/android"
          android:width="40dp"
@@ -114,8 +114,8 @@ index 44fed71..b5fa24c 100644
 +++ b/res/drawable/ridi_stock_onoff_off.xml
 @@ -1,5 +1,6 @@
  <?xml version="1.0" encoding="utf-8"?>
--<!-- PW3: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
-+<!-- PW3: a switch that is off, drawn as an outline with the knob at the left so that
+-<!-- duet: AOSP / Material icon (Apache-2.0) in place of RIDI PAPER PRO's picture of the same name. -->
++<!-- duet: a switch that is off, drawn as an outline with the knob at the left so that
 +     it does not read as on (the filled Material toggle_off did, on koa1-dev33). -->
  <vector xmlns:android="http://schemas.android.com/apk/res/android"
          android:width="70.5dp"

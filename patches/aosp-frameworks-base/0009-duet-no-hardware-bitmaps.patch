@@ -9,7 +9,7 @@ Launcher3 stop, repeatedly.
       at com.android.launcher3.graphics.ShadowDrawable.draw
 
 Launcher3 caches the shadowed drop-target icons as Bitmap.Config.HARDWARE.
-On PW3 every window is drawn by the software canvas (0006), which cannot
+Here every window is drawn by the software canvas (0006), which cannot
 draw such a bitmap, and creating one goes through CPU-emulated GLES. Any
 application may ask for hardware bitmaps (Bitmap.copy, BitmapFactory with
 inPreferredConfig, BitmapRegionDecoder); all of these end in
@@ -30,7 +30,7 @@ ordinary memory when the software canvas is selected.
      return sk_sp<Bitmap>(new Bitmap(addr, size, info, rowBytes));
  }
  
-+// PW3: there is no GPU and every window is drawn by the software canvas (the
++// duet: there is no GPU and every window is drawn by the software canvas (the
 +// same properties as in ActivityThread). That canvas refuses hardware bitmaps
 +// ("Software rendering doesn't support hardware bitmaps": Launcher3 crashed
 +// on Test V32 as soon as a drag showed its drop targets), and creating one

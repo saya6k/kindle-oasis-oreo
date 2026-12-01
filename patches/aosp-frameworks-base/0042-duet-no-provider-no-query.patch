@@ -6,7 +6,7 @@ This device has neither a calendar nor a contacts provider, and nothing to put
 in them: it has no accounts and no telephony. Two places asked anyway, and
 every attempt logged an error of its own ("Failed to find provider info for
 com.android.calendar", 8 lines, and the same for com.android.contacts, 7, in
-one session of PW3 Android Test V48):
+one session of readom's Test V48):
 
  - the zen-mode event rule's CalendarTracker, which the default rule set
    creates on every boot, and

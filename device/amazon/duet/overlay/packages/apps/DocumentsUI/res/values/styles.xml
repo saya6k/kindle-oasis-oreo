@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PW3: Files with a white toolbar and black title and icons (colors.xml). Its toolbars are
+<!-- Files with a white toolbar and black title and icons (colors.xml). Its toolbars are
      drawn in the theme's colorPrimary, white here, while @color/primary, the colour of some
      button text and fills, is black. Both styles are AOSP's with only these changed: the
      toolbar's theme overlay is the light one (ThemeOverlay.Material.ActionBar, as in

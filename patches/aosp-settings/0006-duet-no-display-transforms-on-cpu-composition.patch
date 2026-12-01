@@ -2,7 +2,7 @@ From: Oasis 1 port
 Subject: [duet] Settings: no magnification or colour transforms the device cannot compose
 
 Magnification, colour inversion and colour correction are applied by
-SurfaceFlinger as a scale or a colour matrix on the composed display. PW3's
+SurfaceFlinger as a scale or a colour matrix on the composed display. The device's
 composer works on the CPU and does neither; SurfaceFlinger then composes
 every frame with GLES, which is CPU-emulated here (SwiftShader). Measured on
 Test V40.1: magnification shows correctly but entering or leaving it costs
@@ -78,7 +78,7 @@ them.
  
 +    /**
 +     * Whether the display can be magnified or its colours transformed. The device says
-+     * when it cannot (ro.duet.disable_display_transforms): PW3's composer composes on the
++     * when it cannot (ro.duet.disable_display_transforms): the device's composer composes on the
 +     * CPU, without scaling or a colour matrix, and SurfaceFlinger would then compose
 +     * every frame with CPU-emulated GLES, seconds for each.
 +     */

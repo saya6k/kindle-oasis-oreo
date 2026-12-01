@@ -6,8 +6,8 @@ crash_dump stops the threads of the process it dumps with PTRACE_SEIZE and
 PTRACE_INTERRUPT, both from Linux 3.4. Amazon's 3.0.35 answers PTRACE_SEIZE
 with ESRCH, so every dump failed ("failed to attach to thread N: No such
 process"): a native crash left no tombstone, and the native stacks of an ANR
-trace were missing, SurfaceFlinger's among them when it deadlocked (PW3
-Android, Test V48).
+trace were missing, SurfaceFlinger's among them when it deadlocked (readom,
+Test V48).
 
 When PTRACE_SEIZE fails with ESRCH or EIO on a thread that exists, crash_dump
 attaches as debuggerd did up to Android 7: PTRACE_ATTACH, then waits for the
@@ -33,10 +33,10 @@ Kernels with PTRACE_SEIZE take the original path.
    return fstatat(pid_proc_fd, task_path.c_str(), &st, 0) == 0;
  }
  
-+// PW3: Linux before 3.4 (Amazon's 3.0.35 here) has neither PTRACE_SEIZE nor
++// duet: Linux before 3.4 (Amazon's 3.0.35 here) has neither PTRACE_SEIZE nor
 +// PTRACE_INTERRUPT: PTRACE_SEIZE fails with ESRCH on a live thread, and every
 +// dump failed, so a native crash left no tombstone and ANR traces had no
-+// native stacks (PW3 Android, Test V48). On such a kernel crash_dump attaches
++// native stacks (readom, Test V48). On such a kernel crash_dump attaches
 +// as debuggerd did up to Android 7: PTRACE_ATTACH, whose SIGSTOP stops the
 +// thread. A thread still in that stop when crash_dump exits would take the
 +// SIGSTOP and stop its whole process, so every thread attached this way is
@@ -140,7 +140,7 @@ Kernels with PTRACE_SEIZE take the original path.
    struct sigaction action = {};
    action.sa_handler = signal_handler;
    debuggerd_register_handlers(&action);
-+  // PW3: the alarm below ends crash_dump through the same handler, which
++  // duet: the alarm below ends crash_dump through the same handler, which
 +  // detaches the threads attached without PTRACE_SEIZE.
 +  sigaction(SIGALRM, &action, nullptr);
  
@@ -152,7 +152,7 @@ Kernels with PTRACE_SEIZE take the original path.
    // signal.
 -  if (wait_for_gdb || fatal_signal) {
 +  if (g_attach_compat) {
-+    // PW3: without PTRACE_INTERRUPT, end as debuggerd did up to Android 7:
++    // duet: without PTRACE_INTERRUPT, end as debuggerd did up to Android 7:
 +    // detach every thread. The crashing one resumes with the signal to deliver
 +    // (its own when fatal, SIGSTOP for wait_for_gdb), the others with none,
 +    // which drops their attach SIGSTOP.

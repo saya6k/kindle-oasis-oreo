@@ -40,7 +40,7 @@ FeatureFlags.ALL_APPS_FOLLOW_FINGER false (Launcher3 Go):
      // Features to control Launcher3Go behavior
      public static final boolean GO_DISABLE_WIDGETS = true;
      public static final boolean LAUNCHER3_SPRING_ICONS = false;
-+    // PW3: on e-paper every frame of a pull is a panel update; a swipe up opens all apps,
++    // duet: on e-paper every frame of a pull is a panel update; a swipe up opens all apps,
 +    // a swipe down at the top of the list closes them, each in one step.
 +    public static final boolean ALL_APPS_FOLLOW_FINGER = false;
  }
@@ -129,7 +129,7 @@ FeatureFlags.ALL_APPS_FOLLOW_FINGER false (Launcher3 Go):
          mAllAppsHandle = (ImageView) findViewById(R.id.all_apps_handle);
          mAllAppsHandle.setImageDrawable(getCaretDrawable());
 +        if (!FeatureFlags.ALL_APPS_FOLLOW_FINGER) {
-+            // PW3: a swipe up opens all apps; no caret hints at it (user, Test V39).
++            // duet: a swipe up opens all apps; no caret hints at it (user, Test V39).
 +            mAllAppsHandle.setVisibility(GONE);
 +        }
          mAllAppsHandle.setOnClickListener(mLauncher);
@@ -166,7 +166,7 @@ FeatureFlags.ALL_APPS_FOLLOW_FINGER false (Launcher3 Go):
      private boolean shouldShowDiscoveryBounce() {
          UserManagerCompat um = UserManagerCompat.getInstance(this);
 -        return mState == State.WORKSPACE && !mSharedPrefs.getBoolean(APPS_VIEW_SHOWN, false) && !um.isDemoUser();
-+        // The bounce shows all apps following a pull; without one (PW3) it is only a redraw.
++        // The bounce shows all apps following a pull; without one (as here) it is only a redraw.
 +        return FeatureFlags.ALL_APPS_FOLLOW_FINGER && mState == State.WORKSPACE
 +                && !mSharedPrefs.getBoolean(APPS_VIEW_SHOWN, false) && !um.isDemoUser();
      }

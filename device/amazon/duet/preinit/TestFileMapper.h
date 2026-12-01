@@ -30,7 +30,7 @@ static inline const char *duet_file_map_name(enum duet_file_kind kind) {
     return kind == DUET_FILE_SYSTEM ? "duet-test-system" : kind == DUET_FILE_DATA ? "duet-test-data" : "duet-test-report";
 }
 static inline const char *duet_file_map_uuid(enum duet_file_kind kind) {
-    return kind == DUET_FILE_SYSTEM ? "PW3-TEST-SYSTEM-V2" : kind == DUET_FILE_DATA ? "PW3-TEST-DATA-V2" : "PW3-TEST-REPORT-V1";
+    return kind == DUET_FILE_SYSTEM ? "DUET-TEST-SYSTEM-V2" : kind == DUET_FILE_DATA ? "DUET-TEST-DATA-V2" : "DUET-TEST-REPORT-V1";
 }
 static inline unsigned duet_file_map_minor(enum duet_file_kind kind) { return (unsigned)kind + 1U; }
 static inline bool duet_file_map_readonly(enum duet_file_kind kind) { return kind == DUET_FILE_SYSTEM; }

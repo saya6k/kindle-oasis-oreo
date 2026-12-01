@@ -253,7 +253,7 @@ int pw_plan_validate(const struct pw_plan *p, const pw_u8 *atag,
     }
     if (!(seen & (1u << PW_ZIMAGE)) || !(seen & (1u << PW_ATAGS)))
         return PW_E_CONTRACT;
-    /* This is the stock machine_kexec r2 contract, not a guessed PW3 address. */
+    /* This is the stock machine_kexec r2 contract, not a guessed address. */
     if (p->entry != p->segments[kernel].destination.start || p->entry < 0x7000 ||
         p->segments[tags].destination.start != p->entry - 0x7000 ||
         p->segments[tags].buffer_bytes != a.bytes || a.bytes > PW_PAGE_SIZE)

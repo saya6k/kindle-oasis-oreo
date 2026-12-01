@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
     if (argc != 2) return 2;
     DevicePlatform platform;
     if (!duet::RunUsbGate(platform, argv[1])) {
-        ALOGE("PW3 USB module gate failed at stage %s; USB stays off", argv[1]);
+        ALOGE("USB module gate failed at stage %s; USB stays off", argv[1]);
         return 1;
     }
     // Never log the transient USB serial or any device identifiers.

@@ -8,7 +8,7 @@
 + * by the driver; never wake the PHY or read an additional hardware register. */
 +static bool duet_diag;
 +module_param(duet_diag, bool, 0400);
-+MODULE_PARM_DESC(duet_diag, "Bounded PW3 USB software-state observations");
++MODULE_PARM_DESC(duet_diag, "Bounded USB software-state observations");
 +static struct delayed_work duet_diag_work;
 +static unsigned int duet_diag_sample;
 +static atomic_t duet_diag_irqs = ATOMIC_INIT(0);

@@ -113,18 +113,18 @@ image.
 +++ b/res/values/duet_eink.xml
 @@ -0,0 +1,8 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: the e-paper interface rules (readom:docs/design/eink-ui.md) as this application
++<!-- duet: the e-paper interface rules (readom:docs/design/eink-ui.md) as this application
 +     uses them. Settings, SystemUI and Launcher3 write the same values. -->
 +<resources>
 +    <color name="duet_outline">#ff000000</color>
-+    <!-- 2 px on PW3 (density 1.875, rounded to whole pixels). -->
++    <!-- 2 px here (density 1.875, rounded to whole pixels). -->
 +    <dimen name="duet_outline_width">1dp</dimen>
 +</resources>
 --- /dev/null
 +++ b/res/drawable/duet_bottom_rule.xml
 @@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- PW3: a header band of the page's own white, with the rule that marks its
++<!-- duet: a header band of the page's own white, with the rule that marks its
 +     lower edge (readom:docs/design/eink-ui.md). Material tells such a band from the
 +     content below it with elevation, and software rendering draws no elevation
 +     shadow at all, so without this the header has no edge; rule 3 marks it with

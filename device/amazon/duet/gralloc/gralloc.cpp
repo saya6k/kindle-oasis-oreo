@@ -83,7 +83,7 @@ struct private_module_t HAL_MODULE_INFO_SYM = {
             .version_major = 1,
             .version_minor = 0,
             .id = GRALLOC_HARDWARE_MODULE_ID,
-            .name = "PW3 software gralloc and EPDC framebuffer",
+            .name = "Software gralloc and EPDC framebuffer",
             .author = "The Android Open Source Project",
             .methods = &gralloc_module_methods
         },

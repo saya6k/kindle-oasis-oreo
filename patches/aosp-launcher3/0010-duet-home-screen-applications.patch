@@ -22,7 +22,7 @@ index 8493c26..0b2f321 100644
       limitations under the License.
  -->
  
-+<!-- PW3: what is on the home screen the first time it is opened. AOSP put a
++<!-- duet: what is on the home screen the first time it is opened. AOSP put a
 +     hotseat of Google applications here, with contacts and the market below
 +     them; this device has none of those, so every entry was dropped and the
 +     home screen came up empty. The first application installed then landed

@@ -27,7 +27,7 @@ index 0000000..ab5ac4e
 + * Copyright (C) 2026 E70Q10 Android port
 + * Licensed under the Apache License, Version 2.0.
 + *
-+ * Modified for the PW3 port: the repaint is debug.duet.epdc.refresh.
++ * Modified for this port: the repaint is debug.duet.epdc.refresh.
 + */
 +
 +package com.android.server.wm;

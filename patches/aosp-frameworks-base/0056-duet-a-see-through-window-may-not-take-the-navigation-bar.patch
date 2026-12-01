@@ -89,7 +89,7 @@ changed.
 +        final int candidateType = win.getAttrs().type;
 +        if (candidateType >= FIRST_APPLICATION_WINDOW && candidateType <= LAST_SUB_WINDOW
 +                && win.getAttrs().format != PixelFormat.OPAQUE) {
-+            // PW3: whoever hides the navigation bar takes its 90 px, and a window the
++            // duet: whoever hides the navigation bar takes its 90 px, and a window the
 +            // reader can see through is not covering them. The window behind it was laid
 +            // out against the stable inset and paints navigationBarColor in that strip --
 +            // @color/black in every stock theme -- so the bar's place turns into a black

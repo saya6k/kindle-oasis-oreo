@@ -114,7 +114,7 @@
 + */
 +
 +/*
-+ * PW3: from AOSP kernel/common deprecated/android-3.0 (563897de) with only the
++ * duet: from AOSP kernel/common deprecated/android-3.0 (563897de) with only the
 + * MTP and PTP functions; the others (ACM, RNDIS, mass storage, accessory, audio
 + * source) are left out (readom:docs/design/usb-mtp.md). adb is the "ffs" function of
 + * deprecated/android-3.4 (40bb591c): FunctionFS inside this gadget, "adb" being

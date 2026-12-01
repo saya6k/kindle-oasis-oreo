@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #define DUET_DM_NAME "duet-test-fat"
-#define DUET_DM_UUID "PW3-TEST-FAT-V1"
+#define DUET_DM_UUID "DUET-TEST-FAT-V1"
 union duet_dm_buffer { uint64_t align; unsigned char bytes[4096]; };
 static inline struct dm_ioctl *duet_dm_request(union duet_dm_buffer *b) {
     memset(b,0,sizeof(*b));struct dm_ioctl *d=(struct dm_ioctl *)b->bytes;

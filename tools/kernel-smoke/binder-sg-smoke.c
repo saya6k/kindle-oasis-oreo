@@ -26,8 +26,8 @@
 #define PAYLOAD_CODE 2u
 #define MAGIC 0x53574733u
 static const char file_content[] = "Binder SG file contents from the client after fork.\n";
-static const char request_text[] = "PW3 valid Binder SG request";
-static const char reply_text[] = "PW3 valid Binder SG reply";
+static const char request_text[] = "Valid Binder SG request";
+static const char reply_text[] = "Valid Binder SG reply";
 static unsigned checks;
 static pid_t child_pid;
 static const char *role = "client";

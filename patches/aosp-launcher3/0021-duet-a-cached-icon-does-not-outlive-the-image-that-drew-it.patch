@@ -50,7 +50,7 @@ diff --git a/src/com/android/launcher3/IconCache.java b/src/com/android/launcher
          private final static String COLUMN_LABEL = "label";
          private final static String COLUMN_SYSTEM_STATE = "system_state";
  
-+        /* PW3: which system image drew the rows below. The icons of this
++        /* duet: which system image drew the rows below. The icons of this
 +         * device's own applications are files in that image; replacing it
 +         * replaces them, and a row carries nothing that says so -- the package
 +         * manager reports the same versionCode and lastUpdateTime for a system
@@ -68,7 +68,7 @@ diff --git a/src/com/android/launcher3/IconCache.java b/src/com/android/launcher
              super(context, LauncherFiles.APP_ICONS_DB,
                      (RELEASE_VERSION << 16) + iconPixelSize,
                      TABLE_NAME);
-+            /* PW3: here and not in updateDBIcons(), because of the order
++            /* duet: here and not in updateDBIcons(), because of the order
 +             * LoaderTask works in -- loadWorkspace(), then bindWorkspace(),
 +             * which is the first thing painted, and only then loadAllApps()
 +             * and updateDbIcons(). A row corrected there is corrected after
@@ -98,7 +98,7 @@ diff --git a/src/com/android/launcher3/IconCache.java b/src/com/android/launcher
 +                    prefs.edit().putString(KEY_IMAGE, Build.VERSION.INCREMENTAL).apply();
 +                }
 +            } catch (Exception e) {
-+                Log.e(TAG, "PW3: could not clear the icon cache for a new system image", e);
++                Log.e(TAG, "duet: could not clear the icon cache for a new system image", e);
 +            }
          }
  
